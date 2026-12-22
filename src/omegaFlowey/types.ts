@@ -319,4 +319,26 @@ export interface OmegaFloweyState {
   bullets: OmegaBullet[];
   popups: OmegaPopup[];
   particles: OmegaParticle[];
+
+  // Continuous real-time battle floating commands (NO traditional opening menu!)
+  liveButtons: FloatingActionButton[];
+  buttonSpawnTimer: number;
+  continuousFightCooldown: number;
+  nextButtonId: number;
+  /** True when the continuous battle should immediately shift to corrupted Game Over on death */
+  corruptedDeathTriggered: boolean;
+}
+
+export interface FloatingActionButton {
+  id: number;
+  kind: 'fight' | 'act';
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  age: number;
+  maxAge: number;
+  color: string;
+  pulse: number;
 }

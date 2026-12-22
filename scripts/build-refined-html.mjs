@@ -18,6 +18,8 @@ const DEATH_ENTRY = path.join(ROOT, 'src/death/index.ts');
 const SECRET_CAT_ENTRY = path.join(ROOT, 'src/secretCat/index.ts');
 const CHARM_ENTRY = path.join(ROOT, 'src/charm/index.ts');
 const OMEGA_FLOWEY_ENTRY = path.join(ROOT, 'src/omegaFlowey/index.ts');
+const TIMELINE_ENTRY = path.join(ROOT, 'src/timeline/index.ts');
+const CHARA_ENTRY = path.join(ROOT, 'src/chara/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -40,8 +42,8 @@ async function main() {
     throw new Error(`Missing source V4.2 HTML: ${SRC_HTML}`);
   }
 
-  // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm & Omega Flowey engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult] = await Promise.all([
+  // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline & Chara engines into compact IIFEs
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -114,6 +116,24 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [TIMELINE_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
+    esbuild.build({
+      entryPoints: [CHARA_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -123,6 +143,8 @@ async function main() {
   const secretCatBundle = secretCatResult.outputFiles[0].text;
   const charmBundle = charmResult.outputFiles[0].text;
   const omegaBundle = omegaResult.outputFiles[0].text;
+  const timelineBundle = timelineResult.outputFiles[0].text;
+  const charaBundle = charaResult.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -170,9 +192,11 @@ async function main() {
   const safeSecretCat = secretCatBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeCharm = charmBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeOmega = omegaBundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeTimeline = timelineBundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeChara = charaBundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1002,12 +1026,12 @@ async function main() {
     'omega flowey isolate music from updateRoomMusic()',
   );
 
-  // 14d. Handle full 60Hz update, input, HP, SFX, music transitions, death & victory exclusively for Omega Flowey
+  // 14d. Handle full 60Hz update, input, HP, SFX, music transitions, corrupted death & victory exclusively for Omega Flowey
   html = replaceOnce(
     html,
     `if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){if(window.__ST_SECRET_CAT__.tickState(t.catState,e)==="flee_done"){`,
-    `if(t.enemyId==="omega_flowey_boss"&&t.omegaState&&window.__ST_OMEGA_FLOWEY__){let _os=t.omegaState,_ax=this.getMoveAxis(),_res=window.__ST_OMEGA_FLOWEY__.tick(_os,e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),confirmHeld:this.isHeld("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down"),hp:this.stats.hp,maxHp:this.stats.maxHp});if(t.enemyHp=_os.hp,t.enemyMaxHp=_os.maxHp,t.omegaHelpUsed=_os.soulsFreed.length,_res.hpDelta!==0&&(this.stats.hp=Math.max(0,Math.min(this.stats.maxHp,this.stats.hp+_res.hpDelta))),_res.sfx&&_res.sfx.length)for(let _sf of _res.sfx)w.playOmegaSfx&&w.playOmegaSfx(_sf);if(_res.musicMode!==t.omegaMusicMode&&(t.omegaMusicMode=_res.musicMode,w.playOmegaMusic&&w.playOmegaMusic(_res.musicMode,()=>_os.activeSoul,()=>_os.soulsFreed.length)),_res.died){w.playOmegaMusic&&w.playOmegaMusic("none"),window.__ST_DEATH__&&window.__ST_DEATH__.start(_os.soulX,_os.soulY,"#ff2233"),this.heldKeys.clear(),this.justPressed.clear(),this.touchHeld.clear(),this.navHoldDir=null,this.battle=null,this.mode="gameover",this.emitSnapshot();return}if(_res.victory){w.playOmegaMusic&&w.playOmegaMusic("none"),this.resolveBattleVictory("spared");return}t.omegaSnapTimer=(t.omegaSnapTimer??0)+e,t.omegaSnapTimer>=.18&&(t.omegaSnapTimer=0,this.emitSnapshot());return}if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){if(window.__ST_SECRET_CAT__.tickState(t.catState,e)==="flee_done"){`,
-    'omega flowey isolated updateBattle state machine hook',
+    `if(t.enemyId==="omega_flowey_boss"&&t.omegaState&&window.__ST_OMEGA_FLOWEY__){let _os=t.omegaState,_ax=this.getMoveAxis(),_res=window.__ST_OMEGA_FLOWEY__.tick(_os,e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),confirmHeld:this.isHeld("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down"),hp:this.stats.hp,maxHp:this.stats.maxHp});if(t.enemyHp=_os.hp,t.enemyMaxHp=_os.maxHp,t.omegaHelpUsed=_os.soulsFreed.length,_res.hpDelta!==0&&(this.stats.hp=Math.max(0,Math.min(this.stats.maxHp,this.stats.hp+_res.hpDelta))),_res.sfx&&_res.sfx.length)for(let _sf of _res.sfx)w.playOmegaSfx&&w.playOmegaSfx(_sf);if(_res.musicMode!==t.omegaMusicMode&&(t.omegaMusicMode=_res.musicMode,w.playOmegaMusic&&w.playOmegaMusic(_res.musicMode,()=>_os.activeSoul,()=>_os.soulsFreed.length)),_res.died){w.playOmegaMusic&&w.playOmegaMusic("none"),this.omegaHijack=window.__ST_OMEGA_FLOWEY__.triggerCorruptedGameOver(),w.playOmegaSfx&&w.playOmegaSfx("fake_crash"),w.playOmegaSfx&&w.playOmegaSfx("laugh"),this.heldKeys.clear(),this.justPressed.clear(),this.touchHeld.clear(),this.navHoldDir=null,this.battle=null,this.mode="omega_hijack",this.emitSnapshot();return}if(_res.victory){w.playOmegaMusic&&w.playOmegaMusic("none"),window.__ST_OMEGA_FLOWEY__.clearHijackState(),this.omegaHijack=null,this.resolveBattleVictory("spared");let _w=t.onWinAction;this.heldKeys.clear(),this.justPressed.clear(),this.touchHeld.clear(),this.navHoldDir=null,this.navHoldTimer=0,this.battle=null,this.mode="overworld",this.updateRoomMusic();if(_w==="omega_flowey_complete"||t.enemyId==="omega_flowey_boss"){this.flags.omegaFloweyDefeated=!0,this.rooms=M(this.flags),this.startEventDialogue("post_omega_flowey_choice")}this.emitSnapshot();return}t.omegaSnapTimer=(t.omegaSnapTimer??0)+e,t.omegaSnapTimer>=.18&&(t.omegaSnapTimer=0,this.emitSnapshot());return}if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){if(window.__ST_SECRET_CAT__.tickState(t.catState,e)==="flee_done"){`,
+    'omega flowey isolated updateBattle state machine hook with corrupted Game Over & clean clear',
   );
 
   // 14e. Full custom canvas render for Omega Flowey (biomech CRT horror + 6 soul arenas + Finale)
@@ -1018,17 +1042,238 @@ async function main() {
     'omega flowey isolated renderBattle canvas hook',
   );
 
-  // 14f. Mouse/touch click support directly on Omega Flowey's in-canvas menu & timing bar
+  // 14f. Mouse/touch click support directly on Omega Flowey's hijack screens, live floating buttons & final blow
+  html = replaceOnce(
+    html,
+    `onCanvasTap(e,t){if(w.unlock(),`,
+    `onCanvasTap(e,t){w.unlock();if(this.mode==="omega_hijack"&&this.omegaHijack){let _h=this.omegaHijack;if(_h.phase==="flowey_world_menu"){if(t>=144&&t<=180&&e>=60&&e<=156){_h.menuChoice=0,this.justPressed.add("confirm");return}if(t>=144&&t<=180&&e>=180&&e<=276){_h.menuChoice=1,this.justPressed.add("confirm");return}}this.justPressed.add("confirm");return}if(`,
+    'omega flowey hijack canvas tap handler',
+  );
   html = replaceOnce(
     html,
     `if(this.mode==="battle"&&this.battle){let o=this.battle,n=br[o.enemyId];`,
-    `if(this.mode==="battle"&&this.battle){let o=this.battle,n=br[o.enemyId];if(o.enemyId==="omega_flowey_boss"&&o.omegaState){let _os=o.omegaState;if(_os.phase==="menu"){if(t>=146&&t<=182&&e>=46&&e<=152){_os.menuIndex=0,this.justPressed.add("confirm");return}if(t>=146&&t<=182&&e>=168&&e<=274){_os.menuIndex=1,this.justPressed.add("confirm");return}}else if(_os.phase==="fight_timing"||_os.phase==="final_blow_menu"||_os.phase==="intro"||_os.phase==="fake_gameover"||_os.phase==="soul_break"){this.justPressed.add("confirm");return}return}`,
-    'omega flowey in-canvas click/touch support',
+    `if(this.mode==="battle"&&this.battle){let o=this.battle,n=br[o.enemyId];if(o.enemyId==="omega_flowey_boss"&&o.omegaState){let _os=o.omegaState;if((_os.phase==="nightmare_dodge"||_os.phase==="finale_dodge")&&_os.liveButtons){for(let _lb of _os.liveButtons){if(e>=_lb.x-6&&e<=_lb.x+_lb.w+6&&t>=_lb.y-6&&t<=_lb.y+_lb.h+6){this.justPressed.add("confirm");return}}return}if(_os.phase==="menu"){if(t>=146&&t<=182&&e>=46&&e<=152){_os.menuIndex=0,this.justPressed.add("confirm");return}if(t>=146&&t<=182&&e>=168&&e<=274){_os.menuIndex=1,this.justPressed.add("confirm");return}}else if(_os.phase==="fight_timing"||_os.phase==="final_blow_menu"||_os.phase==="intro"||_os.phase==="fake_gameover"||_os.phase==="soul_break"){this.justPressed.add("confirm");return}return}`,
+    'omega flowey in-canvas click/touch support for live floating buttons',
+  );
+
+  // 14g. Hijack trigger when story starts Omega Flowey (Stage 1: abrupt simulated close -> persistent trap)
+  html = replaceOnce(
+    html,
+    `case"start_omega_flowey_battle":this.startBattle("omega_flowey_boss","omega_flowey_complete");break;`,
+    `case"start_omega_flowey_battle":if(window.__ST_OMEGA_FLOWEY__){this.omegaHijack=window.__ST_OMEGA_FLOWEY__.beginHijack(),w.playOmegaMusic&&w.playOmegaMusic("none"),w.playOmegaSfx&&w.playOmegaSfx("fake_crash"),this.battle=null,this.dialogueQueue=[],this.mode="omega_hijack",this.emitSnapshot()}else this.startBattle("omega_flowey_boss","omega_flowey_complete");break;`,
+    'omega flowey hijack trigger on start_omega_flowey_battle',
+  );
+
+  // 14h. Boot recovery on attachCanvas (page open, refresh, reopen returns straight to monologue after death!)
+  html = replaceOnce(
+    html,
+    `attachCanvas(e){this.canvas=e,this.ctx=e.getContext("2d"),this.ctx&&(this.ctx.imageSmoothingEnabled=!1),this.startLoop(),this.emitSnapshot()}`,
+    `attachCanvas(e){this.canvas=e,this.ctx=e.getContext("2d"),this.ctx&&(this.ctx.imageSmoothingEnabled=!1),window.__ST_OMEGA_FLOWEY__&&window.__ST_OMEGA_FLOWEY__.hasActiveHijack()&&(this.omegaHijack=window.__ST_OMEGA_FLOWEY__.resumeHijackOnBoot(),this.battle=null,this.mode="omega_hijack",w.playOmegaMusic&&w.playOmegaMusic("none")),this.startLoop(),this.emitSnapshot()}`,
+    'omega flowey persistent hijack boot recovery in attachCanvas',
+  );
+
+  // 14i. Escape lock: refuse returning to normal title or loading previous save while hijack is active!
+  html = replaceOnce(
+    html,
+    `this.pendingEncounterEnemy=null,this.mode="title",window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),w.playMusic("none"),this.emitSnapshot()}togglePause()`,
+    `this.pendingEncounterEnemy=null;if(window.__ST_OMEGA_FLOWEY__&&window.__ST_OMEGA_FLOWEY__.hasActiveHijack()){this.omegaHijack=window.__ST_OMEGA_FLOWEY__.resumeHijackOnBoot(),this.battle=null,this.mode="omega_hijack",w.playOmegaMusic&&w.playOmegaMusic("none"),this.emitSnapshot();return}this.mode="title",window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),w.playMusic("none"),this.emitSnapshot()}togglePause()`,
+    'omega flowey escape prevention on returnToTitle',
+  );
+
+  html = replaceOnce(
+    html,
+    `loadFromSave(e){this.inventory=_f([...e.inventory]).inventory,`,
+    `loadFromSave(e){if(window.__ST_OMEGA_FLOWEY__&&window.__ST_OMEGA_FLOWEY__.hasActiveHijack()){this.omegaHijack=window.__ST_OMEGA_FLOWEY__.resumeHijackOnBoot(),this.battle=null,this.mode="omega_hijack",w.playOmegaMusic&&w.playOmegaMusic("none"),this.emitSnapshot();return}this.inventory=_f([...e.inventory]).inventory,`,
+    'omega flowey escape prevention on loadFromSave',
+  );
+
+  // 14j. Update loop tick for omega_hijack (transitions straight into continuous battle when monologue ends!)
+  html = replaceOnce(
+    html,
+    `update(e){if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
+    `update(e){if(this.mode==="omega_hijack"&&this.omegaHijack&&window.__ST_OMEGA_FLOWEY__){this.totalTime+=e;let _ax=this.getMoveAxis(),_sfx=window.__ST_OMEGA_FLOWEY__.tickHijack(this.omegaHijack,e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});if(_sfx&&_sfx.length)for(let _sf of _sfx)w.playOmegaSfx&&w.playOmegaSfx(_sf);if(this.omegaHijack.startBattleNow){this.omegaHijack=null,this.startBattle("omega_flowey_boss","omega_flowey_complete")}return}if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
+    'omega flowey hijack update tick',
+  );
+
+  // 14k. Render hook for omega_hijack (full-screen hijack stages & corrupted Game Over laugh wall)
+  html = replaceOnce(
+    html,
+    `if(e.fillStyle=P.bgVoid,e.fillRect(0,0,H,X),this.mode==="intro")this.renderIntro(e);`,
+    `if(e.fillStyle=P.bgVoid,e.fillRect(0,0,H,X),this.mode==="omega_hijack"&&this.omegaHijack&&window.__ST_OMEGA_FLOWEY__)window.__ST_OMEGA_FLOWEY__.renderHijack(e,this.omegaHijack,this.totalTime);else if(this.mode==="intro")this.renderIntro(e);`,
+    'omega flowey hijack full-screen render hook',
+  );
+
+  // 14l. Keep mobile touch controls (joystick + Z/X/MENU) mounted during omega_hijack (e.g. void_walk "Caminhe até o save")
+  html = replaceOnce(
+    html,
+    `f&&(f.mode==="overworld"||f.mode==="dialogue"||f.mode==="battle"||f.mode==="menu"||f.mode==="intro"||f.mode==="cutscene")&&(0,Xe.jsx)(_b,`,
+    `f&&(f.mode==="overworld"||f.mode==="dialogue"||f.mode==="battle"||f.mode==="menu"||f.mode==="intro"||f.mode==="cutscene"||f.mode==="omega_hijack")&&(0,Xe.jsx)(_b,`,
+    'omega flowey mobile touch controls visibility in omega_hijack',
+  );
+
+  // 15. Dynamic Main Menu, Route-Completion Reset, Timeline Archive & Character Memories
+  // 15b. Dynamic 7-layer WebAudio main menu soundtrack controller on Lf
+  html = replaceOnce(
+    html,
+    `playOmegaSfx(e){`,
+    `playMenuMusic(){if(this.stopAllMusicImmediate(),this.currentTrack="st_dynamic_menu",this.activeLayer="ambient",this.muted||typeof window>"u"||!window.__ST_TIMELINE__){this.playbackSource="none";return}this.playbackSource="fallback_synth",this.stepIndex=0;if(this.ctx&&this.musicMaster)try{let g=this.ctx.currentTime;this.musicMaster.gain.cancelScheduledValues(g),this.musicMaster.gain.setValueAtTime(Math.max(1e-4,this.musicVolume),g)}catch{}let _mv=window.__ST_TIMELINE__.getMenuViewState(),_tm=window.__ST_TIMELINE__.getMenuTempoMs(_mv.musicStage,_mv.lastCompletedRoute,_mv.unlockCount),_tick=()=>{if(this.muted)return;this.ctx&&this.musicMaster&&window.__ST_TIMELINE__.playMenuMusicStep(this.ctx,this.musicMaster,this.stepIndex++,_mv.musicStage,_mv.lastCompletedRoute,_mv.unlockCount)};_tick(),this.stepTimer=window.setInterval(_tick,_tm)}playOmegaSfx(e){`,
+    'timeline dynamic menu music method on Lf',
+  );
+
+  // 15c. Start dynamic menu music when resting on title screen (attachCanvas, returnToTitle, toggleMute)
+  html = replaceOnce(
+    html,
+    `this.startLoop(),this.emitSnapshot()}detachCanvas()`,
+    `this.mode==="title"&&w.playMenuMusic&&w.playMenuMusic(),this.startLoop(),this.emitSnapshot()}detachCanvas()`,
+    'timeline menu music on attachCanvas',
+  );
+  html = replaceOnce(
+    html,
+    `this.mode="title",window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),w.playMusic("none"),this.emitSnapshot()}togglePause()`,
+    `this.mode="title",window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),w.playMenuMusic?w.playMenuMusic():w.playMusic("none"),this.emitSnapshot()}togglePause()`,
+    'timeline menu music on returnToTitle',
+  );
+  html = replaceOnce(
+    html,
+    `toggleMute(){w.toggleMute(),this.emitSnapshot()}`,
+    `toggleMute(){w.toggleMute(),this.mode==="title"&&w.playMenuMusic&&w.playMenuMusic(),this.emitSnapshot()}`,
+    'timeline menu music refresh on toggleMute',
+  );
+
+  // 15d. Upgrade hb Main Menu with living pixel-art canvas scene + Undertale-style Continue / Reset / Settings
+  html = replaceOnce(
+    html,
+    `var hb=({snapshot:a,onNewGame:e,onContinue:t,onStartSnowdin:o,onStartWaterfall:n,onStartHotland:r,onStartAct5:s})=>{let{hasSave:d,saveSummary:u}=a,c=u?.unlockedActs??{snowdin:!1,waterfall:!1,hotland:!1,truelab:!1,newhome:!1};return(0,ee.jsxs)("div",{className:"fixed inset-0 z-20 flex flex-col items-center justify-between bg-[#08060c] px-6 py-10 text-stone-100",children:[(0,ee.jsxs)("svg",{"aria-hidden":"true",className:"pointer-events-none absolute inset-0 h-full w-full opacity-25",viewBox:"0 0 800 600",preserveAspectRatio:"xMidYMid slice",children:[(0,ee.jsx)("path",{d:"M120 600 L120 210 Q400 20 680 210 L680 600",fill:"none",stroke:"#48265c",strokeWidth:"6"}),(0,ee.jsx)("path",{d:"M180 600 L180 240 Q400 90 620 240 L620 600",fill:"none",stroke:"#2f173d",strokeWidth:"4"}),(0,ee.jsx)("path",{d:"M520 40 L488 135 L515 190 L470 280",fill:"none",stroke:"#9b4dca",strokeWidth:"2",strokeDasharray:"6 4"})]}),`,
+    `var hb=({snapshot:a,onNewGame:e,onContinue:t,onStartSnowdin:o,onStartWaterfall:n,onStartHotland:r,onStartAct5:s,onToggleMute:tm,onMusicVolumeChange:mv,onSfxVolumeChange:sv})=>{let{hasSave:d,saveSummary:u}=a,c=u?.unlockedActs??{snowdin:!1,waterfall:!1,hotland:!1,truelab:!1,newhome:!1},cvRef=ft.useRef(null),[cfgOpen,setCfgOpen]=ft.useState(!1),menuSt=typeof window<"u"&&window.__ST_TIMELINE__?window.__ST_TIMELINE__.getMenuViewState():null;ft.useEffect(()=>{let cv=cvRef.current;if(!cv)return;let cx=cv.getContext("2d");if(!cx)return;cx.imageSmoothingEnabled=!1;let raf=0,t0=performance.now(),draw=now=>{if(window.__ST_TIMELINE__){let _mv=window.__ST_TIMELINE__.getMenuViewState();window.__ST_TIMELINE__.renderDynamicMenuScene(cx,_mv,(now-t0)/1e3)}raf=requestAnimationFrame(draw)};return raf=requestAnimationFrame(draw),()=>cancelAnimationFrame(raf)},[]);return(0,ee.jsxs)("div",{className:"fixed inset-0 z-20 flex flex-col items-center justify-between bg-[#08060c] px-6 py-10 text-stone-100",children:[(0,ee.jsx)("canvas",{ref:cvRef,width:320,height:240,"aria-hidden":"true",className:"pointer-events-none absolute inset-0 h-full w-full object-cover",style:{imageRendering:"pixelated"}}),`,
+    'timeline living canvas inside hb main menu',
+  );
+  html = replaceOnce(
+    html,
+    `children:d?(0,ee.jsxs)(ee.Fragment,{children:[(0,ee.jsx)("button",{type:"button","data-start":"true",onClick:t,className:"min-w-[168px] cursor-pointer border-2 border-yellow-400 bg-[#170f21] px-5 py-3 font-pixel text-sm text-yellow-300 transition-colors hover:bg-yellow-400/15 focus-visible:outline-2 focus-visible:outline-yellow-300 whitespace-nowrap",children:"Continuar"}),(0,ee.jsx)("button",{type:"button",onClick:e,className:"min-w-[168px] cursor-pointer border-2 border-stone-500 bg-[#120c1a] px-5 py-3 font-pixel text-sm text-stone-200 transition-colors hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-white whitespace-nowrap",children:"Novo Jogo"})]}):(0,ee.jsx)("button",{type:"button","data-start":"true",onClick:e,className:"min-w-[200px] cursor-pointer border-2 border-yellow-400 bg-[#170f21] px-6 py-3.5 font-pixel text-sm text-yellow-300 transition-colors hover:bg-yellow-400/15 focus-visible:outline-2 focus-visible:outline-yellow-300 whitespace-nowrap",children:"Come\\xE7ar Jornada"})}),`,
+    `children:d?(0,ee.jsxs)(ee.Fragment,{children:[(0,ee.jsx)("button",{type:"button","data-start":"true",onClick:t,className:"min-w-[144px] cursor-pointer border-2 border-yellow-400 bg-[#170f21]/90 px-4 py-2.5 font-pixel text-sm text-yellow-300 transition-colors hover:bg-yellow-400/15 focus-visible:outline-2 focus-visible:outline-yellow-300 whitespace-nowrap",children:"Continuar"}),(0,ee.jsx)("button",{type:"button",onClick:e,className:"min-w-[132px] cursor-pointer border-2 border-purple-400/80 bg-[#120c1a]/90 px-4 py-2.5 font-pixel text-sm text-purple-100 transition-colors hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-white whitespace-nowrap",children:"Reset"}),(0,ee.jsx)("button",{type:"button",onClick:()=>setCfgOpen(v=>!v),className:"min-w-[152px] cursor-pointer border-2 border-stone-500 bg-[#120c1a]/90 px-4 py-2.5 font-pixel text-xs text-stone-200 transition-colors hover:border-cyan-300 hover:text-cyan-200 whitespace-nowrap",children:"Configura\\xE7\\xF5es"})]}):(0,ee.jsxs)(ee.Fragment,{children:[(0,ee.jsx)("button",{type:"button","data-start":"true",onClick:e,className:"min-w-[180px] cursor-pointer border-2 border-yellow-400 bg-[#170f21]/90 px-5 py-3 font-pixel text-sm text-yellow-300 transition-colors hover:bg-yellow-400/15 focus-visible:outline-2 focus-visible:outline-yellow-300 whitespace-nowrap",children:"Novo Jogo"}),(0,ee.jsx)("button",{type:"button",onClick:()=>setCfgOpen(v=>!v),className:"min-w-[152px] cursor-pointer border-2 border-stone-500 bg-[#120c1a]/90 px-4 py-3 font-pixel text-xs text-stone-200 transition-colors hover:border-cyan-300 hover:text-cyan-200 whitespace-nowrap",children:"Configura\\xE7\\xF5es"})]})}),menuSt&&(menuSt.unlockCount>0||menuSt.resetCount>0)&&(0,ee.jsxs)("div",{className:"mt-3 text-[11px] tracking-wider text-purple-200/85",children:[menuSt.unlockCount,"/12 no cen\\xE1rio",menuSt.resetCount>0?\` \\xB7 \${menuSt.resetCount} \${menuSt.resetCount===1?"reset":"resets"}\`:""]}),cfgOpen&&(0,ee.jsxs)("div",{className:"mt-4 w-full max-w-xs space-y-2 border border-cyan-400/50 bg-[#0e0a16]/95 p-3.5 text-left text-xs text-stone-200",children:[(0,ee.jsxs)("div",{className:"flex items-center justify-between",children:[(0,ee.jsx)("span",{children:"\\xC1udio"}),tm&&(0,ee.jsx)("button",{type:"button",onClick:tm,className:"cursor-pointer border border-stone-500 px-2.5 py-1 text-[11px] hover:border-yellow-300",children:a.muted?"Silenciado":"Ligado"})]}),(0,ee.jsxs)("label",{className:"block",children:[\`M\\xFAsica (\${Math.round((a.musicVolume??.8)*100)}%)\`,(0,ee.jsx)("input",{type:"range",min:0,max:1,step:.05,value:a.musicVolume??.8,onChange:ev=>mv&&mv(parseFloat(ev.target.value)),className:"mt-1 w-full accent-yellow-400"})]}),(0,ee.jsxs)("label",{className:"block",children:[\`Efeitos (\${Math.round((a.sfxVolume??.8)*100)}%)\`,(0,ee.jsx)("input",{type:"range",min:0,max:1,step:.05,value:a.sfxVolume??.8,onChange:ev=>sv&&sv(parseFloat(ev.target.value)),className:"mt-1 w-full accent-cyan-400"})]})]}),`,
+    'timeline Undertale-style Continue / Reset / Settings UI inside hb',
+  );
+  html = replaceOnce(
+    html,
+    `onStartAct5:h=>{e.current?.startAct5Chapter(h),a.current?.focus()}}),`,
+    `onStartAct5:h=>{e.current?.startAct5Chapter(h),a.current?.focus()},onToggleMute:()=>e.current?.toggleMute(),onMusicVolumeChange:h=>e.current?.setMusicVolume(h),onSfxVolumeChange:h=>e.current?.setSfxVolume(h)}),`,
+    'timeline pass audio settings callbacks to hb',
+  );
+
+  // 15e. Sync menu unlocks & genocide signal (NEVER triggers Reset!)
+  html = replaceOnce(
+    html,
+    `this.flags.lastEnemyOutcome=e,`,
+    `this.flags.lastEnemyOutcome=e,window.__ST_TIMELINE__&&window.__ST_TIMELINE__.syncProgressToMenuUnlocks(this.flags),`,
+    'timeline sync unlocks on resolveBattleVictory start',
+  );
+  html = replaceOnce(
+    html,
+    `t.subPhase="end_wait",this.emitSnapshot()}`,
+    `window.__ST_TIMELINE__&&window.__ST_TIMELINE__.syncProgressToMenuUnlocks(this.flags),t.subPhase="end_wait",this.emitSnapshot()}`,
+    'timeline sync unlocks on resolveBattleVictory end',
+  );
+  html = replaceOnce(
+    html,
+    `this.flags={...Qa(),...e.flags},window.__ST_SECRET_CAT__`,
+    `this.flags={...Qa(),...e.flags},window.__ST_TIMELINE__&&window.__ST_TIMELINE__.syncProgressToMenuUnlocks(this.flags),window.__ST_SECRET_CAT__`,
+    'timeline sync unlocks only (NOT reset!) on loadFromSave',
+  );
+
+  // 15f. Record player battle deaths per encounter inside timeline store
+  html = replaceExactCount(
+    html,
+    `this.storyEncounter=null,this.battle=null,this.mode="gameover"`,
+    `this.storyEncounter=null,window.__ST_TIMELINE__&&this.battle?.enemyId&&window.__ST_TIMELINE__.recordBattleDeath(this.battle.enemyId),this.battle=null,this.mode="gameover"`,
+    3,
+    'timeline recordBattleDeath on normal battle gameover',
+  );
+  html = replaceOnce(
+    html,
+    `this.omegaHijack=window.__ST_OMEGA_FLOWEY__.triggerCorruptedGameOver(),`,
+    `window.__ST_TIMELINE__&&window.__ST_TIMELINE__.recordBattleDeath("omega_flowey_boss"),this.omegaHijack=window.__ST_OMEGA_FLOWEY__.triggerCorruptedGameOver(),`,
+    'timeline recordBattleDeath on Omega Flowey corrupted Game Over',
+  );
+
+  // 15g. Route-completion & manual Reset (preserves timeline archive + menu unlocks + Chara; wipes Blue/Flowey/Gaster conscious memories!)
+  html = replaceOnce(
+    html,
+    `startNewGame(e=!1){w.unlock(),this.stats=Xr(),`,
+    `startNewGame(e=!1){w.unlock(),!e&&window.__ST_TIMELINE__&&(()=>{let _f=this.flags||{};if(this.mode==="chapter_end"&&(_f.act5Completed||_f.genocideCompleted||_f.barrierBroken||_f.omegaFloweyDefeated)){let _r=_f.genocideCompleted?"genocide":_f.barrierBroken||_f.act5Route==="true_pacifist"?"true_pacifist":"neutral";window.__ST_TIMELINE__.performRouteCompletionReset(_f,this.stats||{},this.playTimeSeconds||0,_r)}else if(_f.floweyMet||(_f.killsCount??0)>0||(_f.sparesCount??0)>0||(this.playTimeSeconds??0)>15){window.__ST_TIMELINE__.performManualReset(_f,this.stats||{},this.playTimeSeconds||0)}})(),this.stats=Xr(),`,
+    'timeline route-completion & manual reset hook in startNewGame',
+  );
+
+  // 15h. Sync unlocks & prepend contextual timeline dialogue overlay for Blue, Flowey, Chara & W.D. Gaster
+  html = replaceOnce(
+    html,
+    `if(!skipActionForward&&typeof window<"u"&&window.__ST_CHARM__){let _cf=window.__ST_CHARM__.getFollowupDialogue(e,z(this.flags));_cf&&(_cf.sting&&_cf.sting!=="none"&&w.playComicSting&&w.playComicSting(_cf.sting),s=_cf.lines)}this.flags[n]=r+1,`,
+    `if(!skipActionForward&&typeof window<"u"&&window.__ST_CHARM__){let _cf=window.__ST_CHARM__.getFollowupDialogue(e,z(this.flags));_cf&&(_cf.sting&&_cf.sting!=="none"&&w.playComicSting&&w.playComicSting(_cf.sting),s=_cf.lines)}if(!skipActionForward&&typeof window<"u"&&window.__ST_TIMELINE__){window.__ST_TIMELINE__.syncProgressToMenuUnlocks(this.flags);let _tl=window.__ST_TIMELINE__.getTimelineDialogueOverlay(e);_tl&&_tl.length>0&&(s=[..._tl,...s])}this.flags[n]=r+1,`,
+    'timeline contextual dialogue overlay & unlock sync in startEventDialogue',
+  );
+
+  // 16. Expanded Chara Companion System (Undertale Red & Yellow inspired, Shatteredtale-original)
+  // Helper snippet inline: normalize CharaDialogueLine[] (mapping choices.responseLines -> choices.reply)
+  const charaHydrate = `_cl.map(_l=>({text:_l.text,speaker:_l.speaker,portrait:_l.portrait,voice:_l.voice,glitch:_l.glitch,fx:_l.fx,...(_l.choices?{choices:_l.choices.map(_c=>({label:_c.label,reply:_c.responseLines.map(_r=>({text:_r.text,speaker:_r.speaker,portrait:_r.portrait,voice:_r.voice,fx:_r.fx}))}))}:{})}))`;
+
+  // 16a. Upgrade existing CHARA talk button (`triggerCharaComment()`) while keeping legacy Sb() fallback
+  html = replaceOnce(
+    html,
+    `triggerCharaComment(){if(this.mode!=="overworld")return;let e=z(this.flags),o=this.rooms[this.roomId]?.name??"este lugar",n=Sb(this.roomId,o,e,this.flags,this.stats,this.inventory.length,this.charaCommentCount);this.charaCommentCount+=1,w.playConfirm(),this.startDialogue([{text:n.text,speaker:"Chara",portrait:n.portrait,voice:"chara"}])}`,
+    `triggerCharaComment(){if(this.mode!=="overworld")return;let e=z(this.flags),o=this.rooms[this.roomId]?.name??"este lugar",n=Sb(this.roomId,o,e,this.flags,this.stats,this.inventory.length,this.charaCommentCount);this.charaCommentCount+=1;w.playConfirm();if(typeof window<"u"&&window.__ST_CHARA__){let _cl=window.__ST_CHARA__.getTalkDialogue({roomId:this.roomId,roomName:o,route:e,flags:this.flags,stats:this.stats,inventoryCount:this.inventory.length,mode:this.mode},n);if(_cl&&_cl.length){this._lastCharaFx=_cl[_cl.length-1].fx||"fade";this.startDialogue(${charaHydrate});return}}this.startDialogue([{text:n.text,speaker:"Chara",portrait:n.portrait,voice:"chara"}])}`,
+    'chara expanded triggerCharaComment handler',
+  );
+
+  // 16b. Optional opinionated Chara follow-up right after interacting with objects/signs/mirrors/props
+  html = replaceOnce(
+    html,
+    `if(!skipActionForward&&typeof window<"u"&&window.__ST_TIMELINE__){window.__ST_TIMELINE__.syncProgressToMenuUnlocks(this.flags);let _tl=window.__ST_TIMELINE__.getTimelineDialogueOverlay(e);_tl&&_tl.length>0&&(s=[..._tl,...s])}this.flags[n]=r+1,`,
+    `if(!skipActionForward&&typeof window<"u"&&window.__ST_TIMELINE__){window.__ST_TIMELINE__.syncProgressToMenuUnlocks(this.flags);let _tl=window.__ST_TIMELINE__.getTimelineDialogueOverlay(e);_tl&&_tl.length>0&&(s=[..._tl,...s])}if(!skipActionForward&&typeof window<"u"&&window.__ST_CHARA__&&s&&s.length>0){let _last=s[s.length-1];if(!_last.onCompleteAction&&(!_last.choices||_last.choices.length===0)){let _cl=window.__ST_CHARA__.getObjectReaction({roomId:this.roomId,roomName:this.rooms[this.roomId]?.name??"",route:z(this.flags),flags:this.flags,stats:this.stats,inventoryCount:this.inventory.length,mode:this.mode},e);_cl&&_cl.length>0&&(this._lastCharaFx=_cl[_cl.length-1].fx||"fade",s=[...s,...${charaHydrate}])}}this.flags[n]=r+1,`,
+    'chara opinionated object follow-up in startEventDialogue',
+  );
+
+  // 16c. Subtle end-of-interaction FX when the final line of a Chara dialogue closes
+  html = replaceOnce(
+    html,
+    `this.dialogueIdx++,this.dialogueCharCount=0,this.choiceIdx=0,this.dialogueIdx>=this.dialogueQueue.length&&(this.dialogueQueue=[],this.activeDialogueEventId="",this.mode==="dialogue"&&(w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot()))`,
+    `let _prevLine=this.dialogueQueue[this.dialogueIdx];this.dialogueIdx++,this.dialogueCharCount=0,this.choiceIdx=0,this.dialogueIdx>=this.dialogueQueue.length&&(_prevLine&&_prevLine.speaker==="Chara"&&window.__ST_CHARA__&&window.__ST_CHARA__.triggerEndFx(_prevLine.fx||this._lastCharaFx||"fade",.9),this._lastCharaFx="none",this.dialogueQueue=[],this.activeDialogueEventId="",this.mode==="dialogue"&&(w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot()))`,
+    'chara end-of-interaction pixel FX on dialogue close',
+  );
+
+  // 16d. Restrained proactive room-entry & silent cue check right after room transitions complete
+  html = replaceOnce(
+    html,
+    `let o=this.pendingTransition;this.pendingTransition=null,o(),this.fadeDir="in"}`,
+    `let o=this.pendingTransition;this.pendingTransition=null,o(),this.fadeDir="in";this._charaPendingRoomCheck=!0}`,
+    'chara mark room check after transition',
+  );
+
+  // 16e. Safe overworld idle & room-entry check inside update() (never runs in battle/cutscene/dialogue/chase/hijack!)
+  html = replaceOnce(
+    html,
+    `case"overworld":this.updateOverworld(e);break;`,
+    `case"overworld":{this.updateOverworld(e);if(this.mode==="overworld"&&!this.storyEncounter&&!this.cutscene&&!this.battle&&!this.wfBoat&&!this.wfSnailRace&&!this.hlArtCanvas&&this.fadeDir==="none"&&window.__ST_CHARA__){let _cctx={roomId:this.roomId,roomName:this.rooms[this.roomId]?.name??"",route:z(this.flags),flags:this.flags,stats:this.stats,inventoryCount:this.inventory.length,mode:this.mode};if(this._charaPendingRoomCheck){this._charaPendingRoomCheck=!1;let _re=window.__ST_CHARA__.onRoomEnter(_cctx);if(_re){if(_re.silentOnly)window.__ST_CHARA__.triggerEndFx(_re.fx||"silent_dot",1.4);else{let _cl=_re.lines;this._lastCharaFx=_re.fx||"fade",this.startDialogue(${charaHydrate})}}}else{let _ax=this.getMoveAxis(),_mv=Math.abs(_ax.x)>.05||Math.abs(_ax.y)>.05,_id=window.__ST_CHARA__.tickIdle(e,_mv,_cctx);if(_id&&_id.lines&&_id.lines.length){let _cl=_id.lines;this._lastCharaFx=_id.fx||"fade",this.startDialogue(${charaHydrate})}}}break}`,
+    'chara safe room-entry, silent-cue, and idle tick in overworld',
+  );
+
+  // 16f. Chara talking portrait animation + subtle mood accent overlay in dialogue box
+  html = replaceOnce(
+    html,
+    `d&&t.portrait&&Bo(e,t.portrait,o+10,n+16,this.totalTime,!!t.glitch);let f=t.text.slice(0,Math.floor(this.dialogueCharCount));`,
+    `d&&t.portrait&&Bo(e,t.portrait,o+10,n+16,this.totalTime,!!t.glitch||(t.speaker==="Chara"&&this.dialogueCharCount<t.text.length)),t.speaker==="Chara"&&window.__ST_CHARA__&&window.__ST_CHARA__.drawDialogueOverlay(e,t,o,n,r,s,this.totalTime,t.speaker==="Chara"&&this.dialogueCharCount<t.text.length);let f=t.text.slice(0,Math.floor(this.dialogueCharCount));`,
+    'chara talking portrait animation and dialogue overlay',
+  );
+
+  // 16g. Subtle end-of-interaction pixel particles above player in overworld
+  html = replaceOnce(
+    html,
+    `let f=this.getNearbyInteractTarget(t);f&&np(e,f.x+f.w/2,f.y,this.totalTime)}}`,
+    `let f=this.getNearbyInteractTarget(t);f&&np(e,f.x+f.w/2,f.y,this.totalTime)}window.__ST_CHARA__&&window.__ST_CHARA__.drawEndFx(e,this.playerX,this.playerY)}`,
+    'chara end-of-interaction FX render in overworld',
   );
 
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 

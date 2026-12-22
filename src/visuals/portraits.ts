@@ -720,50 +720,216 @@ function drawAsgorePortrait(ctx: Ctx, id: string, x: number, y: number, t: numbe
   }
 }
 
-function drawCharaPortrait(ctx: Ctx, id: string, x: number, y: number, t: number): void {
+function drawCharaPortrait(ctx: Ctx, id: string, x: number, y: number, t: number, talking = false): void {
   const mood = id.split('_')[1] || 'neutral';
-  drawFrame(ctx, x, y, mood === 'cold' ? '#12070c' : '#121912', mood === 'cold' ? '#d9213f' : '#58a85c');
+  const blink = !talking && mood !== 'cold' && mood !== 'surprised' && mood !== 'glitch' && mood !== 'silent' && Math.sin(t * 0.95) > 0.975;
+  const mouthOpen = talking && mood !== 'silent' && Math.sin(t * 27) > 0.12;
+  const glitchOff = mood === 'glitch' && Math.sin(t * 29) > 0.55 ? (Math.sin(t * 67) > 0 ? 1 : -1) : 0;
+
+  const bgMap: Record<string, string> = {
+    cold: '#12070c',
+    glitch: '#100612',
+    silent: '#0c100f',
+    soft: '#141f16',
+    blush: '#1c1218',
+    annoyed: '#1b1114',
+    tired: '#121518',
+    surprised: '#151c17',
+  };
+  const accentMap: Record<string, string> = {
+    cold: '#d9213f',
+    glitch: '#ff3366',
+    silent: '#496e52',
+    soft: '#8ce08e',
+    blush: '#f28ca6',
+    annoyed: '#e06e4c',
+    smug: '#e6cf52',
+    curious: '#74d1a0',
+    surprised: '#ffe073',
+    tired: '#637a6b',
+  };
+
+  drawFrame(ctx, x, y, bgMap[mood] || '#121912', accentMap[mood] || '#58a85c');
+
+  const bx = x + glitchOff;
+  const by = y + (mood === 'tired' ? 1 : 0);
+
+  // Subtle chromatic ghost layer for glitch mood (used on cracks, Limbo & timeline echoes)
+  if (mood === 'glitch' && Math.sin(t * 17) > 0.25) {
+    rect(ctx, bx - 1, by + 10, 22, 16, 'rgba(255,34,78,0.16)');
+    rect(ctx, bx + 2, by + 11, 20, 14, 'rgba(72,224,255,0.12)');
+  }
 
   // Green/yellow striped sweater
-  outlineRect(ctx, x + 7, y + 27, 24, 10, CHAR.chara.shirt, OUTLINE.dark);
-  rect(ctx, x + 8, y + 31, 22, 3, CHAR.chara.stripe);
+  outlineRect(ctx, bx + 7, by + 27, 24, 10, CHAR.chara.shirt, OUTLINE.dark);
+  rect(ctx, bx + 8, by + 31, 22, 3, CHAR.chara.stripe);
+  if (mood === 'soft') {
+    px(ctx, bx + 18, by + 29, '#f5d24e');
+  }
 
   // Face
-  outlinedEllipse(ctx, x + 19, y + 17, 9, 9, CHAR.chara.skin, OUTLINE.dark);
+  outlinedEllipse(ctx, bx + 19, by + 17, 9, 9, CHAR.chara.skin, OUTLINE.dark);
+  // Subtle jaw shadow
+  rect(ctx, bx + 12, by + 23, 14, 1, 'rgba(130, 82, 72, 0.28)');
+
   // Iconic bob hair
-  rect(ctx, x + 9, y + 7, 20, 7, CHAR.chara.hair);
-  rect(ctx, x + 8, y + 11, 4, 14, CHAR.chara.hair);
-  rect(ctx, x + 26, y + 11, 4, 14, CHAR.chara.hair);
-  rect(ctx, x + 11, y + 8, 7, 2, CHAR.chara.hairHi);
+  rect(ctx, bx + 9, by + 7, 20, 7, CHAR.chara.hair);
+  rect(ctx, bx + 8, by + 11, 4, 14, CHAR.chara.hair);
+  rect(ctx, bx + 26, by + 11, 4, 14, CHAR.chara.hair);
+  rect(ctx, bx + 11, by + 8, 7, 2, CHAR.chara.hairHi);
   // Bangs
-  rect(ctx, x + 12, y + 13, 3, 2, CHAR.chara.hair);
-  rect(ctx, x + 17, y + 13, 4, 2, CHAR.chara.hair);
-  rect(ctx, x + 23, y + 13, 3, 2, CHAR.chara.hair);
-  // Rosy cheeks
-  rect(ctx, x + 11, y + 19, 3, 2, CHAR.chara.blush);
-  rect(ctx, x + 24, y + 19, 3, 2, CHAR.chara.blush);
+  rect(ctx, bx + 12, by + 13, 3, 2, CHAR.chara.hair);
+  rect(ctx, bx + 17, by + 13, 4, 2, CHAR.chara.hair);
+  rect(ctx, bx + 23, by + 13, 3, 2, CHAR.chara.hair);
+
+  // Rosy cheeks (always present, intensified when blushing or soft)
+  if (mood === 'blush') {
+    drawBlush(ctx, bx + 10, by + 19, '#f57698');
+    drawBlush(ctx, bx + 23, by + 19, '#f57698');
+  } else if (mood === 'soft') {
+    rect(ctx, bx + 11, by + 19, 3, 2, '#f598af');
+    rect(ctx, bx + 24, by + 19, 3, 2, '#f598af');
+  } else {
+    rect(ctx, bx + 11, by + 19, 3, 2, CHAR.chara.blush);
+    rect(ctx, bx + 24, by + 19, 3, 2, CHAR.chara.blush);
+  }
 
   if (mood === 'cold') {
-    rect(ctx, x + 10, y + 13, 18, 4, 'rgba(10, 4, 12, 0.55)');
-    rect(ctx, x + 13, y + 16, 3, 3, '#09040a');
-    rect(ctx, x + 22, y + 16, 3, 3, '#09040a');
+    rect(ctx, bx + 10, by + 13, 18, 4, 'rgba(10, 4, 12, 0.58)');
+    rect(ctx, bx + 13, by + 16, 3, 3, '#09040a');
+    rect(ctx, bx + 22, by + 16, 3, 3, '#09040a');
     if (Math.sin(t * 7) > -0.3) {
-      px(ctx, x + 14, y + 17, CHAR.chara.eyeRed);
-      px(ctx, x + 23, y + 17, CHAR.chara.eyeRed);
+      px(ctx, bx + 14, by + 17, CHAR.chara.eyeRed);
+      px(ctx, bx + 23, by + 17, CHAR.chara.eyeRed);
     }
-    rect(ctx, x + 15, y + 22, 8, 1, '#09040a');
+    rect(ctx, bx + 15, by + 22, 8, 1, '#09040a');
+    if (mouthOpen) rect(ctx, bx + 16, by + 22, 6, 1, '#4a0c18');
+  } else if (mood === 'glitch') {
+    rect(ctx, bx + 10, by + 13, 18, 3, 'rgba(20, 4, 24, 0.45)');
+    rect(ctx, bx + 13, by + 16, 3, 3, '#09040a');
+    rect(ctx, bx + 22, by + 16, 3, 3, '#09040a');
+    px(ctx, bx + 14 + (glitchOff ? 1 : 0), by + 17, '#ff2e5f');
+    px(ctx, bx + 23 - (glitchOff ? 1 : 0), by + 17, '#4be8ff');
+    linePx(ctx, bx + 14, by + 22, bx + 23, by + 22, '#09040a');
+    if (Math.sin(t * 23) > 0.35) {
+      rect(ctx, bx + 4, by + 14 + (Math.floor(t * 15) % 10), 30, 1, 'rgba(255,60,100,0.45)');
+    }
+  } else if (mood === 'annoyed') {
+    linePx(ctx, bx + 12, by + 14, bx + 16, by + 15, OUTLINE.dark);
+    linePx(ctx, bx + 26, by + 14, bx + 22, by + 15, OUTLINE.dark);
+    rect(ctx, bx + 13, by + 16, 3, 2, OUTLINE.dark);
+    rect(ctx, bx + 22, by + 16, 3, 2, OUTLINE.dark);
+    // Flat grumpy mouth
+    rect(ctx, bx + 15, by + 22, 8, 1, OUTLINE.dark);
+    px(ctx, bx + 14, by + 23, OUTLINE.dark);
+    if (mouthOpen) rect(ctx, bx + 16, by + 22, 6, 2, '#692a32');
+    // Tiny anime irritation tick in top corner
+    px(ctx, bx + 29, by + 8, '#ff6e54');
+    px(ctx, bx + 31, by + 8, '#ff6e54');
+    px(ctx, bx + 30, by + 9, '#ff6e54');
+    px(ctx, bx + 29, by + 10, '#ff6e54');
+    px(ctx, bx + 31, by + 10, '#ff6e54');
+  } else if (mood === 'curious') {
+    // One raised brow
+    linePx(ctx, bx + 12, by + 14, bx + 16, by + 14, OUTLINE.dark);
+    linePx(ctx, bx + 22, by + 12, bx + 26, by + 13, OUTLINE.dark);
+    if (blink) {
+      rect(ctx, bx + 13, by + 17, 3, 1, OUTLINE.dark);
+      rect(ctx, bx + 22, by + 17, 3, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, bx + 13, by + 15, 3, 4, OUTLINE.dark);
+      rect(ctx, bx + 22, by + 15, 3, 4, OUTLINE.dark);
+      px(ctx, bx + 14, by + 16, '#fff8d4');
+      px(ctx, bx + 23, by + 16, '#fff8d4');
+    }
+    rect(ctx, bx + 18, by + 22, 3, 1, OUTLINE.dark);
+    if (mouthOpen) rect(ctx, bx + 18, by + 21, 3, 2, '#6e3038');
+  } else if (mood === 'surprised') {
+    linePx(ctx, bx + 12, by + 12, bx + 16, by + 12, OUTLINE.dark);
+    linePx(ctx, bx + 22, by + 12, bx + 26, by + 12, OUTLINE.dark);
+    rect(ctx, bx + 12, by + 15, 4, 4, '#ffffff');
+    rect(ctx, bx + 13, by + 16, 2, 2, OUTLINE.dark);
+    rect(ctx, bx + 22, by + 15, 4, 4, '#ffffff');
+    rect(ctx, bx + 23, by + 16, 2, 2, OUTLINE.dark);
+    outlineRect(ctx, bx + 17, by + 21, 4, 3, '#632832', OUTLINE.dark);
+    drawSparkle(ctx, bx + 30, by + 9, '#ffe466', 1);
+  } else if (mood === 'soft') {
+    // Rare warm, genuinely kind expression
+    linePx(ctx, bx + 12, by + 15, bx + 16, by + 14, OUTLINE.dark);
+    linePx(ctx, bx + 22, by + 14, bx + 26, by + 15, OUTLINE.dark);
+    if (blink) {
+      rect(ctx, bx + 13, by + 17, 3, 1, OUTLINE.dark);
+      rect(ctx, bx + 22, by + 17, 3, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, bx + 13, by + 16, 3, 3, '#3b1e24');
+      px(ctx, bx + 14, by + 16, '#fff8e8');
+      rect(ctx, bx + 22, by + 16, 3, 3, '#3b1e24');
+      px(ctx, bx + 23, by + 16, '#fff8e8');
+    }
+    rect(ctx, bx + 16, by + 22, 6, 1, OUTLINE.dark);
+    px(ctx, bx + 15, by + 21, OUTLINE.dark);
+    px(ctx, bx + 22, by + 21, OUTLINE.dark);
+    if (mouthOpen) rect(ctx, bx + 17, by + 22, 4, 1, '#9c4c5c');
+  } else if (mood === 'smug') {
+    // Half-lidded confident smirk
+    linePx(ctx, bx + 12, by + 14, bx + 16, by + 15, OUTLINE.dark);
+    linePx(ctx, bx + 22, by + 15, bx + 26, by + 13, OUTLINE.dark);
+    rect(ctx, bx + 13, by + 16, 3, 2, OUTLINE.dark);
+    rect(ctx, bx + 22, by + 16, 3, 2, OUTLINE.dark);
+    px(ctx, bx + 14, by + 16, '#ff8090');
+    px(ctx, bx + 23, by + 16, '#ff8090');
+    rect(ctx, bx + 15, by + 22, 6, 1, OUTLINE.dark);
+    px(ctx, bx + 21, by + 21, OUTLINE.dark);
+    px(ctx, bx + 22, by + 20, OUTLINE.dark);
+    if (mouthOpen) rect(ctx, bx + 17, by + 22, 4, 2, '#692a34');
+    if (Math.sin(t * 5) > 0.25) drawSparkle(ctx, bx + 29, by + 10, '#ffe875', 1);
+  } else if (mood === 'blush') {
+    // Shy side-glance when praised or reminded of chocolate
+    linePx(ctx, bx + 12, by + 15, bx + 16, by + 14, OUTLINE.dark);
+    linePx(ctx, bx + 22, by + 14, bx + 26, by + 15, OUTLINE.dark);
+    rect(ctx, bx + 12, by + 16, 3, 3, OUTLINE.dark);
+    px(ctx, bx + 12, by + 16, '#ffffff');
+    rect(ctx, bx + 21, by + 16, 3, 3, OUTLINE.dark);
+    px(ctx, bx + 21, by + 16, '#ffffff');
+    rect(ctx, bx + 16, by + 22, 2, 1, OUTLINE.dark);
+    rect(ctx, bx + 18, by + 21, 2, 1, OUTLINE.dark);
+    rect(ctx, bx + 20, by + 22, 2, 1, OUTLINE.dark);
+    drawSweat(ctx, bx + 28, by + 12);
+  } else if (mood === 'tired') {
+    // Heavy eyelids, utterly done with this puzzle
+    rect(ctx, bx + 12, by + 15, 4, 1, OUTLINE.dark);
+    rect(ctx, bx + 22, by + 15, 4, 1, OUTLINE.dark);
+    rect(ctx, bx + 13, by + 17, 3, 1, OUTLINE.dark);
+    rect(ctx, bx + 22, by + 17, 3, 1, OUTLINE.dark);
+    rect(ctx, bx + 16, by + 22, 6, 1, OUTLINE.dark);
+    if (mouthOpen) rect(ctx, bx + 17, by + 22, 4, 2, '#5c3038');
+  } else if (mood === 'silent') {
+    // Quiet eyes closed — meaningful stillness
+    rect(ctx, bx + 12, by + 17, 4, 1, OUTLINE.dark);
+    rect(ctx, bx + 22, by + 17, 4, 1, OUTLINE.dark);
+    rect(ctx, bx + 16, by + 22, 5, 1, OUTLINE.dark);
   } else if (mood === 'amused') {
-    rect(ctx, x + 13, y + 16, 3, 2, OUTLINE.dark);
-    rect(ctx, x + 22, y + 16, 3, 2, OUTLINE.dark);
-    rect(ctx, x + 15, y + 22, 8, 1, OUTLINE.dark);
-    px(ctx, x + 14, y + 21, OUTLINE.dark);
-    px(ctx, x + 23, y + 21, OUTLINE.dark);
+    rect(ctx, bx + 13, by + 16, 3, 2, OUTLINE.dark);
+    rect(ctx, bx + 22, by + 16, 3, 2, OUTLINE.dark);
+    px(ctx, bx + 14, by + 16, '#ffffff');
+    px(ctx, bx + 23, by + 16, '#ffffff');
+    rect(ctx, bx + 15, by + 22, 8, 1, OUTLINE.dark);
+    px(ctx, bx + 14, by + 21, OUTLINE.dark);
+    px(ctx, bx + 23, by + 21, OUTLINE.dark);
+    if (mouthOpen) rect(ctx, bx + 16, by + 22, 6, 2, '#73303a');
   } else {
-    rect(ctx, x + 13, y + 16, 3, 3, OUTLINE.dark);
-    rect(ctx, x + 22, y + 16, 3, 3, OUTLINE.dark);
-    px(ctx, x + 14, y + 16, '#ffffff');
-    px(ctx, x + 23, y + 16, '#ffffff');
-    rect(ctx, x + 16, y + 22, 6, 1, OUTLINE.dark);
+    // neutral
+    if (blink) {
+      rect(ctx, bx + 13, by + 17, 3, 1, OUTLINE.dark);
+      rect(ctx, bx + 22, by + 17, 3, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, bx + 13, by + 16, 3, 3, OUTLINE.dark);
+      rect(ctx, bx + 22, by + 16, 3, 3, OUTLINE.dark);
+      px(ctx, bx + 14, by + 16, '#ffffff');
+      px(ctx, bx + 23, by + 16, '#ffffff');
+    }
+    rect(ctx, bx + 16, by + 22, 6, 1, OUTLINE.dark);
+    if (mouthOpen) rect(ctx, bx + 17, by + 22, 4, 2, '#6e2e36');
   }
 }
 
@@ -1006,7 +1172,7 @@ export function drawPortrait(
   if (id.startsWith('alphys')) { drawAlphysPortrait(ctx, id, sx, sy, t, talking); return true; }
   if (id.startsWith('flowey')) { drawFloweyPortrait(ctx, id, sx, sy, t, talking); return true; }
   if (id.startsWith('asgore')) { drawAsgorePortrait(ctx, id, sx, sy, t, talking); return true; }
-  if (id.startsWith('chara')) { drawCharaPortrait(ctx, id, sx, sy, t); return true; }
+  if (id.startsWith('chara')) { drawCharaPortrait(ctx, id, sx, sy, t, talking); return true; }
   if (id.startsWith('mylady')) { drawMyLadyPortrait(ctx, id, sx, sy, t); return true; }
   if (id.startsWith('gaster')) { drawGasterPortrait(ctx, id, sx, sy, t); return true; }
   if (id === 'mettaton_box') { drawMettatonPortrait(ctx, false, sx, sy, t); return true; }

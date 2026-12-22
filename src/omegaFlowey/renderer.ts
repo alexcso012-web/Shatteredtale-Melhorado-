@@ -554,6 +554,45 @@ function drawArenaAndEntities(ctx: CanvasRenderingContext2D, s: OmegaFloweyState
     ctx.stroke();
   }
 
+  // Live floating LUTAR / AGIR buttons appearing mid-attack (continuous Undertale style!)
+  if ((s.phase === 'nightmare_dodge' || s.phase === 'finale_dodge') && s.liveButtons.length > 0) {
+    for (const btn of s.liveButtons) {
+      const pop = Math.min(1, btn.age / 0.14);
+      const lifeLeft = Math.max(0, 1 - btn.age / btn.maxAge);
+      const bw = Math.round(btn.w * pop);
+      const bh = Math.round(btn.h * pop);
+      const bx = Math.round(btn.x + (btn.w - bw) / 2);
+      const by = Math.round(btn.y + (btn.h - bh) / 2);
+      const flash = Math.sin(btn.pulse) > 0;
+      ctx.fillStyle = flash ? btn.color + '44' : 'rgba(8, 5, 14, 0.92)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = flash ? '#ffe44d' : btn.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, bw, bh);
+      // Shrinking timer strip underneath
+      ctx.fillStyle = btn.color;
+      ctx.fillRect(bx, by + bh - 2, Math.round(bw * lifeLeft), 2);
+      if (pop > 0.65) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 8px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + 11);
+        ctx.textAlign = 'left';
+      }
+    }
+  }
+
+  // Mid-chaos diagonal slash visual whenever player lands a continuous LUTAR hit!
+  if (s.slashTimer > 0 && (s.phase === 'nightmare_dodge' || s.phase === 'finale_dodge')) {
+    const p = Math.min(1, 1 - s.slashTimer / 0.45);
+    ctx.strokeStyle = s.slashCrit ? '#ffe44d' : '#ff3355';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(128, 20);
+    ctx.lineTo(128 + p * 64, 20 + p * 50);
+    ctx.stroke();
+  }
+
   // SAVE / LOAD rewind banner across screen
   if (s.saveBannerTimer > 0 && s.phase === 'nightmare_dodge') {
     ctx.fillStyle = 'rgba(0,0,0,0.72)';

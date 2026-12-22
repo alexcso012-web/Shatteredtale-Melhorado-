@@ -21,8 +21,8 @@ const DEFAULT_ARENA = { x: 24, y: 92, w: 272, h: 112 };
 
 export function createOmegaFloweyState(): OmegaFloweyState {
   return {
-    phase: 'intro',
-    phaseTimer: 2.6,
+    phase: 'nightmare_dodge',
+    phaseTimer: getAttackDuration('finger_guns'),
     totalTime: 0,
     turnCount: 0,
 
@@ -38,9 +38,9 @@ export function createOmegaFloweyState(): OmegaFloweyState {
     flashColor: '#ff2a3c',
     jawOpen: 0.6,
     crtGlitch: 0.7,
-    speechText: 'HAHAHA! AGORA ESTE JOGO É MEU!!',
-    bannerText: 'ARQUIVO 02',
-    flavorText: '* Omega Flowey distorce a tela inteira! As seis almas tremem.',
+    speechText: 'HAHAHA! SOBREVIVA SE PUDER!!',
+    bannerText: getAttackTitle('finger_guns'),
+    flavorText: '* SEM TURNOS! Desvie e alcance os botões [AGIR] / [LUTAR] na tela!',
 
     menuIndex: 0,
     helpUnlocked: false,
@@ -89,6 +89,12 @@ export function createOmegaFloweyState(): OmegaFloweyState {
     bullets: [],
     popups: [],
     particles: [],
+
+    liveButtons: [],
+    buttonSpawnTimer: 1.5,
+    continuousFightCooldown: 0,
+    nextButtonId: 1,
+    corruptedDeathTriggered: false,
   };
 }
 
@@ -114,20 +120,19 @@ function burstParticles(state: OmegaFloweyState, x: number, y: number, color: st
 }
 
 function startNightmareDodge(state: OmegaFloweyState, attackId = NIGHTMARE_ATTACK_ORDER[state.turnCount % NIGHTMARE_ATTACK_ORDER.length]): void {
-  state.bullets = [];
+  // Keep lingering bullets for continuous tension during attack shifts (only clear on soul/finale switches)
+  if (state.finaleActive && state.currentAttack !== 'finale_barrage') {
+    state.bullets = [];
+  }
   state.currentAttack = state.finaleActive ? 'finale_barrage' : attackId;
   state.attackDuration = getAttackDuration(state.currentAttack);
   state.phase = state.finaleActive ? 'finale_dodge' : 'nightmare_dodge';
   state.phaseTimer = state.attackDuration;
-  state.attackWaveTimer = 0.28;
+  state.attackWaveTimer = 0.24;
   state.attackSubStep = 0;
   state.saveSnapshotActive = false;
   state.saveRewindTriggered = false;
   state.saveBannerTimer = 0;
-  state.soulX = state.arena.x + state.arena.w / 2;
-  state.soulY = state.arena.y + state.arena.h / 2;
-  state.soulVx = 0;
-  state.soulVy = 0;
   state.bannerText = getAttackTitle(state.currentAttack);
   state.face = state.finaleActive ? 'panic' : state.currentAttack === 'save_glitch_storm' ? 'save_mock' : 'angry';
   state.musicMode = state.finaleActive ? 'omega_finale' : 'omega_nightmare';
@@ -547,21 +552,93 @@ export function tickOmegaFlowey(
       const col = updateBulletsAndCollisions(state, dt, sfx);
       hpDelta += col.hpDelta;
 
+      // Update live floating in-arena commands (NO traditional turn menus!)
+      state.continuousFightCooldown = Math.max(0, state.continuousFightCooldown - dt);
+      state.buttonSpawnTimer -= dt;
+      if (state.buttonSpawnTimer <= 0 && state.liveButtons.length < (state.finaleActive ? 2 : 1)) {
+        const a = state.arena;
+        const spawnAct = !state.finaleActive && state.soulIndex < HUMAN_SOULS.length && (state.nextButtonId % 2 === 1 || state.turnCount >= 1);
+        const kind: 'fight' | 'act' = spawnAct ? 'act' : 'fight';
+        const w = kind === 'act' ? 54 : 50;
+        const h = 16;
+        const slot = state.nextButtonId % 4;
+        const posX = slot === 0 ? a.x + 28 : slot === 1 ? a.x + a.w - 28 - w : slot === 2 ? a.x + 76 : a.x + a.w - 76 - w;
+        const posY = slot % 2 === 0 ? a.y + a.h - 26 : a.y + 18;
+        state.liveButtons.push({
+          id: state.nextButtonId++,
+          kind,
+          label: kind === 'act' ? 'AGIR!' : 'LUTAR!',
+          x: posX,
+          y: posY,
+          w,
+          h,
+          age: 0,
+          maxAge: state.finaleActive ? 4.4 : 4.2,
+          color: kind === 'act' ? '#44e86a' : '#ff962e',
+          pulse: 0,
+        });
+        state.buttonSpawnTimer = state.finaleActive ? 1.35 : 2.3;
+        sfx.push('menu_move');
+      }
+
+      // Tick floating buttons & check SOUL collision / Confirm press
+      for (const btn of state.liveButtons) {
+        btn.age += dt;
+        btn.pulse += dt * 10;
+        const inside =
+          state.soulX >= btn.x - 4 &&
+          state.soulX <= btn.x + btn.w + 4 &&
+          state.soulY >= btn.y - 4 &&
+          state.soulY <= btn.y + btn.h + 4;
+        const trigger = inside || (input.confirmPressed && btn.age >= 0.2);
+        if (!trigger) continue;
+
+        btn.age = btn.maxAge;
+        if (btn.kind === 'act' && state.soulIndex < HUMAN_SOULS.length) {
+          state.liveButtons = [];
+          sfx.push('confirm');
+          startSoulSequence(state, sfx);
+          return { hpDelta, died: false, victory: false, musicMode: state.musicMode, sfx };
+        }
+        // LUTAR hit executes immediately mid-chaos!
+        if (state.continuousFightCooldown <= 0) {
+          state.continuousFightCooldown = 0.35;
+          const dmg = state.finaleActive ? 1250 : 120;
+          state.lastDamage = dmg;
+          state.hp = Math.max(0, state.hp - dmg);
+          state.hurtTimer = 0.4;
+          state.slashTimer = 0.45;
+          state.slashCrit = state.finaleActive;
+          state.shakeTimer = 0.22;
+          state.shakeMag = state.finaleActive ? 5 : 3;
+          state.face = 'hurt';
+          addPopup(state, 160, 46, `-${dmg}`, state.finaleActive ? '#ffe44d' : '#ff5566');
+          burstParticles(state, 160, 48, state.finaleActive ? '#ffe44d' : '#ff3355', 10);
+          sfx.push('slash');
+          if (state.hp <= 0 && !state.fakeGameOverTriggered) {
+            state.fakeGameOverTriggered = true;
+            state.liveButtons = [];
+            state.bullets = [];
+            state.hp = 6000;
+            state.phase = 'fake_gameover';
+            state.phaseTimer = 2.6;
+            state.face = 'save_mock';
+            state.musicMode = 'none';
+            sfx.push('fake_crash');
+            return { hpDelta: 0, died: false, victory: false, musicMode: 'none', sfx };
+          }
+        }
+        break;
+      }
+      state.liveButtons = state.liveButtons.filter((b) => b.age < b.maxAge);
+
+      // Seamless continuous attack chaining (NO return to turn menu!)
       if (state.phaseTimer <= 0) {
-        state.bullets = [];
         state.turnCount++;
         if (state.finaleActive) {
-          state.phase = 'menu';
-          state.menuIndex = 0;
-          state.flavorText = '* AS SEIS ALMAS BRILHAM! Use LUTAR para derrubar Flowey!';
-        } else if (state.soulIndex < HUMAN_SOULS.length) {
-          // Unlock glowing green PEDIR AJUDA button after surviving each barrage!
-          state.helpUnlocked = true;
-          state.menuIndex = 1;
-          state.phase = 'menu';
-          state.flavorText = '* Você sobreviveu! Uma ALMA HUMANA respondeu — escolha PEDIR AJUDA!';
+          startNightmareDodge(state, 'finale_barrage');
         } else {
-          startFinaleTransition(state, sfx);
+          startNightmareDodge(state);
         }
       }
       break;
@@ -627,11 +704,10 @@ export function tickOmegaFlowey(
           startFinaleTransition(state, sfx);
         } else {
           state.activeSoul = null;
-          state.phase = 'menu';
-          state.menuIndex = 0;
           state.face = 'angry';
           state.musicMode = 'omega_nightmare';
-          state.flavorText = `* ${state.soulsFreed.length}/6 Almas livres! A defesa de Flowey caiu para ${state.def}!`;
+          state.turnCount++;
+          startNightmareDodge(state);
         }
       }
       break;
@@ -639,10 +715,10 @@ export function tickOmegaFlowey(
 
     case 'finale_transition': {
       if (state.phaseTimer <= 0) {
-        state.phase = 'menu';
-        state.menuIndex = 0;
-        state.flavorText = '* FINALE! As seis almas zeraram a defesa de Flowey! ACABE COM ISSO!';
         hpDelta += Math.max(0, input.maxHp - input.hp);
+        state.liveButtons = [];
+        state.buttonSpawnTimer = 0.6;
+        startNightmareDodge(state, 'finale_barrage');
       }
       break;
     }
