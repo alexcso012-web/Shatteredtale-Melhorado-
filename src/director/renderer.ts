@@ -1,0 +1,790 @@
+/**
+ * Crisp Canvas 2D pixel-art Scene Director renderer for Shatteredtale V4.2.
+ * Upgrades character entrances, exits, surprise sequences, Toriel's rescue &
+ * basement farewell walk, and NPC proximity turning on the native 320×240 grid.
+ */
+import type { STVisualsAPI } from '../visuals';
+import {
+  clamp01,
+  computeBlueEntrance,
+  computeBridgeBrothers,
+  computeFacingToward,
+  computeHopOffset,
+  easeOutCubic,
+  lerp,
+} from './choreography';
+import type { ActorState, Dir, DirectorState, EmoteKind, SurpriseKind } from './types';
+
+const W = 320;
+const H = 240;
+
+type Ctx = CanvasRenderingContext2D;
+
+const NPC_SPRITE_TO_CHAR: Readonly<Record<string, string>> = {
+  blue_npc: 'blue',
+  zack_npc: 'zack',
+  toriel: 'toriel',
+  undyne_npc: 'undyne',
+  alphys_npc: 'alphys',
+  asgore_npc: 'asgore',
+  mettaton_npc: 'mettaton',
+};
+
+let silhouetteCanvas: HTMLCanvasElement | null = null;
+let silhouetteCtx: CanvasRenderingContext2D | null = null;
+
+function getVisuals(): STVisualsAPI | undefined {
+  if (typeof window === 'undefined') return undefined;
+  return (window as unknown as { __ST_VISUALS__?: STVisualsAPI }).__ST_VISUALS__;
+}
+
+function getSilhouetteBuffer(): { c: HTMLCanvasElement; ctx: Ctx } | null {
+  if (typeof document === 'undefined') return null;
+  if (!silhouetteCanvas) {
+    silhouetteCanvas = document.createElement('canvas');
+    silhouetteCanvas.width = 48;
+    silhouetteCanvas.height = 56;
+    silhouetteCtx = silhouetteCanvas.getContext('2d');
+    if (silhouetteCtx) silhouetteCtx.imageSmoothingEnabled = false;
+  }
+  return silhouetteCtx ? { c: silhouetteCanvas, ctx: silhouetteCtx } : null;
+}
+
+function r(ctx: Ctx, x: number, y: number, w: number, h: number, color: string): void {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+function drawSoftGlow(ctx: Ctx, cx: number, cy: number, radius: number, color: string): void {
+  const g = ctx.createRadialGradient(Math.round(cx), Math.round(cy), 0, Math.round(cx), Math.round(cy), radius);
+  g.addColorStop(0, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(Math.round(cx), Math.round(cy), radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/**
+ * Draws a character sprite with optional dark silhouette tinting (0 = full color,
+ * 1 = pure dark silhouette) while keeping razor-sharp pixel outlines.
+ */
+function drawSpriteWithSilhouette(
+  ctx: Ctx,
+  drawFn: (c: Ctx, ox: number, oy: number) => void,
+  x: number,
+  y: number,
+  silhouette: number,
+  alpha = 1,
+  tintColor = '#0a0816',
+): void {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  ctx.save();
+  ctx.globalAlpha = clamp01(alpha);
+  drawFn(ctx, rx, ry);
+
+  if (silhouette > 0.02) {
+    const buf = getSilhouetteBuffer();
+    if (buf) {
+      buf.ctx.clearRect(0, 0, buf.c.width, buf.c.height);
+      buf.ctx.globalCompositeOperation = 'source-over';
+      drawFn(buf.ctx, 14, 14);
+      buf.ctx.globalCompositeOperation = 'source-in';
+      buf.ctx.fillStyle = tintColor;
+      buf.ctx.fillRect(0, 0, buf.c.width, buf.c.height);
+      buf.ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = clamp01(alpha) * clamp01(silhouette);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(buf.c, rx - 14, ry - 14);
+    }
+  }
+  ctx.restore();
+}
+
+export function drawDustPuff(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  progress: number,
+  dir: number = 1,
+  color = '#d9e6f7',
+): void {
+  const p = clamp01(progress);
+  const alpha = Math.max(0, 1 - p);
+  if (alpha <= 0.05) return;
+  ctx.save();
+  ctx.globalAlpha = alpha * 0.85;
+  for (let i = 0; i < 4; i++) {
+    const spread = p * (6 + i * 3);
+    const px = Math.round(x + dir * spread + (i % 2 === 0 ? -1 : 1) * p * 2);
+    const py = Math.round(y - p * (3 + i * 1.4));
+    const sz = Math.max(2, Math.round(4 - p * 2.2));
+    r(ctx, px, py, sz, sz, i === 0 ? '#ffffff' : color);
+  }
+  ctx.restore();
+}
+
+export function drawEmoteBubble(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  kind: EmoteKind,
+  age: number,
+  t: number,
+): void {
+  const pop = easeOutCubic(clamp01(age / 0.14));
+  const bounce = age < 0.25 ? Math.round(-Math.sin((age / 0.25) * Math.PI) * 3) : Math.round(Math.sin(t * 6) * 0.7);
+  const bx = Math.round(x - 7);
+  const by = Math.round(y - 16 + bounce + (1 - pop) * 4);
+  const bw = kind === '...' ? 18 : 14;
+  const bh = 12;
+
+  ctx.save();
+  ctx.globalAlpha = clamp01(pop * 1.15);
+  // Crisp bordered bubble + tail
+  r(ctx, bx - 1, by - 1, bw + 2, bh + 2, '#110818');
+  r(ctx, bx, by, bw, bh, '#fffdf7');
+  r(ctx, bx + Math.floor(bw / 2) - 2, by + bh, 4, 2, '#110818');
+  r(ctx, bx + Math.floor(bw / 2) - 1, by + bh, 2, 1, '#fffdf7');
+
+  const cx = bx + Math.floor(bw / 2);
+  const cy = by + 2;
+  if (kind === '!') {
+    r(ctx, cx - 1, cy, 2, 5, '#e62e3d');
+    r(ctx, cx - 1, cy + 6, 2, 2, '#e62e3d');
+  } else if (kind === '?') {
+    r(ctx, cx - 2, cy, 4, 1, '#2f5fa8');
+    r(ctx, cx + 1, cy + 1, 1, 2, '#2f5fa8');
+    r(ctx, cx - 1, cy + 3, 2, 1, '#2f5fa8');
+    r(ctx, cx - 1, cy + 4, 1, 1, '#2f5fa8');
+    r(ctx, cx - 1, cy + 6, 2, 2, '#2f5fa8');
+  } else if (kind === '...') {
+    const step = Math.floor(t * 4) % 4;
+    for (let i = 0; i < 3; i++) {
+      r(ctx, bx + 4 + i * 4, cy + 3 - (step === i ? 1 : 0), 2, 2, step === i ? '#553075' : '#2a2238');
+    }
+  } else if (kind === 'heart') {
+    r(ctx, cx - 3, cy + 1, 2, 2, '#ff355e');
+    r(ctx, cx + 1, cy + 1, 2, 2, '#ff355e');
+    r(ctx, cx - 3, cy + 2, 6, 2, '#ff355e');
+    r(ctx, cx - 2, cy + 4, 4, 2, '#ff355e');
+    r(ctx, cx - 1, cy + 6, 2, 1, '#ff355e');
+  } else if (kind === 'note') {
+    r(ctx, cx, cy, 2, 6, '#38b6ff');
+    r(ctx, cx + 1, cy, 3, 2, '#38b6ff');
+    r(ctx, cx - 2, cy + 5, 3, 2, '#38b6ff');
+  } else if (kind === 'star') {
+    r(ctx, cx - 1, cy, 2, 8, '#ffbe26');
+    r(ctx, cx - 3, cy + 3, 6, 2, '#ffbe26');
+    r(ctx, cx - 1, cy + 3, 2, 2, '#ffffff');
+  }
+  ctx.restore();
+}
+
+function snowHash(n: number): number {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+/**
+ * Draws a crisp jagged Undertale-style stepped pixel pine tree with snow caps.
+ */
+function drawSnowPineSilhouette(ctx: Ctx, x: number, baseY: number, scale: number, tint: string, snowCap: string): void {
+  const s = scale;
+  const trunkW = Math.max(4, Math.round(5 * s));
+  const trunkH = Math.round(9 * s);
+  r(ctx, x - Math.floor(trunkW / 2), baseY - trunkH, trunkW, trunkH, '#0f1628');
+
+  // 3 layered stepped conifer boughs with true triangular tapering
+  const tiers = [
+    { top: baseY - Math.round(22 * s), h: Math.round(14 * s), maxW: Math.round(30 * s) },
+    { top: baseY - Math.round(34 * s), h: Math.round(14 * s), maxW: Math.round(24 * s) },
+    { top: baseY - Math.round(45 * s), h: Math.round(14 * s), maxW: Math.round(16 * s) },
+  ];
+  for (const tier of tiers) {
+    for (let row = 0; row < tier.h; row++) {
+      const k = row / Math.max(1, tier.h - 1);
+      const w = Math.max(2, Math.round(2 + (tier.maxW - 2) * k));
+      const ry = tier.top + row;
+      r(ctx, x - Math.floor(w / 2), ry, w, 1, tint);
+      // Natural irregular snow dusting clinging to upper edges of each branch
+      if (row <= 3 || (row === tier.h - 1 && tier.maxW > 20)) {
+        const sw = Math.max(2, w - (row === 0 ? 0 : 2));
+        if (row <= 2) {
+          r(ctx, x - Math.floor(sw / 2), ry, sw, 1, row === 0 ? '#dbe9fa' : snowCap);
+        }
+      }
+    }
+  }
+}
+
+function drawSnowfall(ctx: Ctx, t: number, count = 34, speed = 24): void {
+  for (let i = 0; i < count; i++) {
+    const sx = snowHash(i * 1.37) * W;
+    const sy = snowHash(i * 2.91) * H;
+    const drift = (t * (6 + snowHash(i + 7) * 10) + Math.sin(t * (1.2 + snowHash(i + 3)) + i) * 7);
+    const fx = ((sx + drift) % (W + 8) + (W + 8)) % (W + 8) - 4;
+    const fy = (sy + t * (speed * (0.65 + snowHash(i + 13) * 0.7))) % H;
+    const sz = i % 6 === 0 ? 2 : 1;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(238,247,255,0.88)' : 'rgba(182,212,248,0.52)';
+    ctx.fillRect(Math.round(fx), Math.round(fy), sz, sz);
+  }
+}
+
+function drawColdBreathPuff(ctx: Ctx, x: number, y: number, phase: number): void {
+  const p = phase % 1;
+  if (p > 0.65) return;
+  const k = p / 0.65;
+  ctx.save();
+  ctx.globalAlpha = (1 - k) * 0.6;
+  r(ctx, x - k * 6, y - k * 3, Math.round(2 + k * 2), 2, '#e8f5ff');
+  ctx.restore();
+}
+
+function drawPixelFireball(ctx: Ctx, cx: number, cy: number, radius: number): void {
+  const rx = Math.round(cx);
+  const ry = Math.round(cy);
+  drawSoftGlow(ctx, rx, ry, radius * 2.1, 'rgba(255, 136, 36, 0.62)');
+  ctx.fillStyle = '#ff6a1a';
+  ctx.beginPath();
+  ctx.arc(rx, ry, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffaa2b';
+  ctx.beginPath();
+  ctx.arc(rx - 1, ry, radius * 0.74, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff6c4';
+  ctx.beginPath();
+  ctx.arc(rx - 2, ry - 1, radius * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/**
+ * Renders the upgraded theatrical surprise sequences matching V4.2's `surpriseOverlayKind`.
+ */
+export function drawSurpriseScene(
+  ctx: Ctx,
+  kind: SurpriseKind,
+  progress: number,
+  t: number,
+  isGenocide = false,
+): boolean {
+  const vis = getVisuals();
+  if (!vis || kind === 'none') return false;
+  const p = clamp01(progress);
+
+  ctx.save();
+  switch (kind) {
+    case 'blue': {
+      // Iconic Snowdin Forest silhouette entrance for Blue Natsuki
+      const seq = computeBlueEntrance(p);
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      if (isGenocide) {
+        bgGrad.addColorStop(0, 'rgba(5, 8, 18, 0.94)');
+        bgGrad.addColorStop(0.55, 'rgba(11, 16, 32, 0.9)');
+        bgGrad.addColorStop(1, 'rgba(6, 8, 16, 0.95)');
+      } else {
+        bgGrad.addColorStop(0, 'rgba(10, 16, 36, 0.9)');
+        bgGrad.addColorStop(0.55, 'rgba(19, 32, 58, 0.84)');
+        bgGrad.addColorStop(1, 'rgba(11, 17, 34, 0.9)');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle moonlit fog band behind pine silhouettes
+      drawSoftGlow(ctx, 162, 74, 130, isGenocide ? 'rgba(64, 92, 138, 0.14)' : 'rgba(92, 146, 214, 0.18)');
+
+      // Crisp stepped pine silhouettes framing the clearing
+      drawSnowPineSilhouette(ctx, 26, 106, 1.25, '#121d38', '#5675a6');
+      drawSnowPineSilhouette(ctx, 68, 104, 0.98, '#162647', '#6182b5');
+      drawSnowPineSilhouette(ctx, 248, 104, 1.02, '#152342', '#5b7cb0');
+      drawSnowPineSilhouette(ctx, 294, 108, 1.32, '#0d162c', '#45618f');
+
+      // Snow-covered forest clearing & crisp path
+      r(ctx, 0, 100, W, 36, '#cad9ee');
+      r(ctx, 0, 100, W, 2, '#f2f8ff');
+      r(ctx, 0, 108, W, 20, '#dde8f7');
+      r(ctx, 0, 134, W, 12, '#8fa6cc');
+      r(ctx, 0, 136, W, 8, '#384c73');
+
+      // Alternating crisp footprints left behind by Blue in the snow
+      const blueX = Math.round(lerp(286, 174, seq.walkAmount));
+      let fpIdx = 0;
+      for (let fx = 282; fx > blueX + 14; fx -= 13) {
+        r(ctx, fx, 118 + (fpIdx % 2 === 0 ? 0 : 3), 5, 2, '#9cb4d6');
+        r(ctx, fx + 1, 118 + (fpIdx % 2 === 0 ? 0 : 3), 3, 1, '#7e99c2');
+        fpIdx++;
+      }
+
+      // Frisk standing still in the snow, turning cautiously toward the footsteps
+      const friskFacing: Dir = p > 0.14 ? 'right' : 'down';
+      const friskAlert = p > 0.24 && p < 0.6;
+      vis.drawFrisk(ctx, 118, 102, friskFacing, 0);
+      if (friskAlert) {
+        drawEmoteBubble(ctx, 126, 98, '!', p - 0.24, t);
+      }
+
+      // Soft shadow vignette on the right where Blue emerges calmly
+      const shadowGrad = ctx.createLinearGradient(236, 0, W, 0);
+      shadowGrad.addColorStop(0, 'rgba(6,10,20,0)');
+      shadowGrad.addColorStop(1, 'rgba(4,6,14,0.88)');
+      ctx.fillStyle = shadowGrad;
+      ctx.fillRect(236, 0, W - 236, 160);
+
+      // Subtle foreground bush silhouettes at bottom edges
+      drawSnowPineSilhouette(ctx, 16, 224, 0.9, '#0a1226', '#2a3d61');
+      drawSnowPineSilhouette(ctx, 304, 226, 0.95, '#0a1226', '#2a3d61');
+
+      // Blue Natsuki walking smoothly from dark silhouette to crisp full color!
+      const isWalking = p < 0.56;
+      const walkPhase = isWalking ? seq.walkAmount * 16 : 0;
+      const greetBob = seq.greetAmount > 0 && !isGenocide ? Math.round(-Math.sin(seq.greetAmount * Math.PI) * 1.5) : 0;
+      const blueY = 100 + greetBob;
+
+      drawSpriteWithSilhouette(
+        ctx,
+        (c, ox, oy) => vis.drawBlue(c, ox, oy, 'left', walkPhase, t),
+        blueX,
+        blueY,
+        seq.silhouette,
+        easeOutCubic(clamp01(p / 0.14)),
+        '#080a16',
+      );
+
+      // Subtle casual raised hand gesture cleanly to the left of Blue's shoulder
+      if (!isGenocide && seq.greetAmount > 0.25) {
+        const wy = blueY + 9 - Math.round(seq.greetAmount * 2);
+        r(ctx, blueX - 2, wy, 4, 3, '#110818');
+        r(ctx, blueX - 1, wy + 1, 2, 1, '#f4d1b5');
+      }
+
+      // Iconic glowing cyan wolf-eye glint inside the silhouette!
+      if (seq.eyeGlow > 0.05) {
+        const ex = blueX + 5;
+        const ey = blueY + 5;
+        drawSoftGlow(ctx, ex, ey, isGenocide ? 10 : 7, `rgba(56, 200, 255, ${seq.eyeGlow * (isGenocide ? 0.88 : 0.72)})`);
+        r(ctx, ex - 1, ey - 1, 2, 2, '#5ee6ff');
+        r(ctx, ex, ey - 1, 1, 1, '#ffffff');
+      }
+
+      if (p > 0.58 && !isGenocide) {
+        drawColdBreathPuff(ctx, blueX + 1, blueY + 7, (p - 0.58) * 3.5);
+      }
+
+      if (p > 0.72) {
+        drawEmoteBubble(ctx, blueX + 8, blueY - 2, isGenocide ? '...' : 'note', p - 0.72, t);
+      }
+
+      drawSnowfall(ctx, t, isGenocide ? 20 : 34, isGenocide ? 18 : 26);
+      r(ctx, 0, 0, W, 22, '#07050c');
+      r(ctx, 0, H - 22, W, 22, '#07050c');
+      r(ctx, 0, 22, W, 1, '#2a3c63');
+      r(ctx, 0, H - 23, W, 1, '#2a3c63');
+      break;
+    }
+
+    case 'brothers_bridge': {
+      // Blue saunters calmly from the left while Zack dashes in excitedly on the wooden bridge
+      const seq = computeBridgeBrothers(p);
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, 'rgba(10, 18, 38, 0.92)');
+      bgGrad.addColorStop(0.55, 'rgba(13, 22, 44, 0.94)');
+      bgGrad.addColorStop(1, 'rgba(5, 8, 18, 0.96)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      drawSnowPineSilhouette(ctx, 36, 98, 1.15, '#12203e', '#5674a6');
+      drawSnowPineSilhouette(ctx, 286, 98, 1.2, '#12203e', '#5674a6');
+
+      // Deep snowy chasm cliffs framing beneath the wooden bridge
+      r(ctx, 0, 128, 44, 112, '#0d182e');
+      r(ctx, W - 44, 128, 44, 112, '#0d182e');
+      r(ctx, 0, 128, 44, 3, '#3b5682');
+      r(ctx, W - 44, 128, 44, 3, '#3b5682');
+      // Timber bridge support beams
+      for (let bx = 56; bx < W - 48; bx += 48) {
+        r(ctx, bx, 128, 6, 48, '#2d1c14');
+      }
+
+      // Snowdin wooden chasm bridge with back rail behind characters!
+      r(ctx, 0, 124, W, 8, '#3d281c');
+      r(ctx, 0, 102, W, 24, '#5c3f2e');
+      r(ctx, 0, 102, W, 2, '#d8e6f7');
+      for (let bx = 8; bx < W; bx += 16) {
+        r(ctx, bx, 104, 1, 20, '#3b261b');
+        if (bx % 48 === 8) {
+          r(ctx, bx - 2, 90, 5, 14, '#704d39');
+          r(ctx, bx - 2, 88, 5, 3, '#eef6ff');
+        }
+      }
+      r(ctx, 0, 95, W, 2, '#8b634b');
+
+      // Characters grounded cleanly ON TOP of the bridge deck (feet around y=111)
+      const friskFacing: Dir = p < 0.36 ? 'left' : 'right';
+      vis.drawFrisk(ctx, 152, 94, friskFacing, 0);
+      vis.drawBlue(ctx, seq.blueX, 92, seq.blueFacing, seq.blueWalk, t);
+
+      if (seq.dustActive) {
+        drawDustPuff(ctx, seq.zackX + 14, 112, (p * 3.2) % 1, 1);
+      }
+      vis.drawZack(ctx, seq.zackX, 92 + Math.round(seq.zackHopY), seq.zackFacing, seq.zackWalk, t);
+
+      if (seq.alertVisible) {
+        drawEmoteBubble(ctx, seq.zackX + 8, 90 + Math.round(seq.zackHopY), '!', p - 0.56, t);
+      }
+
+      drawSnowfall(ctx, t, 26, 24);
+      r(ctx, 0, 0, W, 20, '#07050c');
+      r(ctx, 0, H - 20, W, 20, '#07050c');
+      break;
+    }
+
+    case 'undyne': {
+      // Dramatic Waterfall spear ambush with cyan rim-light backdrop so silhouette pops!
+      const shake = p > 0.24 && p < 0.62 ? Math.round(Math.sin(t * 72) * 4 * (1 - p)) : 0;
+      ctx.translate(shake, Math.round(shake * 0.45));
+      ctx.fillStyle = p > 0.28 && p < 0.38 ? 'rgba(110, 236, 255, 0.52)' : 'rgba(4, 12, 28, 0.92)';
+      ctx.fillRect(-10, -10, W + 20, H + 20);
+
+      // Glowing Waterfall rock ledge & jagged cliff spire rim-light behind Undyne
+      drawSoftGlow(ctx, 202, 108, 66, 'rgba(66, 204, 245, 0.36)');
+      r(ctx, 0, 120, W, 120, '#0d1930');
+      r(ctx, 0, 120, W, 3, '#4dc5e8');
+      r(ctx, 182, 106, 46, 14, '#13284a');
+      r(ctx, 188, 94, 34, 12, '#163056');
+      r(ctx, 194, 84, 22, 10, '#1a3864');
+      r(ctx, 194, 84, 22, 2, '#4eaad6');
+      r(ctx, 182, 106, 6, 2, '#3c8bb5');
+      r(ctx, 222, 106, 6, 2, '#3c8bb5');
+
+      // Spear streak slamming diagonally into the rock ledge
+      const spearT = clamp01(p / 0.36);
+      const sx = Math.round(lerp(-40, 166, spearT));
+      const sy = Math.round(lerp(56, 118, spearT));
+      drawSoftGlow(ctx, sx, sy, 22, 'rgba(94, 230, 255, 0.48)');
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sx - 44, sy - 14);
+      ctx.lineTo(sx + 8, sy + 2);
+      ctx.stroke();
+      // Crisp spear arrowhead triangle
+      ctx.fillStyle = '#5ee6ff';
+      ctx.beginPath();
+      ctx.moveTo(sx + 16, sy + 5);
+      ctx.lineTo(sx + 2, sy - 4);
+      ctx.lineTo(sx + 4, sy + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Impact shards & Undyne dropping onto the glowing rock ridge
+      if (p > 0.32) {
+        drawDustPuff(ctx, 166, 122, (p - 0.32) / 0.55, 1, '#5ee6ff');
+        drawDustPuff(ctx, 158, 122, (p - 0.32) / 0.55, -1, '#5ee6ff');
+        const dropT = easeOutCubic(clamp01((p - 0.32) / 0.24));
+        const uy = Math.round(lerp(52, 99, dropT));
+        const sil = p < 0.62 ? 1 : 1 - easeOutCubic(clamp01((p - 0.62) / 0.28));
+        drawSpriteWithSilhouette(ctx, (c, ox, oy) => vis.drawUndyne(c, ox, oy, t), 192, uy, sil, 1, '#040a16');
+        if (sil > 0.25) {
+          drawSoftGlow(ctx, 198, uy + 4, 8, 'rgba(255, 228, 77, 0.78)');
+          r(ctx, 197, uy + 3, 2, 2, '#ffe44d');
+        }
+        if (p > 0.5) {
+          drawEmoteBubble(ctx, 200, uy - 2, '!', p - 0.5, t);
+        }
+      }
+      vis.drawFrisk(ctx, 96, 104, 'right', 0);
+      r(ctx, 0, 0, W, 18, '#040812');
+      r(ctx, 0, H - 18, W, 18, '#040812');
+      break;
+    }
+
+    case 'toriel_interrupt': {
+      // Warm True Pacifist interruption in New Home corridor with golden pillar framing
+      r(ctx, 0, 0, W, H, '#18100d');
+      for (let px = 28; px < W; px += 76) {
+        r(ctx, px, 0, 16, 122, '#241712');
+        r(ctx, px + 2, 0, 2, 122, '#3b251c');
+      }
+      r(ctx, 0, 122, W, 118, '#2b1b13');
+      r(ctx, 0, 122, W, 2, '#e3a84b');
+      drawSoftGlow(ctx, 152, 102, 116, 'rgba(255, 196, 78, 0.26)');
+
+      const recoil = p > 0.38 ? easeOutCubic(clamp01((p - 0.38) / 0.35)) * 42 : 0;
+      const asgX = Math.round(210 + recoil);
+      vis.drawAsgore(ctx, asgX, 92, t);
+      vis.drawFrisk(ctx, 134, 106, p > 0.52 ? 'left' : 'right', 0);
+
+      if (p < 0.42) {
+        const fx = Math.round(lerp(24, 212, p / 0.42));
+        drawPixelFireball(ctx, fx, 104, 10);
+      } else {
+        if (p < 0.56) {
+          ctx.fillStyle = `rgba(255,224,140,${0.55 * (1 - (p - 0.42) / 0.14)})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        const torT = easeOutCubic(clamp01((p - 0.42) / 0.36));
+        const torX = Math.round(lerp(36, 160, torT));
+        vis.drawToriel(ctx, torX, 102, 'right', torT < 0.98 ? torT * 14 : 0);
+        vis.drawAlphys(ctx, 44, 103, t);
+        vis.drawUndyne(ctx, 68, 101, t);
+        vis.drawBlue(ctx, 90, 103, 'right', 0, t);
+        vis.drawZack(ctx, 110, 103, 'right', 0, t);
+        if (p > 0.72) {
+          drawEmoteBubble(ctx, torX + 9, 98, 'heart', p - 0.72, t);
+        }
+      }
+      break;
+    }
+
+    case 'asgore_mercy': {
+      // Shattering of the MERCY button with crimson trident arc & legible split text
+      r(ctx, 0, 0, W, H, 'rgba(14, 7, 10, 0.88)');
+      const bx = 224;
+      const by = 192;
+      const bw = 72;
+      const bh = 24;
+      if (p < 0.36) {
+        const u = p / 0.36;
+        ctx.strokeStyle = 'rgba(255, 80, 32, 0.48)';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.arc(260, 186, 56, -Math.PI * 0.92, -Math.PI * 0.92 + u * Math.PI * 0.98);
+        ctx.stroke();
+        ctx.strokeStyle = '#ff2233';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        r(ctx, bx, by, bw, bh, '#0d0812');
+        ctx.strokeStyle = '#ff9632';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = '#ff9632';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('MERCY', bx + 17, by + 16);
+      } else {
+        const u = (p - 0.36) / 0.64;
+        if (u < 0.24) {
+          ctx.fillStyle = `rgba(255, 224, 165, ${0.55 * (1 - u / 0.24)})`;
+          ctx.fillRect(bx - 12, by - 14, bw + 24, bh + 28);
+        }
+        ctx.save();
+        ctx.translate(bx + 16 - u * 22, by + 12 + u * 20);
+        ctx.rotate(-u * 0.6);
+        r(ctx, -18, -11, 36, 22, '#240f08');
+        ctx.strokeStyle = '#ff9632';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-18, -11, 36, 22);
+        ctx.fillStyle = '#ff9632';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('MER', -11, 4);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(bx + 56 + u * 24, by + 12 + u * 22);
+        ctx.rotate(u * 0.62);
+        r(ctx, -18, -11, 36, 22, '#240f08');
+        ctx.strokeStyle = '#ff9632';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-18, -11, 36, 22);
+        ctx.fillStyle = '#ff9632';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('CY', -7, 4);
+        ctx.restore();
+        drawDustPuff(ctx, bx + bw / 2, by + bh / 2, u, 1, '#ff9632');
+      }
+      break;
+    }
+
+    case 'barrier_shatter': {
+      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.92, Math.sin(p * Math.PI) * 0.9)})`;
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        const rad = easeOutCubic(p) * (76 + (i % 4) * 28);
+        const sx = Math.round(160 + Math.cos(a) * rad);
+        const sy = Math.round(120 + Math.sin(a) * rad * 0.72);
+        r(ctx, sx - 3, sy - 3, 6, 6, i % 2 === 0 ? '#5ee6ff' : '#ffe44d');
+      }
+      break;
+    }
+
+    case 'kitchen_burst': {
+      const shake = Math.round(Math.sin(t * 68) * 3 * (1 - p));
+      ctx.translate(shake, 0);
+      ctx.fillStyle = `rgba(255, 110, 42, ${0.42 * (1 - p)})`;
+      ctx.fillRect(-6, -6, W + 12, H + 12);
+      drawDustPuff(ctx, 160, 112, p, 1, '#fff3dc');
+      drawDustPuff(ctx, 160, 112, p, -1, '#ffe44d');
+      for (let i = 0; i < 10; i++) {
+        const a = i * 0.63;
+        const sx = Math.round(160 + Math.cos(a) * p * 84);
+        const sy = Math.round(112 + Math.sin(a) * p * 54);
+        r(ctx, sx - 2, sy - 2, 5, 5, i % 2 === 0 ? '#ffe44d' : '#ff6a22');
+      }
+      break;
+    }
+
+    case 'kid_fall': {
+      const shake = Math.round(Math.sin(t * 58) * 3 * (1 - p * 0.4));
+      ctx.translate(shake, 0);
+      r(ctx, -8, -8, W + 16, H + 16, 'rgba(5, 12, 28, 0.9)');
+      drawSoftGlow(ctx, 210, 190, 96, 'rgba(54, 134, 214, 0.22)');
+      // Diagonal Waterfall rain streaks
+      for (let i = 0; i < 24; i++) {
+        const rx = Math.round(((snowHash(i * 3.1) * W) - t * 48) % W + W) % W;
+        const ry = Math.round(((snowHash(i * 5.7) * H) + t * 140) % H);
+        ctx.fillStyle = 'rgba(130, 200, 255, 0.32)';
+        ctx.fillRect(rx, ry, 1, 7);
+      }
+      r(ctx, 0, 102, 174, 22, '#2d4675');
+      r(ctx, 0, 102, 174, 3, '#67b0e8');
+      r(ctx, 0, 124, 164, 116, '#172540');
+      vis.drawFrisk(ctx, 146, 86, 'right', 0);
+      const ky = Math.round(86 + easeOutCubic(Math.min(1, p * 1.25)) * 42 + Math.sin(t * 18) * 1.5);
+      vis.drawMonsterKid(ctx, 172, ky, t);
+      drawEmoteBubble(ctx, 180, ky - 2, '!', p, t);
+      break;
+    }
+
+    case 'kid_save': {
+      ctx.fillStyle = `rgba(94, 230, 255, ${0.32 * (1 - p)})`;
+      ctx.fillRect(0, 0, W, H);
+      drawSoftGlow(ctx, 160, 112, 34 * (1 - p * 0.3), 'rgba(94, 230, 255, 0.45)');
+      vis.drawMonsterKid(ctx, 152, Math.round(126 - easeOutCubic(p) * 28), t);
+      drawEmoteBubble(ctx, 160, Math.round(120 - easeOutCubic(p) * 28), 'heart', p, t);
+      break;
+    }
+
+    default:
+      ctx.restore();
+      return false;
+  }
+
+  ctx.restore();
+  return true;
+}
+
+/**
+ * Upgraded Toriel rescue entrance right after Flowey's tutorial battle:
+ * blazing round fireball arc + ember trail -> Flowey jolts backward in shock ->
+ * Toriel steps smoothly out of the right shadows with warm golden glow.
+ */
+export function drawTorielRescueScene(ctx: Ctx, progress: number, t: number): boolean {
+  const vis = getVisuals();
+  if (!vis) return false;
+  const p = clamp01(progress);
+
+  ctx.save();
+  if (p > 0.48 && p < 0.66) {
+    const f = 1 - (p - 0.48) / 0.18;
+    ctx.fillStyle = `rgba(255, 200, 96, ${0.46 * f})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Roaring round fireball traveling from right to Flowey with ember trail
+  if (p < 0.64) {
+    const fbT = p / 0.64;
+    const fx = Math.round(lerp(318, 128, easeOutCubic(fbT)));
+    const fy = Math.round(92 + Math.sin(fbT * Math.PI) * -10);
+    drawPixelFireball(ctx, fx, fy, 10);
+    drawDustPuff(ctx, fx + 12, fy, (p * 3) % 1, 1, '#ffcf70');
+  }
+
+  // Flowey recoiling and tumbling left with panic dust!
+  if (p > 0.46) {
+    const flT = (p - 0.46) / 0.54;
+    const flX = Math.round(138 - easeOutCubic(flT) * 145);
+    const flHop = Math.round(computeHopOffset(Math.min(1, flT * 1.4), 12));
+    drawDustPuff(ctx, flX + 10, 106, flT, 1, '#d8c9e0');
+    vis.drawFlowey(ctx, flX, 88 + flHop, t * 6, 'hesitant');
+  }
+
+  // Toriel stepping smoothly into view from the right with warm lantern glow
+  if (p > 0.34) {
+    const torT = easeOutCubic(clamp01((p - 0.34) / 0.58));
+    const torX = Math.round(lerp(316, 188, torT));
+    drawSoftGlow(ctx, torX + 9, 98, 22, `rgba(255, 200, 110, ${0.28 * torT})`);
+    vis.drawToriel(ctx, torX, 82, 'left', torT < 0.96 ? torT * 16 : 0);
+    if (p > 0.8) {
+      drawEmoteBubble(ctx, torX + 9, 78, 'heart', p - 0.8, t);
+    }
+  }
+
+  ctx.restore();
+  return true;
+}
+
+/**
+ * Draws active non-blocking actors (e.g., Toriel walking gently to the basement doorway
+ * and pausing to glance back with `...` before stepping through) + transient emotes.
+ */
+export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string, t: number): void {
+  const vis = getVisuals();
+  if (!vis) return;
+
+  for (const a of state.actors) {
+    if (a.roomId !== roomId) continue;
+    const drawChar = (c: Ctx, ox: number, oy: number) => {
+      vis.drawOverworldChar(c, a.sprite, ox + 9, oy + 20, a.facing, a.walkPhase, t);
+    };
+    drawSpriteWithSilhouette(ctx, drawChar, a.x, a.y + a.hopY, a.silhouette, a.alpha);
+    if (a.emote && a.emoteTimer > 0) {
+      drawEmoteBubble(ctx, a.x + 9, a.y - 2, a.emote, 0.9 - Math.min(0.9, a.emoteTimer), t);
+    }
+  }
+
+  for (const key of Object.keys(state.lastEmotes)) {
+    const em = state.lastEmotes[key];
+    drawEmoteBubble(ctx, em.x, em.y, em.kind, em.maxTimer - em.timer, t);
+  }
+}
+
+/**
+ * Renders talking humanoid NPCs so they naturally turn to look at Frisk when she
+ * steps nearby — zero changes to collision boxes, object coordinates, or dialogue triggers.
+ */
+export function drawObjectWithFacing(
+  ctx: Ctx,
+  state: DirectorState,
+  obj: { id: string; x: number; y: number; w: number; h: number; sprite: string; solid?: boolean },
+  playerX: number,
+  playerY: number,
+  t: number,
+): boolean {
+  const vis = getVisuals();
+  if (!vis) return false;
+  const charKey = NPC_SPRITE_TO_CHAR[obj.sprite];
+  if (!charKey) return false;
+
+  const dist = Math.hypot(playerX - obj.x, playerY - obj.y);
+  const current = state.npcFacing[obj.id] ?? 'down';
+  if (dist <= 58) {
+    state.npcFacing[obj.id] = computeFacingToward(obj.x, obj.y, playerX, playerY, current, 8);
+  } else {
+    state.npcFacing[obj.id] = 'down';
+  }
+  const facing = state.npcFacing[obj.id];
+  // Only override when NPC actually turned away from default front pose so static visuals match V4.2
+  if (facing === 'down') return false;
+
+  return vis.drawOverworldChar(
+    ctx,
+    charKey,
+    obj.x + obj.w / 2,
+    obj.y + obj.h,
+    facing,
+    0,
+    t,
+  );
+}
+
+export function getActorDebugList(state: DirectorState): Pick<ActorState, 'id' | 'x' | 'y' | 'facing' | 'roomId' | 'waypointIdx'>[] {
+  return state.actors.map((a) => ({
+    id: a.id,
+    x: Math.round(a.x),
+    y: Math.round(a.y),
+    facing: a.facing,
+    roomId: a.roomId,
+    waypointIdx: a.waypointIdx,
+  }));
+}
