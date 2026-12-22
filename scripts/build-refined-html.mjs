@@ -15,6 +15,9 @@ const DIRECTOR_ENTRY = path.join(ROOT, 'src/director/index.ts');
 const BATTLE_FX_ENTRY = path.join(ROOT, 'src/battleVisuals/index.ts');
 const PUZZLES_ENTRY = path.join(ROOT, 'src/puzzles/index.ts');
 const DEATH_ENTRY = path.join(ROOT, 'src/death/index.ts');
+const SECRET_CAT_ENTRY = path.join(ROOT, 'src/secretCat/index.ts');
+const CHARM_ENTRY = path.join(ROOT, 'src/charm/index.ts');
+const OMEGA_FLOWEY_ENTRY = path.join(ROOT, 'src/omegaFlowey/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -37,8 +40,8 @@ async function main() {
     throw new Error(`Missing source V4.2 HTML: ${SRC_HTML}`);
   }
 
-  // 1. Bundle visual, scene director, battle FX, puzzles/chases & death engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult] = await Promise.all([
+  // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm & Omega Flowey engines into compact IIFEs
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -84,12 +87,42 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [SECRET_CAT_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
+    esbuild.build({
+      entryPoints: [CHARM_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
+    esbuild.build({
+      entryPoints: [OMEGA_FLOWEY_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
   const battleFxBundle = battleFxResult.outputFiles[0].text;
   const puzzlesBundle = puzzlesResult.outputFiles[0].text;
   const deathBundle = deathResult.outputFiles[0].text;
+  const secretCatBundle = secretCatResult.outputFiles[0].text;
+  const charmBundle = charmResult.outputFiles[0].text;
+  const omegaBundle = omegaResult.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -134,9 +167,12 @@ async function main() {
   const safeBattleFx = battleFxBundle.replace(/<\/script>/gi, '<\\/script>');
   const safePuzzles = puzzlesBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeDeath = deathBundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeSecretCat = secretCatBundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeCharm = charmBundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeOmega = omegaBundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -570,9 +606,429 @@ async function main() {
     'onCanvasTap Game Over branch',
   );
 
+  // 11. Critical bug fixes, crash/softlock elimination & broken-event restoration
+  // 11a. Allow startEventDialogue(e, skipActionForward) to render Ki() directly without bouncing back into executeAction()
+  //      and safely exit dialogue if Ki() ever returns an empty array.
+  html = replaceOnce(
+    html,
+    `startEventDialogue(e){if(e.startsWith("nh_story_")){`,
+    `startEventDialogue(e,skipActionForward=!1){if(!skipActionForward&&e.startsWith("nh_story_")){`,
+    'startEventDialogue skipActionForward sig',
+  );
+  html = replaceOnce(
+    html,
+    `if(new Set(["zp_wind_turn_a"`,
+    `if(!skipActionForward&&new Set(["zp_wind_turn_a"`,
+    'startEventDialogue guard zp forward set',
+  );
+  html = replaceOnce(
+    html,
+    `if(new Set(["hl_foundry_valve_0"`,
+    `if(!skipActionForward&&new Set(["hl_foundry_valve_0"`,
+    'startEventDialogue guard hl forward set',
+  );
+  html = replaceOnce(
+    html,
+    `if((e==="hl_blue_cookie_talk"||e==="hl_blue_cookie_stand")&&(this.flags.hlCookieVisits=Number(this.flags.hlCookieVisits??0)+1),`,
+    `if(!skipActionForward&&(e==="hl_blue_cookie_talk"||e==="hl_blue_cookie_stand")&&(this.flags.hlCookieVisits=Number(this.flags.hlCookieVisits??0)+1),`,
+    'startEventDialogue guard cookie visit count',
+  );
+  html = replaceOnce(
+    html,
+    `this.startDialogue(s)}startDialogue(e)`,
+    `if(!s.length){this.dialogueQueue=[],this.activeDialogueEventId="",this.mode==="dialogue"&&(w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot());return}this.startDialogue(s)}startDialogue(e)`,
+    'startEventDialogue empty array safe exit',
+  );
+
+  // 11b. Fix Blue's Cookie Stand (Pacifist 0/7 assuntos & buy menu) infinite recursion crash:
+  //      executeAction -> startEventDialogue -> executeAction -> RangeError: Maximum call stack size exceeded
+  html = replaceOnce(
+    html,
+    `case"hl_blue_cookie_talk":case"hl_cookie_buy_menu":case"hl_cookie_topics_menu":case"hl_cookie_topics_menu_2":if(!xi(this.flags)){this.startDialogue([{text:"* A banca n\\xE3o est\\xE1 aberta agora.",voice:"narrator"}]);break}this.startEventDialogue(e);break;`,
+    `case"hl_blue_cookie_talk":case"hl_cookie_buy_menu":case"hl_cookie_topics_menu":case"hl_cookie_topics_menu_2":if(!xi(this.flags)){this.startDialogue([{text:"* A banca n\\xE3o est\\xE1 aberta agora.",voice:"narrator"}]);break}this.startEventDialogue(e,!0);break;`,
+    'fix cookie menu infinite recursion',
+  );
+  html = replaceOnce(
+    html,
+    `case"hl_cookie_topic_0":case"hl_cookie_topic_1":case"hl_cookie_topic_2":case"hl_cookie_topic_3":case"hl_cookie_topic_4":case"hl_cookie_topic_5":case"hl_cookie_topic_6":{let t=Number(e.slice(-1));this.flags.hlCookieTopicsMask=Number(this.flags.hlCookieTopicsMask??0)|1<<t,this.startEventDialogue(e);break}`,
+    `case"hl_cookie_topic_0":case"hl_cookie_topic_1":case"hl_cookie_topic_2":case"hl_cookie_topic_3":case"hl_cookie_topic_4":case"hl_cookie_topic_5":case"hl_cookie_topic_6":{let t=Number(e.slice(-1));this.flags.hlCookieTopicsMask=Number(this.flags.hlCookieTopicsMask??0)|1<<t,this.startEventDialogue(e,!0);break}`,
+    'fix cookie 7 topics infinite recursion',
+  );
+
+  // 11c. Fix Hotland Research Unlock infinite recursion & preserve first-unlock text
+  html = replaceOnce(
+    html,
+    `case"hl_research_unlock":this.flags.hlResearchDoorOpen||(this.flags.hlResearchDoorOpen=!0,w.playSpare(),this.rooms=M(this.flags)),this.startEventDialogue("hl_research_unlock");break;`,
+    `case"hl_research_unlock":{let _d=Ki("hl_research_unlock",this.flags);this.flags.hlResearchDoorOpen||(this.flags.hlResearchDoorOpen=!0,w.playSpare(),this.rooms=M(this.flags)),this.startDialogue(_d);break}`,
+    'fix hl_research_unlock recursion & message order',
+  );
+  html = replaceOnce(
+    html,
+    `case"hl_research_cache":!this.flags.hlResearchKeyTaken&&this.inventory.length<8&&(this.flags.hlResearchKeyTaken=!0,this.inventory.push("core_coolant_tea"),w.playSpare(),this.rooms=M(this.flags),this.emitSnapshot(),this.startDialogue([{text:"* Voc\\xEA achou um Ch\\xE1 Refrigerante do laborat\\xF3rio antigo! (+32 HP)",voice:"narrator"}]));break;`,
+    `case"hl_research_cache":this.flags.hlResearchKeyTaken?this.startDialogue([{text:"* O compartimento de arquivo j\\xE1 est\\xE1 vazio.",voice:"narrator"}]):this.inventory.length>=8?this.startDialogue([{text:"* Sua mochila est\\xE1 cheia no momento.",voice:"narrator"}]):(this.flags.hlResearchKeyTaken=!0,this.inventory.push("core_coolant_tea"),w.playSpare(),this.rooms=M(this.flags),this.emitSnapshot(),this.startDialogue([{text:"* Voc\\xEA achou um Ch\\xE1 Refrigerante do laborat\\xF3rio antigo! (+32 HP)",voice:"narrator"}]));break;`,
+    'fix hl_research_cache silent no-op feedback',
+  );
+
+  // 11d. Prevent stuck dialogue if hl_blue_walk_accept is invoked when unavailable
+  html = replaceOnce(
+    html,
+    `case"hl_blue_walk_accept":if(!ad(this.flags))break;`,
+    `case"hl_blue_walk_accept":if(!ad(this.flags)){this.advanceDialogue();break}`,
+    'fix hl_blue_walk_accept guard exit',
+  );
+
+  // 11e. Fix ALL 21 choices that have BOTH reply[] AND triggerAction (previously triggerAction was silently dropped!)
+  //      and guard against out-of-bounds choiceIdx.
+  html = replaceOnce(
+    html,
+    `if(t.choices&&t.choices.length>0){let n=t.choices[this.choiceIdx];if(w.playConfirm(),n.reply&&n.reply.length>0){this.dialogueQueue=n.reply,this.dialogueIdx=0,this.dialogueCharCount=0,this.choiceIdx=0;return}`,
+    `if(t.choices&&t.choices.length>0){let n=t.choices[this.choiceIdx];if(w.playConfirm(),!n){this.choiceIdx=0,this.advanceDialogue();return}if(n.reply&&n.reply.length>0){let _r=n.reply.slice();if(n.triggerAction){let _l=_r[_r.length-1];_r[_r.length-1]={..._l,onCompleteAction:_l.onCompleteAction??n.triggerAction}}this.dialogueQueue=_r,this.dialogueIdx=0,this.dialogueCharCount=0,this.choiceIdx=0;return}`,
+    'fix updateDialogue reply + triggerAction drop',
+  );
+
+  // 11f. Never skip line 0 of a new dialogue opened inside onCompleteAction
+  html = replaceExactCount(
+    html,
+    `if(t.onCompleteAction&&(this.executeAction(t.onCompleteAction),this.mode!=="dialogue"))return;this.advanceDialogue()`,
+    `if(t.onCompleteAction){let _q=this.dialogueQueue,_i=this.dialogueIdx;if(this.executeAction(t.onCompleteAction),this.mode!=="dialogue"||this.dialogueQueue!==_q||this.dialogueIdx!==_i)return}this.advanceDialogue()`,
+    2,
+    'fix updateDialogue onCompleteAction skip',
+  );
+
+  // 11g. Exit dialogue cleanly when launching Ferry teleports or Date / Undyne House minigames
+  html = replaceOnce(
+    html,
+    `case"ferry_snowdin":{if(!fr("snowdin",this.flags)){this.dialogueQueue.push({text:"* O rio ainda n\\xE3o conhece essa margem.",voice:"narrator"});break}w.playSpare(),this.roomId="snowdin_waterfall_gate";let t=Gu(this.rooms[this.roomId],this.flags,200,108);this.playerX=t.x,this.playerY=t.y,this.facing="left",this.updateRoomMusic(),this.emitSnapshot();break}case"ferry_waterfall":{if(!fr("waterfall",this.flags)){this.dialogueQueue.push({text:"* Voc\\xEA precisa avan\\xE7ar em Snowdin antes de navegar at\\xE9 Waterfall.",voice:"narrator"});break}w.playSpare(),this.roomId="waterfall_hub_crossroads";let t=Gu(this.rooms[this.roomId],this.flags,122,102);this.playerX=t.x,this.playerY=t.y,this.facing="right",this.updateRoomMusic(),this.emitSnapshot();break}case"ferry_hotland":{if(!fr("hotland",this.flags)){this.dialogueQueue.push({text:"* Voc\\xEA precisa concluir Waterfall antes de navegar at\\xE9 Hotland.",voice:"narrator"});break}w.playSpare(),this.roomId="hotland_entry";let t=Gu(this.rooms[this.roomId],this.flags,92,130);this.playerX=t.x,this.playerY=t.y,this.facing="right",this.updateRoomMusic(),this.emitSnapshot();break}`,
+    `case"ferry_snowdin":{if(!fr("snowdin",this.flags)){this.startDialogue([{text:"* O rio ainda n\\xE3o conhece essa margem.",voice:"narrator"}]);break}w.playSpare(),this.roomId="snowdin_waterfall_gate";let t=Gu(this.rooms[this.roomId],this.flags,200,108);this.playerX=t.x,this.playerY=t.y,this.facing="left",this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.updateRoomMusic(),this.emitSnapshot();break}case"ferry_waterfall":{if(!fr("waterfall",this.flags)){this.startDialogue([{text:"* Voc\\xEA precisa avan\\xE7ar em Snowdin antes de navegar at\\xE9 Waterfall.",voice:"narrator"}]);break}w.playSpare(),this.roomId="waterfall_hub_crossroads";let t=Gu(this.rooms[this.roomId],this.flags,122,102);this.playerX=t.x,this.playerY=t.y,this.facing="right",this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.updateRoomMusic(),this.emitSnapshot();break}case"ferry_hotland":{if(!fr("hotland",this.flags)){this.startDialogue([{text:"* Voc\\xEA precisa concluir Waterfall antes de navegar at\\xE9 Hotland.",voice:"narrator"}]);break}w.playSpare(),this.roomId="hotland_entry";let t=Gu(this.rooms[this.roomId],this.flags,92,130);this.playerX=t.x,this.playerY=t.y,this.facing="right",this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.updateRoomMusic(),this.emitSnapshot();break}`,
+    'fix ferry dialogue softlock',
+  );
+  html = replaceOnce(
+    html,
+    `case"wf_uh_start_mg1":this.wfUhPrecision=Zb(),w.playConfirm();break;case"wf_uh_start_mg2":this.wfUhCooking=Qb(),w.playConfirm();break;case"wf_uh_start_mg3_blue":this.flags.wfUhMg3BlueJoined=!0,this.wfUhTeam=ff(!0),w.playConfirm();break;case"wf_uh_start_mg3_solo":this.wfUhTeam=ff(!1),w.playConfirm();break;`,
+    `case"wf_uh_start_mg1":this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.wfUhPrecision=Zb(),w.playConfirm(),this.emitSnapshot();break;case"wf_uh_start_mg2":this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.wfUhCooking=Qb(),w.playConfirm(),this.emitSnapshot();break;case"wf_uh_start_mg3_blue":this.flags.wfUhMg3BlueJoined=!0,this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.wfUhTeam=ff(!0),w.playConfirm(),this.emitSnapshot();break;case"wf_uh_start_mg3_solo":this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.wfUhTeam=ff(!1),w.playConfirm(),this.emitSnapshot();break;`,
+    'fix undyne house minigame dialogue softlock',
+  );
+  html = replaceOnce(
+    html,
+    `case"hl_date_start_tea":this.hlDateTea=kf();break;case"hl_date_start_pasta":this.hlDatePasta=Sf();break;case"hl_date_start_mettaton":this.hlDateMettaton=Af();break`,
+    `case"hl_date_start_tea":this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.hlDateTea=kf(),this.emitSnapshot();break;case"hl_date_start_pasta":this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.hlDatePasta=Sf(),this.emitSnapshot();break;case"hl_date_start_mettaton":this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.hlDateMettaton=Af(),this.emitSnapshot();break`,
+    'fix hotland date minigame dialogue softlock',
+  );
+
+  // 11h. Fix Snowdrake & Chilldrake joke registration:
+  //      (1) Restore unreachable snow.told/snow.speech flag updates when using ACT -> Check
+  //      (2) Mark snow.told / snow.speech true when Snowdrake / Chilldrake actually speaks their joke in beginEnemyTurn()
+  html = replaceOnce(
+    html,
+    `:t.messageText=o.checkText;t.subPhase="message";return}`,
+    `:t.messageText=o.checkText;t.enemyId==="snowdrake"&&((t.snow??={}).told=!0);t.enemyId==="chilldrake"&&((t.snow??={}).speech=!0);t.subPhase="message";return}`,
+    'fix snowdrake/chilldrake check flag dead code',
+  );
+  html = replaceOnce(
+    html,
+    `let t=this.getBossTurnSpeech(e);if(t){e.enemySpeech=t,e.subPhase="enemy_speech",this.justPressed.clear();return}`,
+    `let t=this.getBossTurnSpeech(e);if(t){e.enemyId==="snowdrake"&&!e.spareable&&((e.snow??={}).told=!0),e.enemyId==="chilldrake"&&!e.spareable&&((e.snow??={}).speech=!0),e.enemySpeech=t,e.subPhase="enemy_speech",this.justPressed.clear();return}`,
+    'fix snowdrake/chilldrake joke speech registration',
+  );
+
+  // 11i. Clear transient minigame/boat/cutscene/overlay/input state on loadFromSave & returnToTitle
+  html = replaceOnce(
+    html,
+    `this.battle=null,this.dialogueQueue=[],this.alertFlashTimer=0,this.pendingEncounterEnemy=null,this.navHoldDir=null,this.mode="overworld",this.updateRoomMusic()}retryAfterGameOver()`,
+    `this.battle=null,this.cutscene=null,this.storyEncounter=null,this.dialogueQueue=[],this.activeDialogueEventId="",this.wfBoat=null,this.wfSnailRace=null,this.wfUhPrecision=null,this.wfUhCooking=null,this.wfUhTeam=null,this.hlArtCanvas=null,this.hlDateTea=null,this.hlDatePasta=null,this.hlDateMettaton=null,this.fadeDir="none",this.fadeAlpha=0,this.pendingTransition=null,this.surpriseOverlayTimer=0,this.surpriseOverlayKind="none",this.alertFlashTimer=0,this.pendingEncounterEnemy=null,this.heldKeys.clear(),this.justPressed.clear(),this.touchHeld.clear(),this.navHoldDir=null,this.mode="overworld",this.updateRoomMusic()}retryAfterGameOver()`,
+    'loadFromSave transient state cleanup',
+  );
+  html = replaceOnce(
+    html,
+    `this.battle=null,this.cutscene=null,this.dialogueQueue=[],this.alertFlashTimer=0,this.pendingEncounterEnemy=null,this.mode="title",w.playMusic("none"),this.emitSnapshot()}togglePause()`,
+    `this.battle=null,this.cutscene=null,this.storyEncounter=null,this.dialogueQueue=[],this.activeDialogueEventId="",this.wfBoat=null,this.wfSnailRace=null,this.wfUhPrecision=null,this.wfUhCooking=null,this.wfUhTeam=null,this.hlArtCanvas=null,this.hlDateTea=null,this.hlDatePasta=null,this.hlDateMettaton=null,this.alertFlashTimer=0,this.pendingEncounterEnemy=null,this.mode="title",w.playMusic("none"),this.emitSnapshot()}togglePause()`,
+    'returnToTitle transient state cleanup',
+  );
+
+  // 12. Secret Encounter: "O Gato Preto do Criador" (strictly isolated)
+  // 12a. Register black_cat in enemy database br
+  html = replaceOnce(
+    html,
+    `acts:[{id:"check",name:"Checar"},{id:"hug",name:"Abra\\xE7ar Vulkin"},{id:"flirt",name:"Elogiar Dupla"}],fleeable:!0}};`,
+    `acts:[{id:"check",name:"Checar"},{id:"hug",name:"Abra\\xE7ar Vulkin"},{id:"flirt",name:"Elogiar Dupla"}],fleeable:!0},...(window.__ST_SECRET_CAT__?{black_cat:window.__ST_SECRET_CAT__.getEnemyDef()}:{})};`,
+    'secret cat enemy DB registration',
+  );
+
+  // 12b. Sync per-route seen flags on startNewGame & loadFromSave
+  html = replaceOnce(
+    html,
+    `this.flags=Qa(),this.memory.reset(this.activeSlot)`,
+    `this.flags=Qa(),window.__ST_SECRET_CAT__&&window.__ST_SECRET_CAT__.syncSeenFlagsToObject(this.flags),this.memory.reset(this.activeSlot)`,
+    'secret cat sync flags on startNewGame',
+  );
+  html = replaceOnce(
+    html,
+    `this.flags={...Qa(),...e.flags}`,
+    `this.flags={...Qa(),...e.flags},window.__ST_SECRET_CAT__&&(window.__ST_SECRET_CAT__.syncFlagsIntoRegistry(this.flags),window.__ST_SECRET_CAT__.syncSeenFlagsToObject(this.flags))`,
+    'secret cat sync flags on loadFromSave',
+  );
+
+  // 12c. Deterministic 100% activation in eligible encounter rooms when gold > 1000 & unseen on current route
+  html = replaceOnce(
+    html,
+    `!p&&!m&&!h&&!g&&t.encounterPool&&t.encounterPool.length>0&&t.encounterRate&&(this.encounterSteps+=e*60,this.encounterSteps>140&&Math.random()<t.encounterRate)){`,
+    `!p&&!m&&!h&&!g&&t.encounterPool&&t.encounterPool.length>0&&t.encounterRate&&(window.__ST_SECRET_CAT__&&window.__ST_SECRET_CAT__.shouldTriggerEncounter(this.stats.gold,this.flags,z(this.flags),t)||(this.encounterSteps+=e*60,this.encounterSteps>140&&Math.random()<t.encounterRate))){if(window.__ST_SECRET_CAT__&&window.__ST_SECRET_CAT__.shouldTriggerEncounter(this.stats.gold,this.flags,z(this.flags),t)){let _cr=z(this.flags);this.encounterSteps=0,window.__ST_SECRET_CAT__.registerEncounterStart(_cr,this.flags);let _sv=Zr();_sv&&eb({..._sv,flags:{..._sv.flags,[window.__ST_SECRET_CAT__.routeFlagKeys[_cr]]:!0}}),this.triggerEncounterWithFlash("black_cat");return}`,
+    'secret cat 100% deterministic encounter trigger',
+  );
+
+  // 12d. Initialize catState on startBattle("black_cat") (and idempotently persist seen record immediately)
+  html = replaceOnce(
+    html,
+    `e==="moldsmal"&&this.battle&&(this.battle.spareable=!0),e==="froggit"&&this.battle`,
+    `e==="black_cat"&&this.battle&&window.__ST_SECRET_CAT__&&(()=>{let _cr=z(this.flags);window.__ST_SECRET_CAT__.registerEncounterStart(_cr,this.flags);let _sv=Zr();_sv&&eb({..._sv,flags:{..._sv.flags,[window.__ST_SECRET_CAT__.routeFlagKeys[_cr]]:!0}});let _cs=window.__ST_SECRET_CAT__.createBattleState(_cr);this.battle.catState=_cs,this.battle.subPhase="enemy_speech",this.battle.enemySpeech=window.__ST_SECRET_CAT__.getInitialSpeech(_cr),this.battle.mood=_cs.mood,this.battle.flavorText="* Uma gata preta comum aparece do nada!",this.battle.spareable=!1,this.battle.bullets=[],this.battle.catPendingActSpeech=null,this.battle.catAfterSpeech="menu"})(),e==="moldsmal"&&this.battle&&(this.battle.spareable=!0),e==="froggit"&&this.battle`,
+    'secret cat startBattle init',
+  );
+
+  // 12e. Tick catState animations (entrance walk, hearts, purr, Genocide flee sprint) in updateBattle
+  html = replaceOnce(
+    html,
+    `updateBattle(e){let t=this.battle;if(!t)return;let o=br[t.enemyId];`,
+    `updateBattle(e){let t=this.battle;if(!t)return;let o=br[t.enemyId];if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){if(window.__ST_SECRET_CAT__.tickState(t.catState,e)==="flee_done"){this.battle=null,this.mode="overworld",this.updateRoomMusic(),this.emitSnapshot();return}if(t.subPhase==="cat_flee")return}`,
+    'secret cat updateBattle animation tick & flee completion',
+  );
+
+  // 12f. Fight handling: ALWAYS 0 damage; on Genocide triggers exact line "Mano, boa sorte aí." & immediate flee
+  html = replaceOnce(
+    html,
+    `if(t.targetCursor+=t.targetDir*e*1.45,t.targetCursor>1){`,
+    `if(t.targetCursor+=t.targetDir*e*1.45,t.targetCursor>1){if(t.enemyId==="black_cat"){t.lastDamage=0,t.hurtTimer=0,t.slashTimer=.45,this.hitSlashSoundTimer=0,w.playAttackSlash(),t.subPhase="fight_anim";return}`,
+    'secret cat fight_target overflow guard',
+  );
+  html = replaceOnce(
+    html,
+    `else t.enemyId==="mettaton_neo"?d=999999:t.enemyId==="asgore_boss"&&Te(this.flags)==="genocide"?d=t.enemyHp:t.enemyId==="omega_flowey_boss"&&t.omegaHelpUsed>=3?d=Math.max(d,165):t.enemyId==="asriel_boss"&&(d=0);`,
+    `else t.enemyId==="black_cat"?d=0:t.enemyId==="mettaton_neo"?d=999999:t.enemyId==="asgore_boss"&&Te(this.flags)==="genocide"?d=t.enemyHp:t.enemyId==="omega_flowey_boss"&&t.omegaHelpUsed>=3?d=Math.max(d,165):t.enemyId==="asriel_boss"&&(d=0);`,
+    'secret cat always 0 damage on confirm',
+  );
+  html = replaceOnce(
+    html,
+    `else if(t.enemyHp<=0)this.resolveBattleVictory("killed");else if(t.enemyId==="asgore_boss"&&Te(this.flags)==="true_pacifist"`,
+    `else if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){let _fo=window.__ST_SECRET_CAT__.handleFightAttempt(t.catState);if(t.mood=_fo.mood,t.lastDamage=0,_fo.triggerGenocideLine){t.enemySpeech=_fo.speech,t.subPhase="enemy_speech",this.justPressed.clear(),this.emitSnapshot();return}t.messageText=_fo.messageText,t.catPendingActSpeech=_fo.speech,t.catAfterSpeech=t.spareable?"menu":"dodge",t.subPhase="message",this.justPressed.clear();return}else if(t.enemyHp<=0)this.resolveBattleVictory("killed");else if(t.enemyId==="asgore_boss"&&Te(this.flags)==="true_pacifist"`,
+    'secret cat fight_anim outcome (Genocide exact line + Pacifist dodge)',
+  );
+
+  // 12g. ACT handling for black_cat (including repeatable My Lady, Fazer carinho, Oferecer comida, etc.)
+  html = replaceOnce(
+    html,
+    `handleBattleAct(e){let t=this.battle;if(!t)return;t.enemyId==="blue_boss"&&(t.blueDidFightThisTurn=!1);`,
+    `handleBattleAct(e){let t=this.battle;if(!t)return;if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){let _ar=window.__ST_SECRET_CAT__.handleAct(t.catState,e);t.messageText=_ar.messageText,t.flavorText=_ar.flavorText,t.mood=_ar.mood,t.catPendingActSpeech=_ar.speech,t.catAfterSpeech=t.catState.route==="genocide"||e==="my_lady"||t.spareable?"menu":"dodge",t.subPhase="message";return}t.enemyId==="blue_boss"&&(t.blueDidFightThisTurn=!1);`,
+    'secret cat handleBattleAct delegation',
+  );
+
+  // 12h. Message -> speech bubble transition for black_cat ACT/FIGHT lines
+  html = replaceOnce(
+    html,
+    `t.lostSoulPostMsg==="dodge"?(t.lostSoulPostMsg=null,this.startDodgePhase()):this.beginEnemyTurn());break}case"enemy_speech":{`,
+    `t.enemyId==="black_cat"&&t.catPendingActSpeech?(t.enemySpeech=t.catPendingActSpeech,t.catPendingActSpeech=null,t.catState&&(t.catState.pendingSpeechQueue=[],t.catState.postSpeechAction=t.catAfterSpeech??"menu"),t.subPhase="enemy_speech",this.justPressed.clear()):t.lostSoulPostMsg==="dodge"?(t.lostSoulPostMsg=null,this.startDodgePhase()):this.beginEnemyTurn());break}case"enemy_speech":{`,
+    'secret cat message to speech bubble',
+  );
+
+  // 12i. enemy_speech queue drain + Genocide flee start + spare unlock
+  html = replaceOnce(
+    html,
+    `t.enemyId==="blue_boss"&&t.blueSpeechQueue&&t.blueSpeechQueue.length>0?(t.enemySpeech=t.blueSpeechQueue.shift(),this.justPressed.clear()):`,
+    `t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__?t.catState.pendingSpeechQueue.length>0?(t.enemySpeech=t.catState.pendingSpeechQueue.shift(),this.justPressed.clear()):t.catState.postSpeechAction==="genocide_flee"?(window.__ST_SECRET_CAT__.startGenocideFlee(t.catState),t.enemySpeech="",t.subPhase="cat_flee",w.playBlueDash(),this.justPressed.clear(),this.emitSnapshot()):t.catState.postSpeechAction==="spare_ready"?(t.spareable=!0,t.mood="tired",t.catState.mood="tired",t.catState.postSpeechAction="menu",t.subPhase="menu",this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0,this.emitSnapshot()):t.catState.postSpeechAction==="dodge"?(t.catState.postSpeechAction="menu",this.startDodgePhase()):(t.subPhase="menu",this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0,this.emitSnapshot()):t.enemyId==="blue_boss"&&t.blueSpeechQueue&&t.blueSpeechQueue.length>0?(t.enemySpeech=t.blueSpeechQueue.shift(),this.justPressed.clear()):`,
+    'secret cat enemy_speech queue & Genocide flee trigger',
+  );
+
+  // 12j. MERCY message before round 12 or on Genocide
+  html = replaceOnce(
+    html,
+    `else if(t.spareable)this.battleSparkleTimer=.65,this.resolveBattleVictory("spared");`,
+    `else if(t.spareable)this.battleSparkleTimer=.65,this.resolveBattleVictory("spared");else if(t.enemyId==="black_cat"){t.messageText=t.catState?.route==="genocide"?"* A Gata Preta nem pisca. Parece s\\xF3 esperar voc\\xEA apertar LUTAR.":"* A Gata Preta ainda quer terminar os 12 rounds de bagun\\xE7a!",t.catAfterSpeech=t.catState?.route==="genocide"?"menu":"dodge",t.subPhase="message",w.playConfirm()}`,
+    'secret cat mercy message guard',
+  );
+
+  // 12k. beginEnemyTurn & startDodgePhase (12 cat rounds on Pacifist/Neutral; ZERO dodge rounds on Genocide)
+  html = replaceOnce(
+    html,
+    `beginEnemyTurn(){let e=this.battle;if(!e)return;`,
+    `beginEnemyTurn(){let e=this.battle;if(!e)return;if(e.enemyId==="black_cat"&&e.catState){if(e.catState.route==="genocide"||e.spareable){e.subPhase="menu",this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0;return}this.startDodgePhase();return}`,
+    'secret cat beginEnemyTurn guard',
+  );
+  html = replaceOnce(
+    html,
+    `if(e.enemyId==="blue_boss"){let l=Math.min(za,Math.max(0,e.blueRound))`,
+    `if(e.enemyId==="black_cat"&&e.catState&&window.__ST_SECRET_CAT__){if(e.catState.route==="genocide"||e.spareable){e.subPhase="menu",this.justPressed.clear();return}let _ck=window.__ST_SECRET_CAT__.prepareRoundAttack(e.catState,{x:102,y:104,w:116,h:84});e.bullets=_ck.bullets,e.dodgeTimer=_ck.duration,e.flavorText=_ck.flavor,e.mood="attacking",e.greenTurn=!1,e.soulMode="red",e.soulX=160,e.soulY=146,e.subPhase="dodge",e.activeGravityPull=null;return}if(e.enemyId==="blue_boss"){let l=Math.min(za,Math.max(0,e.blueRound))`,
+    'secret cat startDodgePhase 12-round wave builder',
+  );
+
+  // 12l. Complete round after dodgeTimer <= 0; after round 12 show outro lines -> spare_ready
+  html = replaceOnce(
+    html,
+    `if(t.enemyId==="flowey_tutorial"){this.battle=null,this.mode="dialogue",this.startEventDialogue("flowey_after_tutorial_rescue");return}`,
+    `if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){let _cr=window.__ST_SECRET_CAT__.completeRound(t.catState);if(t.bullets=[],t.activeGravityPull=null,t.flavorText=_cr.flavorText,t.mood=t.catState.mood,_cr.battleRoundsComplete){t.enemySpeech=_cr.outroLines[0],t.subPhase="enemy_speech",this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0,this.emitSnapshot();break}t.subPhase="menu",this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0,this.emitSnapshot();break}if(t.enemyId==="flowey_tutorial"){this.battle=null,this.mode="dialogue",this.startEventDialogue("flowey_after_tutorial_rescue");return}`,
+    'secret cat round completion & 12-round outro transition',
+  );
+
+  // 12m. Clean victory/spare message for black_cat (0 XP, 0 G)
+  html = replaceOnce(
+    html,
+    `t.messageText=t.enemyId==="toriel_boss"?"* Toriel apaga as chamas e recua lentamente...":`,
+    `t.messageText=t.enemyId==="black_cat"?"* A Gata Preta boceja satisfeita, acena com a cauda e some de volta pros bastidores.":t.enemyId==="toriel_boss"?"* Toriel apaga as chamas e recua lentamente...":`,
+    'secret cat spare victory message',
+  );
+
+  // 12n. Visual hooks for black_cat backdrop, animated sprite, HUD round counter, "0" slash pop, and 13 custom bullet kinds
+  html = replaceOnce(
+    html,
+    `if(window.__ST_BATTLE_FX__){window.__ST_BATTLE_FX__.drawBattleBackdrop(e,t.enemyId,z(this.flags)==="genocide",this.totalTime)}`,
+    `if(t.enemyId==="black_cat"&&window.__ST_SECRET_CAT__){window.__ST_SECRET_CAT__.drawBackdrop(e,this.totalTime,z(this.flags)==="genocide",t.catState?.mood==="my_lady"||(t.catState?.heartBurstTimer??0)>0)}else if(window.__ST_BATTLE_FX__){window.__ST_BATTLE_FX__.drawBattleBackdrop(e,t.enemyId,z(this.flags)==="genocide",this.totalTime)}`,
+    'secret cat backdrop render hook',
+  );
+  html = replaceOnce(
+    html,
+    `else Qe(e,t.enemyId,g,50,this.totalTime,_,t.spareable,b);`,
+    `else if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){window.__ST_SECRET_CAT__.drawSprite(e,160,52,this.totalTime,t.catState)}else Qe(e,t.enemyId,g,50,this.totalTime,_,t.spareable,b);`,
+    'secret cat sprite render hook',
+  );
+  html = replaceOnce(
+    html,
+    `if(t.enemyId==="blue_boss"?(e.fillStyle=t.blueRound>za?"#ffe44d":"#38b6ff",e.font="bold 7px monospace",e.fillText(t.blueRound>za?"EXAUSTO!":\`TURNO: \${t.blueRound}/\${za}\`,228,16)):`,
+    `if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__?(e.fillStyle=t.spareable?"#ffe44d":t.catState.route==="genocide"?"#ff8aa0":"#d6baff",e.font="bold 7px monospace",e.fillText(window.__ST_SECRET_CAT__.getHudLabel(t.catState,t.spareable),226,16)):t.enemyId==="blue_boss"?(e.fillStyle=t.blueRound>za?"#ffe44d":"#38b6ff",e.font="bold 7px monospace",e.fillText(t.blueRound>za?"EXAUSTO!":\`TURNO: \${t.blueRound}/\${za}\`,228,16)):`,
+    'secret cat HUD round counter',
+  );
+  html = replaceOnce(
+    html,
+    `else if(t.subPhase==="fight_anim")x4(e,160,56,t.slashTimer,t.lastDamage,t.enemyId==="blue_boss"&&t.lastDamage===0?"ERROU":void 0);`,
+    `else if(t.subPhase==="fight_anim")x4(e,160,56,t.slashTimer,t.lastDamage,t.enemyId==="black_cat"?"0":t.enemyId==="blue_boss"&&t.lastDamage===0?"ERROU":void 0);`,
+    'secret cat 0-damage slash display',
+  );
+  html = replaceOnce(
+    html,
+    `if(window.__ST_BATTLE_FX__){if(y.age<A){window.__ST_BATTLE_FX__.drawBulletTelegraph(e,y,u,this.totalTime);continue}window.__ST_BATTLE_FX__.drawBullet(e,y,this.totalTime);continue}`,
+    `if(t.enemyId==="black_cat"&&window.__ST_SECRET_CAT__){if(y.age<A){window.__ST_BATTLE_FX__&&window.__ST_BATTLE_FX__.drawBulletTelegraph(e,y,u,this.totalTime);continue}window.__ST_SECRET_CAT__.drawBullet(e,y,this.totalTime);continue}if(window.__ST_BATTLE_FX__){if(y.age<A){window.__ST_BATTLE_FX__.drawBulletTelegraph(e,y,u,this.totalTime);continue}window.__ST_BATTLE_FX__.drawBullet(e,y,this.totalTime);continue}`,
+    'secret cat custom bullet renderer hook',
+  );
+
+  // 13. Creative Expansion: Characters, Humor & Multi-Voice Leitmotif Soundtrack
+  // 13a. Repeat-visit character & humor follow-ups (visit 1 ALWAYS plays original V4.2 dialogue untouched)
+  html = replaceOnce(
+    html,
+    `seen_\${e}\`,r=Number(this.flags[n]??0),s=Ki(e,this.flags);this.flags[n]=r+1,`,
+    `seen_\${e}\`,r=Number(this.flags[n]??0),s=Ki(e,this.flags);if(!skipActionForward&&typeof window<"u"&&window.__ST_CHARM__){let _cf=window.__ST_CHARM__.getFollowupDialogue(e,z(this.flags));_cf&&(_cf.sting&&_cf.sting!=="none"&&w.playComicSting&&w.playComicSting(_cf.sting),s=_cf.lines)}this.flags[n]=r+1,`,
+    'charm repeat-visit character & humor hook',
+  );
+
+  // 13b. Reset repeat-visit counters on new game & return to title
+  html = replaceOnce(
+    html,
+    `this.flags=Qa(),window.__ST_SECRET_CAT__&&window.__ST_SECRET_CAT__.syncSeenFlagsToObject(this.flags),this.memory.reset(this.activeSlot)`,
+    `this.flags=Qa(),window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),window.__ST_SECRET_CAT__&&window.__ST_SECRET_CAT__.syncSeenFlagsToObject(this.flags),this.memory.reset(this.activeSlot)`,
+    'charm resetVisits on startNewGame',
+  );
+  html = replaceOnce(
+    html,
+    `this.mode="title",w.playMusic("none"),this.emitSnapshot()}togglePause()`,
+    `this.mode="title",window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),w.playMusic("none"),this.emitSnapshot()}togglePause()`,
+    'charm resetVisits on returnToTitle',
+  );
+
+  // 13c. Map black_cat battle music onto battle layer with custom backstage theme
+  html = replaceOnce(
+    html,
+    `function Nf(a,e){return e||(a==="none"?"ambient":Vi[a]?.layer??"ambient")}`,
+    `function Nf(a,e){return e||(a==="none"?"ambient":a==="black_cat"?"battle":Vi[a]?.layer??"ambient")}`,
+    'charm black_cat battle music layer',
+  );
+  html = replaceOnce(
+    html,
+    `function Ov(a){let{enemyId:e,showKind:t,undying:o,asrielPhase:n}=a;return t?"mettaton_show":e==="toriel_boss"?"toriel_battle":`,
+    `function Ov(a){let{enemyId:e,showKind:t,undying:o,asrielPhase:n}=a;return t?"mettaton_show":e==="black_cat"?"black_cat":e==="toriel_boss"?"toriel_battle":`,
+    'charm black_cat music track map in Ov()',
+  );
+
+  // 13d. Upgrade Lf audio engine: add playComicSting(), skip missing .mp3/.ogg 404 fetches, and use multi-voice soundtrack
+  html = replaceOnce(
+    html,
+    `playConfirm(){this.playTone(760,.05,"square",.045,920)}`,
+    `playComicSting(e){if(this.muted||!e||e==="none"||typeof window>"u"||!window.__ST_CHARM__)return;this.ctx&&this.musicMaster&&window.__ST_CHARM__.playComicSting(this.ctx,this.musicMaster,e)}playConfirm(){this.playTone(760,.05,"square",.045,920)}`,
+    'charm Lf.playComicSting method',
+  );
+  html = replaceOnce(
+    html,
+    `let n=this.getCandidateUrls(e,t?.basePath).filter(r=>!this.missingUrls.has(r));if(n.length>0&&typeof Audio<"u"){this.tryPlayExternalChain(e,n,0,o,t?.fadeMs??380);return}this.startLegacyFallbackSynth(e)}`,
+    `if(typeof window<"u"&&window.__ST_CHARM__&&window.__ST_CHARM__.hasTrack(e)){this.startLegacyFallbackSynth(e);return}let n=this.getCandidateUrls(e,t?.basePath).filter(r=>!this.missingUrls.has(r));if(n.length>0&&typeof Audio<"u"){this.tryPlayExternalChain(e,n,0,o,t?.fadeMs??380);return}this.startLegacyFallbackSynth(e)}`,
+    'charm route straight to multi-voice synth without 404 audio delays',
+  );
+  html = replaceOnce(
+    html,
+    `startLegacyFallbackSynth(e){let t=P8(e);if(t==="none"||this.muted||typeof window>"u"){this.playbackSource="none";return}if(this.playbackSource="fallback_synth",this.stepIndex=0,this.ctx&&this.musicMaster)try{let g=this.ctx.currentTime;this.musicMaster.gain.cancelScheduledValues(g),this.musicMaster.gain.setValueAtTime(Math.max(1e-4,this.musicVolume),g)}catch{}`,
+    `startLegacyFallbackSynth(e){let t=P8(e);if(e==="none"||this.muted||typeof window>"u"){this.playbackSource="none";return}if(this.playbackSource="fallback_synth",this.stepIndex=0,this.ctx&&this.musicMaster)try{let g=this.ctx.currentTime;this.musicMaster.gain.cancelScheduledValues(g),this.musicMaster.gain.setValueAtTime(Math.max(1e-4,this.musicVolume),g)}catch{}if(window.__ST_CHARM__&&window.__ST_CHARM__.hasTrack(e)){let _tm=window.__ST_CHARM__.getTrackTempoMs(e),_tick=()=>{if(this.muted)return;this.ctx&&this.musicMaster&&window.__ST_CHARM__.playTrackStep(this.ctx,this.musicMaster,e,this.stepIndex++)};_tick(),this.stepTimer=window.setInterval(_tick,_tm);return}if(t==="none")return;`,
+    'charm multi-voice WebAudio leitmotif playback inside startLegacyFallbackSynth',
+  );
+
+  // 13e. Audio touches for Secret Black Cat: purr_chime on My Lady ACT & sudden silence on Genocide punchline
+  html = replaceOnce(
+    html,
+    `if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){let _ar=window.__ST_SECRET_CAT__.handleAct(t.catState,e);t.messageText=_ar.messageText,`,
+    `if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){let _ar=window.__ST_SECRET_CAT__.handleAct(t.catState,e);e==="my_lady"&&w.playComicSting&&w.playComicSting("purr_chime"),t.messageText=_ar.messageText,`,
+    'charm purr_chime sting on My Lady ACT',
+  );
+  html = replaceOnce(
+    html,
+    `if(t.mood=_fo.mood,t.lastDamage=0,_fo.triggerGenocideLine){t.enemySpeech=_fo.speech,`,
+    `if(t.mood=_fo.mood,t.lastDamage=0,_fo.triggerGenocideLine){w.fadeToSilence&&w.fadeToSilence(160),t.enemySpeech=_fo.speech,`,
+    'charm silence on black_cat Genocide punchline',
+  );
+
+  // 14. Reimagined Omega Flowey Boss Battle (STRICTLY isolated to enemyId === "omega_flowey_boss")
+  // 14a. Add dedicated Omega Flowey audio controller methods on Lf (zero impact on other tracks)
+  html = replaceOnce(
+    html,
+    `playComicSting(e){if(this.muted||!e||e==="none"||typeof window>"u"||!window.__ST_CHARM__)return;this.ctx&&this.musicMaster&&window.__ST_CHARM__.playComicSting(this.ctx,this.musicMaster,e)}`,
+    `playOmegaSfx(e){if(this.muted||!e||typeof window>"u"||!window.__ST_OMEGA_FLOWEY__)return;this.ctx&&this.musicMaster&&window.__ST_OMEGA_FLOWEY__.playSfx(this.ctx,this.musicMaster,e)}playOmegaMusic(e,t,o){if(this.stopAllMusicImmediate(),this.currentTrack=e,this.activeLayer="boss",e==="none"||this.muted||typeof window>"u"||!window.__ST_OMEGA_FLOWEY__){this.playbackSource="none";return}this.playbackSource="fallback_synth",this.stepIndex=0;if(this.ctx&&this.musicMaster)try{let g=this.ctx.currentTime;this.musicMaster.gain.cancelScheduledValues(g),this.musicMaster.gain.setValueAtTime(Math.max(1e-4,this.musicVolume),g)}catch{}let _tm=window.__ST_OMEGA_FLOWEY__.getTempoMs(e,o?o():0),_tick=()=>{if(this.muted)return;this.ctx&&this.musicMaster&&window.__ST_OMEGA_FLOWEY__.playMusicStep(this.ctx,this.musicMaster,e,this.stepIndex++,t?t():null,o?o():0)};_tick(),this.stepTimer=window.setInterval(_tick,_tm)}playComicSting(e){if(this.muted||!e||e==="none"||typeof window>"u"||!window.__ST_CHARM__)return;this.ctx&&this.musicMaster&&window.__ST_CHARM__.playComicSting(this.ctx,this.musicMaster,e)}`,
+    'omega flowey dedicated audio engine methods on Lf',
+  );
+
+  // 14b. Initialize isolated omegaState on startBattle("omega_flowey_boss")
+  html = replaceOnce(
+    html,
+    `e==="black_cat"&&this.battle&&window.__ST_SECRET_CAT__`,
+    `e==="omega_flowey_boss"&&this.battle&&window.__ST_OMEGA_FLOWEY__&&(()=>{let _os=window.__ST_OMEGA_FLOWEY__.createState();this.battle.omegaState=_os,this.battle.omegaMusicMode="",this.battle.omegaSnapTimer=0,this.battle.enemyHp=_os.hp,this.battle.enemyMaxHp=_os.maxHp,this.battle.flavorText=_os.flavorText})(),e==="black_cat"&&this.battle&&window.__ST_SECRET_CAT__`,
+    'omega flowey startBattle state init',
+  );
+
+  // 14c. Skip legacy music override while Omega Flowey's 3-movement soundtrack owns audio
+  html = replaceOnce(
+    html,
+    `if(this.mode==="battle"){w.clearSceneTrack("dialogue"),w.clearSceneTrack("cutscene"),w.clearSceneTrack(`,
+    `if(this.mode==="battle"){if(this.battle?.enemyId==="omega_flowey_boss"&&this.battle?.omegaState){this.battle.omegaMusicMode="";return}w.clearSceneTrack("dialogue"),w.clearSceneTrack("cutscene"),w.clearSceneTrack(`,
+    'omega flowey isolate music from updateRoomMusic()',
+  );
+
+  // 14d. Handle full 60Hz update, input, HP, SFX, music transitions, death & victory exclusively for Omega Flowey
+  html = replaceOnce(
+    html,
+    `if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){if(window.__ST_SECRET_CAT__.tickState(t.catState,e)==="flee_done"){`,
+    `if(t.enemyId==="omega_flowey_boss"&&t.omegaState&&window.__ST_OMEGA_FLOWEY__){let _os=t.omegaState,_ax=this.getMoveAxis(),_res=window.__ST_OMEGA_FLOWEY__.tick(_os,e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),confirmHeld:this.isHeld("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down"),hp:this.stats.hp,maxHp:this.stats.maxHp});if(t.enemyHp=_os.hp,t.enemyMaxHp=_os.maxHp,t.omegaHelpUsed=_os.soulsFreed.length,_res.hpDelta!==0&&(this.stats.hp=Math.max(0,Math.min(this.stats.maxHp,this.stats.hp+_res.hpDelta))),_res.sfx&&_res.sfx.length)for(let _sf of _res.sfx)w.playOmegaSfx&&w.playOmegaSfx(_sf);if(_res.musicMode!==t.omegaMusicMode&&(t.omegaMusicMode=_res.musicMode,w.playOmegaMusic&&w.playOmegaMusic(_res.musicMode,()=>_os.activeSoul,()=>_os.soulsFreed.length)),_res.died){w.playOmegaMusic&&w.playOmegaMusic("none"),window.__ST_DEATH__&&window.__ST_DEATH__.start(_os.soulX,_os.soulY,"#ff2233"),this.heldKeys.clear(),this.justPressed.clear(),this.touchHeld.clear(),this.navHoldDir=null,this.battle=null,this.mode="gameover",this.emitSnapshot();return}if(_res.victory){w.playOmegaMusic&&w.playOmegaMusic("none"),this.resolveBattleVictory("spared");return}t.omegaSnapTimer=(t.omegaSnapTimer??0)+e,t.omegaSnapTimer>=.18&&(t.omegaSnapTimer=0,this.emitSnapshot());return}if(t.enemyId==="black_cat"&&t.catState&&window.__ST_SECRET_CAT__){if(window.__ST_SECRET_CAT__.tickState(t.catState,e)==="flee_done"){`,
+    'omega flowey isolated updateBattle state machine hook',
+  );
+
+  // 14e. Full custom canvas render for Omega Flowey (biomech CRT horror + 6 soul arenas + Finale)
+  html = replaceOnce(
+    html,
+    `try{let n=br[t.enemyId],r=t.spareable||t.torielSpareCount>=7;`,
+    `try{if(t.enemyId==="omega_flowey_boss"&&t.omegaState&&window.__ST_OMEGA_FLOWEY__){window.__ST_OMEGA_FLOWEY__.render(e,t.omegaState,this.stats.hp,this.stats.maxHp,this.totalTime);return}let n=br[t.enemyId],r=t.spareable||t.torielSpareCount>=7;`,
+    'omega flowey isolated renderBattle canvas hook',
+  );
+
+  // 14f. Mouse/touch click support directly on Omega Flowey's in-canvas menu & timing bar
+  html = replaceOnce(
+    html,
+    `if(this.mode==="battle"&&this.battle){let o=this.battle,n=br[o.enemyId];`,
+    `if(this.mode==="battle"&&this.battle){let o=this.battle,n=br[o.enemyId];if(o.enemyId==="omega_flowey_boss"&&o.omegaState){let _os=o.omegaState;if(_os.phase==="menu"){if(t>=146&&t<=182&&e>=46&&e<=152){_os.menuIndex=0,this.justPressed.add("confirm");return}if(t>=146&&t<=182&&e>=168&&e<=274){_os.menuIndex=1,this.justPressed.add("confirm");return}}else if(_os.phase==="fight_timing"||_os.phase==="final_blow_menu"||_os.phase==="intro"||_os.phase==="fake_gameover"||_os.phase==="soul_break"){this.justPressed.add("confirm");return}return}`,
+    'omega flowey in-canvas click/touch support',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 
