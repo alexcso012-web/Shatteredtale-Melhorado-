@@ -25,6 +25,7 @@ const V51_ENTRY = path.join(ROOT, 'src/progressionV51/index.ts');
 const ASGORE_ENTRY = path.join(ROOT, 'src/asgoreRemake/index.ts');
 const V53_ENTRY = path.join(ROOT, 'src/truePacifistV53/index.ts');
 const V55_ENTRY = path.join(ROOT, 'src/asrielFinaleV55/index.ts');
+const V56_ENTRY = path.join(ROOT, 'src/epilogueV56/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -48,7 +49,7 @@ async function main() {
   }
 
   // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline, Chara & world expansion engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result, v55Result] = await Promise.all([
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result, v55Result, v56Result] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -184,6 +185,15 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [V56_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -200,6 +210,7 @@ async function main() {
   const asgoreBundle = asgoreResult.outputFiles[0].text;
   const v53Bundle = v53Result.outputFiles[0].text;
   const v55Bundle = v55Result.outputFiles[0].text;
+  const v56Bundle = v56Result.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -254,9 +265,10 @@ async function main() {
   const safeAsgore = asgoreBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeV53 = v53Bundle.replace(/<\/script>/gi, '<\\/script>');
   const safeV55 = v55Bundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeV56 = v56Bundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n<script id="st-v55-engine">${safeV55}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n<script id="st-v55-engine">${safeV55}</script>\n<script id="st-v56-engine">${safeV56}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1635,12 +1647,12 @@ async function main() {
     'v53 sanitizeFlags on saveNow',
   );
 
-  // 20k. Update standalone HTML title to V5.5 (Complete True Pacifist Finale & Asriel Remake)
+  // 20k. Update standalone HTML title to V5.6 (Complete Epilogue, Free Exploration & Interactive Credits)
   html = replaceOnce(
     html,
     '<title>Shatteredtale V5.2 — Edição Refinada</title>',
-    '<title>Shatteredtale V5.5 — Edição Refinada</title>',
-    'v55 standalone HTML title',
+    '<title>Shatteredtale V5.6 — Edição Refinada</title>',
+    'v56 standalone HTML title',
   );
 
   // 21. V5.5 — Complete Cinematic Remake of True Pacifist Finale & Asriel Dreemurr Battle.
@@ -1649,8 +1661,8 @@ async function main() {
   html = replaceOnce(
     html,
     `startCutscene(e,t){this.flags.act5Started=!0,this.mode="cutscene",this.cutscene={kind:e,step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},this.updateRoomMusic(),this.emitSnapshot()}`,
-    `_v55Callbacks(){return{playTrack:_tr=>{try{w.pushSceneTrack(_tr,"cutscene")}catch{try{w.playMusic(_tr)}catch{}}},isMuted:()=>!!w.muted,saveSilent:_fl=>{try{this.flags=_fl,this.saveNow()}catch{}},onFinishToAwakening:(_cm,_fl)=>{this.flags={...this.flags,..._fl,asrielSaved:!0,barrierBroken:!0,asrielComforted:!!_cm},this.saveNow(),this.startCutscene("reunion_awakening","true_pacifist")},recordBlueTorielFirstMeeting:_fl=>{!_fl.blueTorielMet&&(_fl.blueTorielMet=!0),this.flags.blueTorielMet=!0;try{this.memory.recordEvent({id:"blue_toriel_first_meeting",label:"Primeiro encontro pessoal entre Blue e Toriel",status:"completed",roomId:"barrier_room",participants:["blue","toriel","asgore","frisk","undyne","alphys","zack"],outcome:"maternal_embrace",consequences:["blue_toriel_met"]})}catch{}}}}startCutscene(e,t){if(window.__ST_V55__){if(e==="toriel_intervention"){this.flags.act5Started=!0,this.battle=null,this.dialogueQueue=[],this.mode="cutscene",this.cutscene={kind:"v55_pre_battle",step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},window.__ST_V55__.startPreBattle(this.flags,this._v55Callbacks()),this.emitSnapshot();return}if(e==="asriel_reunion_barrier"||e==="asriel_hug"){this.flags.act5Started=!0,this.battle=null,this.dialogueQueue=[],this.mode="cutscene",this.cutscene={kind:"v55_post_battle",step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},window.__ST_V55__.startPostBattle(this.flags,this._v55Callbacks()),this.emitSnapshot();return}}this.flags.act5Started=!0,this.mode="cutscene",this.cutscene={kind:e,step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},this.updateRoomMusic(),this.emitSnapshot()}`,
-    'v55 startCutscene intercept & _v55Callbacks helper',
+    `_v55Callbacks(){return{playTrack:_tr=>{try{w.pushSceneTrack(_tr,"cutscene")}catch{try{w.playMusic(_tr)}catch{}}},isMuted:()=>!!w.muted,saveSilent:_fl=>{try{this.flags=_fl,this.saveNow()}catch{}},onFinishToAwakening:(_cm,_fl)=>{this.flags={...this.flags,..._fl,asrielSaved:!0,barrierBroken:!0,asrielComforted:!!_cm},this.saveNow(),this.startCutscene("reunion_awakening","true_pacifist")},recordBlueTorielFirstMeeting:_fl=>{!_fl.blueTorielMet&&(_fl.blueTorielMet=!0),this.flags.blueTorielMet=!0;try{this.memory.recordEvent({id:"blue_toriel_first_meeting",label:"Primeiro encontro pessoal entre Blue e Toriel",status:"completed",roomId:"barrier_room",participants:["blue","toriel","asgore","frisk","undyne","alphys","zack"],outcome:"maternal_embrace",consequences:["blue_toriel_met"]})}catch{}}}}_v56Callbacks(){return{playTrack:_tr=>{try{w.pushSceneTrack(_tr,"cutscene")}catch{try{w.playMusic(_tr)}catch{}}},isMuted:()=>!!w.muted,saveNow:()=>{try{this.saveNow()}catch{}},onAwakeningDone:_fl=>{this.flags={...this.flags,..._fl,postGameUnlocked:!0,barrierBroken:!0};try{this.memory.recordEvent({id:"reunion_awakening",label:"Despertar com os amigos após quebrar a Barreira",status:"completed",roomId:"throne_room",participants:["frisk","toriel","asgore","blue","zack","undyne","alphys"],outcome:"awakened"})}catch{};this.cutscene=null,this.rooms=M(this.flags),this.roomId="throne_room",this.playerX=152,this.playerY=124,this.facing="down",this.mode="overworld",this.updateRoomMusic(),this.saveNow(),this.emitSnapshot()},onSunsetChoice:(_ch,_fl)=>{this.flags={...this.flags,..._fl,torielStayChoice:_ch,surfaceSunsetDone:!0};try{this.memory.recordEvent({id:"surface_sunset",label:"Pôr do sol na superfície",status:"completed",roomId:"surface_overlook",participants:["frisk","toriel","asgore","blue","zack","undyne","alphys"],outcome:_ch,relatedChoices:["toriel_stay_choice"]}),this.memory.recordChoice({id:"toriel_stay_choice",option:_ch,eventId:"surface_sunset",consequences:[_ch==="stay"?"stays_with_toriel":"travels_own_path"]})}catch{};this.saveNow()},onCreditsDone:_fl=>{this.flags={...this.flags,..._fl,creditsCompleted:!0};try{this.memory.recordEvent({id:"credits_true_pacifist",label:"Créditos da Rota Verdadeira Pacifista",status:"completed",roomId:"surface_overlook",participants:["frisk"],outcome:"completed"})}catch{};this.cutscene=null,this.mode="chapter_end",this.saveNow(),this.emitSnapshot()}}}startCutscene(e,t){if(window.__ST_V56__){if(e==="reunion_awakening"){this.flags.act5Started=!0,this.battle=null,this.dialogueQueue=[],this.mode="cutscene",this.cutscene={kind:"v56_awakening",step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},window.__ST_V56__.startAwakening(this.flags,this._v56Callbacks()),this.emitSnapshot();return}if(e==="surface_sunset"){this.flags.act5Started=!0,this.battle=null,this.dialogueQueue=[],this.mode="cutscene",this.cutscene={kind:"v56_sunset",step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},window.__ST_V56__.startSunset(this.flags,this._v56Callbacks()),this.emitSnapshot();return}if(e==="credits"){this.flags.act5Started=!0,this.battle=null,this.dialogueQueue=[],this.mode="cutscene",this.cutscene={kind:"v56_credits",step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},window.__ST_V56__.startCredits(this.flags,this._v56Callbacks()),this.emitSnapshot();return}}if(window.__ST_V55__){if(e==="toriel_intervention"){this.flags.act5Started=!0,this.battle=null,this.dialogueQueue=[],this.mode="cutscene",this.cutscene={kind:"v55_pre_battle",step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},window.__ST_V55__.startPreBattle(this.flags,this._v55Callbacks()),this.emitSnapshot();return}if(e==="asriel_reunion_barrier"||e==="asriel_hug"){this.flags.act5Started=!0,this.battle=null,this.dialogueQueue=[],this.mode="cutscene",this.cutscene={kind:"v55_post_battle",step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},window.__ST_V55__.startPostBattle(this.flags,this._v55Callbacks()),this.emitSnapshot();return}}this.flags.act5Started=!0,this.mode="cutscene",this.cutscene={kind:e,step:0,timer:0,choiceIdx:0,scrollY:0,endingRoute:t},this.updateRoomMusic(),this.emitSnapshot()}`,
+    'v55+v56 startCutscene intercept & callbacks helpers',
   );
 
   // 21b. Direct Asriel battle launch action routes straight into V5.5 battle engine (with Invisible Checkpoint #1)
@@ -1669,55 +1681,81 @@ async function main() {
     'v55 invisible checkpoint retry routing in retryAfterGameOver()',
   );
 
-  // 21d. Protect V5.5 music tracks from updateRoomMusic() overrides while active
+  // 21d. Protect V5.5 & V5.6 music tracks from updateRoomMusic() overrides while active
   html = replaceOnce(
     html,
     `updateRoomMusic(){let e=this.rooms[this.roomId];`,
-    `updateRoomMusic(){if(window.__ST_V55__&&window.__ST_V55__.isActive())return;let e=this.rooms[this.roomId];`,
-    'v55 updateRoomMusic protection guard',
+    `updateRoomMusic(){if((window.__ST_V55__&&window.__ST_V55__.isActive())||(window.__ST_V56__&&window.__ST_V56__.isActive()))return;let e=this.rooms[this.roomId];`,
+    'v55+v56 updateRoomMusic protection guard',
   );
 
-  // 21e. Tick V5.5 cinema/battle/post-battle at top of update(e)
+  // 21e. Tick V5.5 & V5.6 at top of update(e)
   html = replaceOnce(
     html,
     `update(e){if(this.mode==="omega_hijack"`,
-    `update(e){if(window.__ST_V55__&&window.__ST_V55__.isActive()){this.totalTime+=e;let _ax=this.getMoveAxis();window.__ST_V55__.update(e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});return}if(this.mode==="omega_hijack"`,
-    'v55 update(e) loop hook',
+    `update(e){if(window.__ST_V56__&&window.__ST_V56__.isActive()){this.totalTime+=e;let _ax=this.getMoveAxis();window.__ST_V56__.update(e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});return}if(window.__ST_V55__&&window.__ST_V55__.isActive()){this.totalTime+=e;let _ax=this.getMoveAxis();window.__ST_V55__.update(e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});return}if(this.mode==="omega_hijack"`,
+    'v55+v56 update(e) loop hook',
   );
 
-  // 21f. Full-screen 320x240 V5.5 render hook inside render()
+  // 21f. Full-screen 320x240 V5.5 & V5.6 render hook inside render()
   html = replaceOnce(
     html,
     `if(e.fillStyle=P.bgVoid,e.fillRect(0,0,H,X),this.mode==="omega_hijack"`,
-    `if(e.fillStyle=P.bgVoid,e.fillRect(0,0,H,X),window.__ST_V55__&&window.__ST_V55__.isActive())window.__ST_V55__.render(e);else if(this.mode==="omega_hijack"`,
-    'v55 full-screen canvas render hook',
+    `if(e.fillStyle=P.bgVoid,e.fillRect(0,0,H,X),window.__ST_V56__&&window.__ST_V56__.isActive())window.__ST_V56__.render(e);else if(window.__ST_V55__&&window.__ST_V55__.isActive())window.__ST_V55__.render(e);else if(this.mode==="omega_hijack"`,
+    'v55+v56 full-screen canvas render hook',
   );
 
-  // 21g. Mobile/mouse tap forwarding directly to V5.5 buttons & dialogue
+  // 21g. Mobile/mouse tap forwarding directly to V5.5 & V5.6
   html = replaceOnce(
     html,
     `onCanvasTap(e,t){w.unlock();if(this.mode==="omega_hijack"`,
-    `onCanvasTap(e,t){w.unlock();if(window.__ST_V55__&&window.__ST_V55__.isActive()){let _a=window.__ST_V55__.onTap(e,t);_a&&this.justPressed.add(_a);return}if(this.mode==="omega_hijack"`,
-    'v55 canvas tap forwarding',
+    `onCanvasTap(e,t){w.unlock();if(window.__ST_V56__&&window.__ST_V56__.isActive()){let _a=window.__ST_V56__.onTap(e,t);_a&&this.justPressed.add(_a);return}if(window.__ST_V55__&&window.__ST_V55__.isActive()){let _a=window.__ST_V55__.onTap(e,t);_a&&this.justPressed.add(_a);return}if(this.mode==="omega_hijack"`,
+    'v55+v56 canvas tap forwarding',
   );
 
-  // 21h. Reset V5.5 singleton cleanly on returnToTitle() and loadFromSave()
+  // 21h. Reset V5.5 & V5.6 singletons cleanly on returnToTitle() and loadFromSave()
   html = replaceOnce(
     html,
     `returnToTitle(){window.__ST_DEATH__&&window.__ST_DEATH__.clear();`,
-    `returnToTitle(){window.__ST_V55__&&window.__ST_V55__.reset();window.__ST_DEATH__&&window.__ST_DEATH__.clear();`,
-    'v55 cleanup on returnToTitle()',
+    `returnToTitle(){window.__ST_V56__&&window.__ST_V56__.reset();window.__ST_V55__&&window.__ST_V55__.reset();window.__ST_DEATH__&&window.__ST_DEATH__.clear();`,
+    'v55+v56 cleanup on returnToTitle()',
   );
   html = replaceOnce(
     html,
     `loadFromSave(e){if(window.__ST_OMEGA_FLOWEY__`,
-    `loadFromSave(e){window.__ST_V55__&&window.__ST_V55__.reset();if(window.__ST_OMEGA_FLOWEY__`,
-    'v55 cleanup on loadFromSave()',
+    `loadFromSave(e){window.__ST_V56__&&window.__ST_V56__.reset();window.__ST_V55__&&window.__ST_V55__.reset();if(window.__ST_OMEGA_FLOWEY__`,
+    'v55+v56 cleanup on loadFromSave()',
+  );
+
+  // 22. V5.6 — Post-Game Free Exploration Hooks (rooms, sprites, dialogues, actions)
+  html = replaceOnce(
+    html,
+    `typeof window<"u"&&window.__ST_V53__&&(_r=window.__ST_V53__.augmentRooms(_r,a)),_r}`,
+    `typeof window<"u"&&window.__ST_V53__&&(_r=window.__ST_V53__.augmentRooms(_r,a)),typeof window<"u"&&window.__ST_V56__&&(_r=window.__ST_V56__.augmentRooms(_r,a)),_r}`,
+    'v56 post-game augmentRooms hook in M(a)',
+  );
+  html = replaceOnce(
+    html,
+    `function Q(a,e,t){if(window.__ST_V53__&&window.__ST_V53__.drawObject(a,e,t))return;`,
+    `function Q(a,e,t){if(window.__ST_V56__&&window.__ST_V56__.drawObject(a,e,t))return;if(window.__ST_V53__&&window.__ST_V53__.drawObject(a,e,t))return;`,
+    'v56 post-game sprite renderer hook in Q()',
+  );
+  html = replaceOnce(
+    html,
+    `if(typeof window<"u"&&window.__ST_V53__){let _vd=window.__ST_V53__.getDialogue(e,this.flags,this.stats);_vd&&_vd.length>0&&(s=_vd)}`,
+    `if(typeof window<"u"&&window.__ST_V53__){let _vd=window.__ST_V53__.getDialogue(e,this.flags,this.stats);_vd&&_vd.length>0&&(s=_vd)}if(typeof window<"u"&&window.__ST_V56__){let _ed=window.__ST_V56__.getDialogue(e,this.flags);_ed&&_ed.length>0&&(s=_ed)}`,
+    'v56 post-game NPC & monster dialogue hook in startEventDialogue()',
+  );
+  html = replaceOnce(
+    html,
+    `executeAction(e){if(window.__ST_V53__){`,
+    `executeAction(e){if(window.__ST_V56__){let _er=window.__ST_V56__.executeAction(e,this.flags);if(_er.handled){_er.playSfx==="save"&&w.playSave(),_er.save&&this.saveNow(),this.emitSnapshot();return}}if(window.__ST_V53__){`,
+    'v56 custom action hook in executeAction()',
   );
 
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 
