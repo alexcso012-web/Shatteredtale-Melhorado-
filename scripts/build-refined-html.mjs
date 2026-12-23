@@ -21,6 +21,7 @@ const OMEGA_FLOWEY_ENTRY = path.join(ROOT, 'src/omegaFlowey/index.ts');
 const TIMELINE_ENTRY = path.join(ROOT, 'src/timeline/index.ts');
 const CHARA_ENTRY = path.join(ROOT, 'src/chara/index.ts');
 const WORLD_ENTRY = path.join(ROOT, 'src/worldExpansion/index.ts');
+const V51_ENTRY = path.join(ROOT, 'src/progressionV51/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -44,7 +45,7 @@ async function main() {
   }
 
   // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline, Chara & world expansion engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult] = await Promise.all([
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -144,6 +145,15 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [V51_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -156,6 +166,7 @@ async function main() {
   const timelineBundle = timelineResult.outputFiles[0].text;
   const charaBundle = charaResult.outputFiles[0].text;
   const worldBundle = worldResult.outputFiles[0].text;
+  const v51Bundle = v51Result.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -206,9 +217,10 @@ async function main() {
   const safeTimeline = timelineBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeChara = charaBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeWorld = worldBundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeV51 = v51Bundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1317,9 +1329,137 @@ async function main() {
     'world expansion ambient animations & Monster Kid bridge render in screen space after e.restore()',
   );
 
+  // 18. V5.1 — Mandatory Omega Flowey, Full Asgore First Battle, Strict True Lab Gating,
+  //     Long Hopeful Neutral-Pacifist Phone Call & Post-Call Flowey Hint (ONLY if spared!)
+  // 18a. Route resolver Te(a): require omegaFloweyDefeated + asgoreDefeated + 0 kills/EXP/LV1 + friendships + Mettaton + trueLabCompleted for true_pacifist
+  html = replaceOnce(
+    html,
+    `Lh(a)&&a.trueLabCompleted?"true_pacifist":"neutral"}`,
+    `Lh(a)&&a.trueLabCompleted&&(!window.__ST_V51__||window.__ST_V51__.isTruePacifistRoute(a))?"true_pacifist":"neutral"}`,
+    'v51 strict true_pacifist condition in Te(a)',
+  );
+
+  // 18b. CORE elevator dialogue: Alphys only invites player to True Lab AFTER Omega Flowey & all prerequisites!
+  html = replaceOnce(
+    html,
+    `case"finish_hotland_act4":return Lh(e)&&!e.trueLabCompleted?`,
+    `case"finish_hotland_act4":return Lh(e)&&!e.trueLabCompleted&&(!window.__ST_V51__||window.__ST_V51__.canUnlockTrueLab(e))?`,
+    'v51 gate Alphys True Lab invitation in finish_hotland_act4',
+  );
+
+  // 18c. Hard block enter_true_lab_from_core action unless real requirements are satisfied
+  html = replaceOnce(
+    html,
+    `case"enter_true_lab_from_core":this.flags.hotlandCompleted=!0,this.flags.trueLabUnlocked=!0,this.flags.act5Started=!0,this.rooms=M(this.flags),this.transitionToRoom("true_lab_entry",168,196,"up");break;`,
+    `case"enter_true_lab_from_core":if(window.__ST_V51__&&!this.flags._isDevTestShortcut&&!window.__ST_V51__.canEnterTrueLab(this.flags,this.stats)){this.startDialogue([{text:\`* \${window.__ST_V51__.getLockedTrueLabMessage(this.flags,this.stats)}\`,voice:"narrator"}]);break}this.flags.hotlandCompleted=!0,this.flags.trueLabUnlocked=!0,this.flags.act5Started=!0,this.rooms=M(this.flags),this.transitionToRoom("true_lab_entry",168,196,"up");break;`,
+    'v51 strict guard on enter_true_lab_from_core',
+  );
+
+  // 18d. Hard guard on transitionToRoom for ANY true_lab_* room (no bypass via any door, script, or edge case!)
+  html = replaceOnce(
+    html,
+    `transitionToRoom(e,t,o,n){this.fadeDir="out",`,
+    `transitionToRoom(e,t,o,n){if(typeof e=="string"&&e.startsWith("true_lab_")&&window.__ST_V51__&&!this.flags._isDevTestShortcut&&!window.__ST_V51__.canEnterTrueLab(this.flags,this.stats)){this.startDialogue([{text:\`* \${window.__ST_V51__.getLockedTrueLabMessage(this.flags,this.stats)}\`,voice:"narrator"}]);return}this.fadeDir="out",`,
+    'v51 hard guard on transitionToRoom for true_lab_*',
+  );
+
+  // 18e. Strict guard on restore_true_lab_power & ride_true_lab_to_new_home (requires all 4 keys + entered + omegaFloweyDefeated)
+  html = replaceOnce(
+    html,
+    `case"restore_true_lab_power":this.flags.trueLabPowerRestored=!0,this.flags.trueLabCompleted=!0,w.playSave(),this.rooms=M(this.flags),this.emitSnapshot();break;`,
+    `case"restore_true_lab_power":if(window.__ST_V51__&&!this.flags._isDevTestShortcut&&!window.__ST_V51__.canCompleteTrueLab(this.flags,this.stats)){this.startDialogue([{text:"* O gerador ainda n\xE3o responde \u2014 certifique-se de inserir as quatro chaves de seguran\xE7a.",voice:"narrator"}]);break}this.flags.trueLabPowerRestored=!0,this.flags.trueLabCompleted=!0,w.playSave(),this.saveNow(),this.rooms=M(this.flags),this.emitSnapshot();break;`,
+    'v51 strict guard on restore_true_lab_power',
+  );
+  html = replaceOnce(
+    html,
+    `case"ride_true_lab_to_new_home":this.flags.trueLabCompleted=!0,this.flags.trueLabVinesBlocked=!0,this.flags.act5Started=!0,this.rooms=M(this.flags),this.transitionToRoom("new_home_entry",56,112,"right");break;`,
+    `case"ride_true_lab_to_new_home":if(window.__ST_V51__&&!this.flags._isDevTestShortcut&&!window.__ST_V51__.isTruePacifistRoute(this.flags,this.stats)){this.startDialogue([{text:"* O elevador de emerg\xEAncia permanece trancado.",voice:"narrator"}]);break}this.flags.trueLabCompleted=!0,this.flags.trueLabVinesBlocked=!0,this.flags.act5Started=!0,this.rooms=M(this.flags),this.transitionToRoom("new_home_entry",56,112,"right");break;`,
+    'v51 strict guard on ride_true_lab_to_new_home',
+  );
+
+  // 18f. Guarantee FULL Asgore battle on FIRST confrontation (ZERO turn-14 / 16%-HP early interrupt!)
+  html = replaceOnce(
+    html,
+    `else if(t.enemyId==="asgore_boss"&&Te(this.flags)==="true_pacifist"&&(t.enemyHp<=Math.round(t.enemyMaxHp*.16)||t.turnNumber>=14)){`,
+    `else if(t.enemyId==="asgore_boss"&&Te(this.flags)==="true_pacifist"&&(!window.__ST_V51__||window.__ST_V51__.shouldAllowAsgoreTorielInterruptInBattle(this.flags))&&(t.enemyHp<=Math.round(t.enemyMaxHp*.16)||t.turnNumber>=14)){`,
+    'v51 disable premature Asgore interrupt #1 (post-attack)',
+  );
+  html = replaceOnce(
+    html,
+    `if(t.enemyId==="asgore_boss"&&Te(this.flags)==="true_pacifist"&&(t.turnNumber>=14||t.enemyHp<=Math.round(t.enemyMaxHp*.16))){`,
+    `if(t.enemyId==="asgore_boss"&&Te(this.flags)==="true_pacifist"&&(!window.__ST_V51__||window.__ST_V51__.shouldAllowAsgoreTorielInterruptInBattle(this.flags))&&(t.turnNumber>=14||t.enemyHp<=Math.round(t.enemyMaxHp*.16))){`,
+    'v51 disable premature Asgore interrupt #2 (turn start)',
+  );
+
+  // 18g. Persist omegaFloweyDefeated immediately when entering post_omega_flowey_choice (leaves resolveBattleVictory 400-byte hash 100% intact!)
+  html = replaceOnce(
+    html,
+    `if(typeof window<"u"&&window.__ST_WORLD__){e==="kid_cliff_event"`,
+    `if(e==="post_omega_flowey_choice"&&this.flags.omegaFloweyDefeated){this.flags.asgoreDefeated=!0,window.__ST_V51__&&window.__ST_V51__.sanitizeSaveFlags(this.flags,this.stats),this.saveNow()}if(typeof window<"u"&&window.__ST_WORLD__){e==="kid_cliff_event"`,
+    'v51 immediate persistent save on post_omega_flowey_choice',
+  );
+
+  // 18h. Returning to Barrier AFTER Omega Flowey + True Lab triggers Toriel's True Pacifist interruption → Asriel finale!
+  html = replaceOnce(
+    html,
+    `case"barrier_asgore_confrontation":return e.asgoreDefeated||e.barrierBroken?[{text:"* O sil\\xEAncio preenche a c\\xE2mara da Barreira.",voice:"narrator"}]:`,
+    `case"barrier_asgore_confrontation":return window.__ST_V51__&&window.__ST_V51__.canTriggerTruePacifistFinale(e)?[{text:"* Voc\xEA retorna \xE0 c\xE2mara da Barreira. A energia das seis almas vibra suavemente sob a luz branca...",voice:"narrator"},{text:"* Quando o sil\xEAncio parece absoluto, uma chama acolhedora e firme corta o sal\xE3o diante de voc\xEA!",voice:"narrator"},{text:"* Voc\xEA n\xE3o precisa enfrentar esse fardo sozinha nunca mais, minha crian\xE7a.",speaker:"Toriel",portrait:"toriel_warm",voice:"toriel",onCompleteAction:"true_pacifist_toriel_interrupt"}]:e.asgoreDefeated||e.barrierBroken?[{text:e.omegaFloweyDefeated&&!e.trueLabCompleted?"* O sil\xEAncio preenche a c\xE2mara da Barreira. Uma sensa\xE7\xE3o estranha diz que ainda existem caminhos e pessoas esperando por voc\xEA de volta no Subterr\xE2neo.":"* O sil\\xEAncio preenche a c\\xE2mara da Barreira.",voice:"narrator"}]:`,
+    'v51 barrier_asgore_confrontation True Pacifist finale trigger on return after True Lab',
+  );
+  html = replaceOnce(
+    html,
+    `triggers:[{id:"barrier_asgore_trigger",x:108,y:140,w:168,h:44,onceFlag:"asgoreBossTriggered",eventId:"barrier_asgore_confrontation"}]}`,
+    `triggers:[{id:"barrier_asgore_trigger",x:108,y:140,w:168,h:44,onceFlag:"asgoreBossTriggered",eventId:"barrier_asgore_confrontation"},...(window.__ST_V51__&&window.__ST_V51__.canTriggerTruePacifistFinale(a)?[{id:"barrier_tp_finale_trigger",x:108,y:140,w:168,h:44,onceFlag:"tpBarrierTriggered",eventId:"barrier_asgore_confrontation"}]:[])]}`,
+    'v51 barrier_room return trigger for True Pacifist finale',
+  );
+
+  // 18i. Special long hopeful Neutral-Pacifist collective phone call + Flowey post-call hint (ONLY if spared!)
+  html = replaceOnce(
+    html,
+    `n=o?Fh(o,this.flags,{blueTorielMetInTimeline:!!(this.flags.blueTorielMet||this.memory.data.relationships.blue_toriel?.met===!0),blueUndyneDatedInTimeline:!!(this.flags.blueUndyneDateDone||this.memory.data.relationships.blue_undyne?.romanceActive)}):[],r=Math.max(4,n.length);(this.consumePress("confirm")||this.consumePress("cancel"))&&(w.playConfirm(),t.step+=1,t.timer=0,t.step>=r&&(this.cutscene=null,this.flags.act5Completed=!0,this.mode="chapter_end",this.saveNow(),this.emitSnapshot()));return}`,
+    `n=o?Fh(o,this.flags,{blueTorielMetInTimeline:!!(this.flags.blueTorielMet||this.memory.data.relationships.blue_toriel?.met===!0),blueUndyneDatedInTimeline:!!(this.flags.blueUndyneDateDone||this.memory.data.relationships.blue_undyne?.romanceActive)}):[];window.__ST_V51__&&(n=window.__ST_V51__.getEpilogueLines(this.flags,this.stats,n,Ut())??n);let r=Math.max(4,n.length);(this.consumePress("confirm")||this.consumePress("cancel"))&&(w.playConfirm(),t.step+=1,t.timer=0,t.step>=r&&(this.cutscene=null,this.flags.act5Completed=!0,window.__ST_V51__&&(window.__ST_V51__.shouldTriggerSpecialPhoneCall(this.flags,this.stats)&&(this.flags.specialPhoneCallDone=!0),window.__ST_V51__.shouldShowFloweyAfterCall(this.flags)&&(this.flags.floweyAfterCallDone=!0),window.__ST_V51__.sanitizeSaveFlags(this.flags,this.stats)),this.rooms=M(this.flags),this.mode="chapter_end",this.saveNow(),this.emitSnapshot()));return}`,
+    'v51 special phone call & persistence flags in neutral_epilogue update',
+  );
+  html = replaceOnce(
+    html,
+    `blueUndyneDatedInTimeline:!!(this.flags.blueUndyneDateDone||this.memory.data.relationships.blue_undyne?.romanceActive)}):[{speaker:"Blue",portrait:"blue_serious",text:\`* "Voc\\xEA \${this.flags.floweyEndChoice==="killed"?"acabou com Flowey":"poupou aquela flor maluca"}. \${Cf(this.flags,"neutral")}"\`,accent:"#38b6ff",isFloweyAfterCall:!1}],r=Math.min(t.step,n.length-1),`,
+    `blueUndyneDatedInTimeline:!!(this.flags.blueUndyneDateDone||this.memory.data.relationships.blue_undyne?.romanceActive)}):[{speaker:"Blue",portrait:"blue_serious",text:\`* "Voc\\xEA \${this.flags.floweyEndChoice==="killed"?"acabou com Flowey":"poupou aquela flor maluca"}. \${Cf(this.flags,"neutral")}"\`,accent:"#38b6ff",isFloweyAfterCall:!1}];window.__ST_V51__&&(n=window.__ST_V51__.getEpilogueLines(this.flags,this.stats,n,Ut())??n);let r=Math.min(t.step,n.length-1),`,
+    'v51 special phone call lines in neutral_epilogue render',
+  );
+
+  // 18j. Save sanitization & migration (preserves omegaFloweyDefeated, kills, EXP, LV, floweyEndChoice, specialPhoneCallDone!)
+  html = replaceOnce(
+    html,
+    `this.flags={...Qa(),...e.flags},window.__ST_TIMELINE__`,
+    `this.flags={...Qa(),...e.flags},window.__ST_V51__&&window.__ST_V51__.sanitizeSaveFlags(this.flags,e.stats??this.stats),window.__ST_TIMELINE__`,
+    'v51 sanitizeSaveFlags on loadFromSave',
+  );
+  html = replaceOnce(
+    html,
+    `saveNow(){this.flags.asrielLostSoulActsJson=`,
+    `saveNow(){window.__ST_V51__&&window.__ST_V51__.sanitizeSaveFlags(this.flags,this.stats),this.flags.asrielLostSoulActsJson=`,
+    'v51 sanitizeSaveFlags on saveNow',
+  );
+
+  // 18k. Isolate explicit dev test chapter shortcuts from normal save progression
+  html = replaceOnce(
+    html,
+    `this.flags.act5Started=!0,e==="genocide"?`,
+    `this.flags.act5Started=!0,this.flags._isDevTestShortcut=!0,e==="genocide"?`,
+    'v51 isolate startAct5Chapter dev shortcut flag',
+  );
+
+  // 18l. Ensure V5.1 title reflects version cleanly in standalone HTML
+  html = replaceOnce(
+    html,
+    '<title>Shatteredtale V4.2 — Edição Visual Refinada</title>',
+    '<title>Shatteredtale V5.1 — Edição Refinada</title>',
+    'v51 standalone HTML title',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 
