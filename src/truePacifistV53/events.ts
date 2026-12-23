@@ -154,8 +154,8 @@ export function getNextOrganicHint(flags: FlagsRecord, stats?: StatsRecord | nul
       regionLabel: 'Waterfall — Casa de Undyne',
       speaker: 'Undyne',
       portrait: 'undyne_fierce',
-      text: '* EI! Preciso de reforço imediato na minha casa em Waterfall! É uma operação ultra-secreta envolvendo a Alphys e... NÃO PERGUNTA!',
-      shortWhisper: 'O som de lanças batendo numa mesa ecoa da Casa de Undyne em Waterfall...',
+      text: '* EI! Preciso de reforço imediato na minha casa em Waterfall! É uma operação ultra-secreta envolvendo o Blue e... NÃO PERGUNTA!',
+      shortWhisper: 'O som de uma chaleira e de lanças batendo ecoa da Casa de Undyne em Waterfall...',
     };
   }
   if (!flags.tpV53_monsterKidDone) {
@@ -505,19 +505,25 @@ export function getMandatoryEventDialogue(
     }
 
     // ------------------------------------------------------------------
-    // 3. UNDYNE — Waterfall (Casa de Undyne)
+    // 3. UNDYNE & BLUE — Waterfall (Casa de Undyne)
     // ------------------------------------------------------------------
     case 'tpv53_event_undyne': {
       if (flags.tpV53_undyneDone) {
         return [
           {
-            text: '* Undyne está dobrando um envelope com uma concentração absurda, mordendo a ponta da língua para não amassar o papel.',
+            text: '* Sobre a mesa há duas xícaras mornas e um prato de biscoitos meio tortos com uma fita azul amarrada de qualquer jeito.',
             voice: 'narrator',
           },
           {
-            text: '* Entrega a sua parte da amizade pro resto do pessoal, punk! Eu... só vou respirar fundo aqui.',
+            text: '* ...não conta pro zack que eu comi dois. o terceiro ainda tá suspeito.',
+            speaker: 'Blue Natsuki',
+            portrait: 'blue_smirk',
+            voice: 'blue',
+          },
+          {
+            text: '* EI! ISSO FOI UM ELOGIO E EU VOU PRINTAR NA MINHA MEMÓRIA! ...Agora vai lá ver o resto do pessoal, punk!',
             speaker: 'Undyne',
-            portrait: 'undyne_empathetic',
+            portrait: 'undyne_blush',
             voice: 'undyne',
           },
           ...getHintDialogueLines(flags, stats),
@@ -525,70 +531,106 @@ export function getMandatoryEventDialogue(
       }
       return [
         {
-          text: '* Assim que você pisa na sala, Undyne bate uma lança de madeira no chão — mas há pétalas e papel de carta espalhados por TODA parte!',
+          text: '* Assim que você pisa na sala, Undyne bate uma lança de madeira no chão — mas há farinha no avental dela, duas xícaras prontas e uma fita azul toda enrolada na mesa!',
           voice: 'narrator',
         },
         {
-          text: '* NGAHHH!! VOCÊ NÃO VIU NADA! ISTO É... TREINAMENTO TÁTICO DE CALIGRAFIA!',
+          text: '* NGAHHH!! VOCÊ NÃO VIU NADA! ISTO É... TREINAMENTO TÁTICO DE HOSPEDAGEM!',
           speaker: 'Undyne',
           portrait: 'undyne_blush',
           voice: 'undyne',
         },
         {
-          text: '* (...Ela está tentando escrever uma carta honesta para a Alphys há duas horas. Já rasgou sete rascunhos.)',
+          text: '* (...Ela está tentando preparar um lanche decente para o Blue há duas horas. E já quebrou três fitas azuis tentando dar um nó.)',
           speaker: 'Chara',
           portrait: 'chara_amused',
           voice: 'chara',
         },
         {
-          text: '* Tá legal, tá legal! Me ajuda só nessa parte, humano: toda vez que tento perguntar se ela tá bem... parece que ela tá fugindo de algum fantasma dentro daquele laboratório.',
+          text: '* Tá legal, confesso! Eu só queria fazer uma coisa legal pro Blue sem parecer boba! O cara finge que nunca precisa descansar, mas eu reparo quando ele tá exausto...',
           speaker: 'Undyne',
           portrait: 'undyne_empathetic',
           voice: 'undyne',
+        },
+        {
+          text: '* (...Na porta da cozinha, Blue surge devagar com as mãos nos bolsos, levantando uma sobrancelha.)',
+          voice: 'narrator',
+        },
+        {
+          text: '* capitã... você declarou guerra contra a chaleira de novo, ou isso aí é um presente pra mim?',
+          speaker: 'Blue Natsuki',
+          portrait: 'blue_smirk',
+          voice: 'blue',
+        },
+        {
+          text: '* E-EU— NÃO TIRA CONCLUSÃO PRECIPITADA!! Foi... foi só porque sobrou chá! Humanos não entendem nada disso, né?!',
+          speaker: 'Undyne',
+          portrait: 'undyne_blush',
+          voice: 'undyne',
           choices: [
             {
-              label: '"Escreve que você vai estar do lado dela"',
+              label: '"Ela preparou tudo isso pra você, Blue!"',
               reply: [
                 {
-                  text: '* Undyne para por um instante. O sorriso barulhento dá lugar a um olhar firme e verdadeiro.',
+                  text: '* Undyne tampa o rosto por meio segundo, completamente vermelha — depois abaixa a guarda e solta um suspiro sincero.',
                   voice: 'narrator',
                 },
                 {
-                  text: '* ...Simples assim, né? Não importa que erro ela ache que cometeu. Ninguém tem que carregar o mundo sozinho.',
+                  text: '* ...Olha aqui, idiota: você já segurou a barra por mim e pelo Zack mil vezes. Eu só queria que alguém cuidasse de você de verdade pelo menos uma tarde.',
                   speaker: 'Undyne',
-                  portrait: 'undyne_confident',
+                  portrait: 'undyne_empathetic',
                   voice: 'undyne',
                 },
                 {
-                  text: '* Ela sela a carta com um coração meio torto de cera vermelha e ergue a mão para um aperto firme.',
+                  text: '* (...Blue pisca, genuinamente pego de surpresa. O sorrisinho cínico suaviza até virar algo bem raro.)',
                   voice: 'narrator',
                 },
                 {
-                  text: '* Obrigada, punk! E ó: o Monster Kid tava morrendo de vontade de te mostrar algo lá na Ponte Silenciosa. Não deixa ele plantado!',
+                  text: '* ...ok. confesso que eu não tava esperando por isso, capitã. ...valeu. mesmo.',
+                  speaker: 'Blue Natsuki',
+                  portrait: 'blue_flustered',
+                  voice: 'blue',
+                },
+                {
+                  text: '* (Da janela, Zack espia em silêncio e faz um joinha exagerado antes de fingir que estava vendo um caracol.)',
+                  voice: 'narrator',
+                },
+                {
+                  text: '* EI! TIRA ESSA CARA DE BOBO, PUNK! E ó: o Monster Kid tava morrendo de vontade de te ver lá na Ponte Silenciosa. Vai lá!',
                   speaker: 'Undyne',
-                  portrait: 'undyne_fierce',
+                  portrait: 'undyne_blush',
                   voice: 'undyne',
                   onCompleteAction: 'tpv53_complete_undyne_heart',
                 },
               ],
             },
             {
-              label: '"Faz um desafio de coragem juntos!"',
+              label: '"É um desafio oficial de resistência ao chá!"',
               reply: [
                 {
-                  text: '* Vocês encaram um duelo silencioso de olhos sem piscar por cima da mesa — até a janela tremer com a risada da Undyne!',
+                  text: '* Você segura o riso e declara solenemente o Primeiro Teste de Resistência de Biscoitos de Waterfall.',
                   voice: 'narrator',
                 },
                 {
-                  text: '* HAHAHA! É ISSO! Se ela quiser se esconder, eu vou bater naquela porta com o coração inteiro na mão!',
+                  text: '* ah, é um teste? então eu não posso recuar... *nhac* ...hm. tá melhor que o espaguete da semana passada. ponto pra você, capitã.',
+                  speaker: 'Blue Natsuki',
+                  portrait: 'blue_calm',
+                  voice: 'blue',
+                },
+                {
+                  text: '* HAHAHA! OUVIU ISSO?! NINGUÉM RESISTE À MINHA CULINÁRIA!',
                   speaker: 'Undyne',
                   portrait: 'undyne_fierce',
                   voice: 'undyne',
                 },
                 {
-                  text: '* ...Sabe, quando a gente olha pra trás, tudo mudou porque você não desistiu da gente. Dá um oi pro Monster Kid lá na Ponte Silenciosa por mim!',
+                  text: '* (...Enquanto Blue se senta com a xícara morna e um sorriso discreto, Undyne abaixa o tom só para você ouvir.)',
+                  voice: 'narrator',
+                },
+                {
+                  text: '* ...Obrigada por quebrar o gelo, punk. Sério... ele nunca sorri desse jeito quando acha que tá todo mundo olhando. Dá um oi pro Monster Kid lá na Ponte Silenciosa por mim!',
                   speaker: 'Undyne',
-                  portrait: 'undyne_empathetic',
+                  portrait: 'undyne_blush',
                   voice: 'undyne',
                   onCompleteAction: 'tpv53_complete_undyne_brave',
                 },

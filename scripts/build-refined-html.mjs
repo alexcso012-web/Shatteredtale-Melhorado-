@@ -1623,12 +1623,12 @@ async function main() {
     'v53 sanitizeFlags on saveNow',
   );
 
-  // 20k. Update standalone HTML title to V5.3
+  // 20k. Update standalone HTML title to V5.4 (Undyne x Blue continuity fix)
   html = replaceOnce(
     html,
     '<title>Shatteredtale V5.2 — Edição Refinada</title>',
-    '<title>Shatteredtale V5.3 — Edição Refinada</title>',
-    'v53 standalone HTML title',
+    '<title>Shatteredtale V5.4 — Edição Refinada</title>',
+    'v54 standalone HTML title',
   );
 
   fs.writeFileSync(OUT_HTML, html, 'utf8');

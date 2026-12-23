@@ -336,3 +336,37 @@ test('6. Save sanitization blocks premature True Lab skips while preserving earn
   assert.equal(isExpansionActive(geno, { lv: 19, xp: 50000 }), false);
   assert.equal(getNextOrganicHint(geno, { lv: 19, xp: 50000 }), null);
 });
+
+test('7. V5.4 continuity fix: Undyne event and hint feature Blue (NOT Alphys) and stay save-compatible', () => {
+  const flags = makePostOmegaPacifistFlags();
+  flags.tpV53_blueZackDone = true;
+  flags.tpV53_myLadyCatDone = true;
+
+  const hint = getNextOrganicHint(flags, { lv: 1, xp: 0 });
+  assert.ok(hint);
+  assert.equal(hint.flag, 'tpV53_undyneDone');
+  assert.match(hint.text, /Blue/i);
+  assert.doesNotMatch(hint.text, /Alphys/i);
+
+  const preDlg = getMandatoryEventDialogue('tpv53_event_undyne', flags, { lv: 1, xp: 0 });
+  assert.ok(preDlg && preDlg.length >= 6);
+  const preSerialized = JSON.stringify(preDlg);
+  assert.match(preSerialized, /Blue Natsuki/i);
+  assert.match(preSerialized, /blue_flustered|blue_smirk|blue_calm/i);
+  assert.match(preSerialized, /undyne_blush/i);
+  assert.match(preSerialized, /Zack/i);
+  assert.doesNotMatch(preSerialized, /Alphys/i);
+  assert.doesNotMatch(preSerialized, /carta/i);
+
+  // Action IDs stay identical so V5.3 saves remain 100% compatible
+  assert.match(preSerialized, /tpv53_complete_undyne_heart/);
+  assert.match(preSerialized, /tpv53_complete_undyne_brave/);
+
+  // Simulate an old V5.3 save where tpV53_undyneDone is already true
+  flags.tpV53_undyneDone = true;
+  const postDlg = getMandatoryEventDialogue('tpv53_event_undyne', flags, { lv: 1, xp: 0 });
+  assert.ok(postDlg && postDlg.length >= 3);
+  const undyneOwnLines = JSON.stringify(postDlg.slice(0, 3));
+  assert.match(undyneOwnLines, /Blue Natsuki/i);
+  assert.doesNotMatch(undyneOwnLines, /envelope|carta|Alphys/i);
+});
