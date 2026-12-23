@@ -119,22 +119,44 @@ function drawBlueBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean
   ], CHAR.blue.scarfDark, OUTLINE.battle);
   rect(ctx, x - 10, y - 9, 20, 2, '#343f66');
 
-  // Sleeves (left relaxed, right summoning cyan magic!)
-  outlineRect(ctx, x - 19, y - 6, 6, 17, CHAR.blue.jacket, OUTLINE.battle);
-  rect(ctx, x - 18, y - 5, 2, 13, CHAR.blue.jacketLight);
-  if (attacking) {
-    outlineRect(ctx, x + 13, y - 16, 6, 15, CHAR.blue.jacketShade, OUTLINE.battle);
-    outlinedEllipse(ctx, x + 16, y - 18, 4, 4, CHAR.blue.skin, OUTLINE.battle);
-    softHalo(ctx, x + 16, y - 19, 15, 'rgba(95, 240, 255, 0.55)');
-    drawSparkle(ctx, x + 16, y - 19, '#e8fbff', 3);
+  // Expressive visual-only arm animations (independent of battle logic/timing/hitboxes)
+  const leftArmSwing = Math.round(Math.sin(t * (tired ? 2.2 : attacking ? 6.5 : 2.8)) * (tired ? 1.5 : attacking ? 2.4 : 1.6));
+  const rightArmLift = attacking
+    ? Math.round(Math.sin(t * 7.5) * 3.0)
+    : hurt
+      ? 2
+      : Math.round(Math.sin(t * (tired ? 2.0 : 2.8) + 1.1) * (tired ? 1.4 : 1.8));
+  const angry = pose === 'angry';
+  const blink = !hurt && !spare && !tired && Math.sin(t * 1.15) > 0.965;
+
+  // Left arm (subtle breathing sway; slightly raised defensively when hurt/angry)
+  const lArmY = hurt ? y - 9 : angry ? y - 8 + leftArmSwing : y - 6 + leftArmSwing;
+  outlineRect(ctx, x - 19, lArmY, 6, tired ? 18 : 17, CHAR.blue.jacket, OUTLINE.battle);
+  rect(ctx, x - 18, lArmY + 1, 2, 13, CHAR.blue.jacketLight);
+  outlinedEllipse(ctx, x - 16, lArmY + (tired ? 18 : 17), 3.1, 3.1, CHAR.blue.skin, OUTLINE.battle);
+
+  // Right arm (dynamic casting sweep while attacking, relaxed sway in idle, drooping while tired)
+  if (attacking || angry) {
+    const castX = x + 13;
+    const castY = y - 16 + rightArmLift;
+    outlineRect(ctx, castX, castY, 6, 15, CHAR.blue.jacketShade, OUTLINE.battle);
+    rect(ctx, castX + 1, castY + 1, 2, 11, CHAR.blue.jacketLight);
+    outlinedEllipse(ctx, castX + 3, castY - 2, 4, 4, CHAR.blue.skin, OUTLINE.battle);
+    softHalo(ctx, castX + 3, castY - 3, 14 + Math.round(Math.sin(t * 10) * 2), 'rgba(95, 240, 255, 0.55)');
+    drawSparkle(ctx, castX + 3, castY - 3, '#e8fbff', Math.sin(t * 12) > 0 ? 3 : 2);
+  } else if (hurt) {
+    outlineRect(ctx, x + 13, y - 9, 6, 16, CHAR.blue.jacketShade, OUTLINE.battle);
+    outlinedEllipse(ctx, x + 16, y + 7, 3.2, 3.2, CHAR.blue.skin, OUTLINE.battle);
   } else {
-    outlineRect(ctx, x + 13, y - 6, 6, 17, CHAR.blue.jacketShade, OUTLINE.battle);
-    outlinedEllipse(ctx, x + 16, y + 11, 3.2, 3.2, CHAR.blue.skin, OUTLINE.battle);
+    const rArmY = y - 6 + rightArmLift;
+    outlineRect(ctx, x + 13, rArmY, 6, tired ? 18 : 17, CHAR.blue.jacketShade, OUTLINE.battle);
+    outlinedEllipse(ctx, x + 16, rArmY + (tired ? 18 : 17), 3.2, 3.2, CHAR.blue.skin, OUTLINE.battle);
   }
 
-  // Sharp triangular wolf ears!
-  drawPoly(ctx, [[x - 12, y - 24], [x - 10, y - 36], [x - 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
-  drawPoly(ctx, [[x - 10, y - 26], [x - 9, y - 33], [x - 6, y - 27]], CHAR.blue.earInner);
+  // Sharp triangular wolf ears (subtle twitch!)
+  const earTwitch = angry ? 1 : Math.sin(t * 1.9) > 0.92 ? -1 : 0;
+  drawPoly(ctx, [[x - 12, y - 24], [x - 10, y - 36 + earTwitch], [x - 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
+  drawPoly(ctx, [[x - 10, y - 26], [x - 9, y - 33 + earTwitch], [x - 6, y - 27]], CHAR.blue.earInner);
   drawPoly(ctx, [[x + 12, y - 24], [x + 10, y - 36], [x + 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
   drawPoly(ctx, [[x + 10, y - 26], [x + 9, y - 33], [x + 6, y - 27]], CHAR.blue.earInner);
 
@@ -148,28 +170,70 @@ function drawBlueBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean
   rect(ctx, x - 3, y - 23, 3, 5, CHAR.blue.hair);
   rect(ctx, x - 8, y - 28, 6, 2, CHAR.blue.hairHi);
 
+  // Expressive facial animations (blink, brows, smirk, grimace, fatigue, spare warmth)
   if (hurt) {
     linePx(ctx, x - 7, y - 21, x - 3, y - 18, OUTLINE.battle);
     linePx(ctx, x - 7, y - 18, x - 3, y - 21, OUTLINE.battle);
     linePx(ctx, x + 3, y - 21, x + 7, y - 18, OUTLINE.battle);
     linePx(ctx, x + 3, y - 18, x + 7, y - 21, OUTLINE.battle);
+    // Furrowed recoil brows
+    linePx(ctx, x - 8, y - 24, x - 3, y - 22, OUTLINE.battle);
+    linePx(ctx, x + 8, y - 24, x + 3, y - 22, OUTLINE.battle);
     outlineRect(ctx, x - 4, y - 13, 8, 3, '#521a26', OUTLINE.battle);
-  } else if (spare || tired) {
+  } else if (spare) {
+    // Softened relieved expression
+    linePx(ctx, x - 8, y - 19, x - 6, y - 21, OUTLINE.battle);
+    linePx(ctx, x - 6, y - 21, x - 3, y - 19, OUTLINE.battle);
+    linePx(ctx, x + 3, y - 19, x + 6, y - 21, OUTLINE.battle);
+    linePx(ctx, x + 6, y - 21, x + 8, y - 19, OUTLINE.battle);
+    linePx(ctx, x - 4, y - 13, x, y - 12, OUTLINE.battle);
+    linePx(ctx, x, y - 12, x + 4, y - 14, OUTLINE.battle);
+  } else if (tired) {
+    // Heavy-lidded exhausted eyes & animated panting breath
+    const pant = Math.sin(t * 4.5) > 0.2 ? 1 : 0;
     rect(ctx, x - 8, y - 19, 5, 2, OUTLINE.battle);
     rect(ctx, x + 3, y - 19, 5, 2, OUTLINE.battle);
-    rect(ctx, x - 4, y - 13, 8, 2, OUTLINE.battle);
-    px(ctx, x + 10, y - 23, '#8de6ff');
-    rect(ctx, x + 9, y - 22, 3, 2, '#4ac6f5');
+    linePx(ctx, x - 8, y - 22, x - 3, y - 21, OUTLINE.battle);
+    linePx(ctx, x + 3, y - 21, x + 8, y - 22, OUTLINE.battle);
+    rect(ctx, x - 4, y - 13, 8, 2 + pant, '#3b2434');
+    rect(ctx, x - 3, y - 13, 6, 1, OUTLINE.battle);
+    // Sweat drop sliding subtly
+    const dropY = Math.round((t * 3) % 3);
+    px(ctx, x + 10, y - 23 + dropY, '#8de6ff');
+    rect(ctx, x + 9, y - 22 + dropY, 3, 2, '#4ac6f5');
   } else {
-    rect(ctx, x - 8, y - 20, 5, 3, '#171426');
-    px(ctx, x - 6, y - 20, '#ffffff');
-    rect(ctx, x + 3, y - 20, 5, 3, '#0e0c18');
-    rect(ctx, x + 4, y - 20, 3, 3, CHAR.blue.eye);
-    px(ctx, x + 5, y - 19, '#e0fcff');
-    if (attacking || Math.sin(t * 9) > 0.1) drawSparkle(ctx, x + 5, y - 19, '#a6f9ff', 2);
-    rect(ctx, x - 5, y - 13, 8, 1, OUTLINE.battle);
-    px(ctx, x + 3, y - 14, OUTLINE.battle);
-    px(ctx, x + 4, y - 15, OUTLINE.battle);
+    // Expressive brows reacting to angry / attacking / calm smirk
+    if (angry || attacking) {
+      linePx(ctx, x - 9, y - 24, x - 3, y - 21, OUTLINE.battle);
+      linePx(ctx, x + 9, y - 24, x + 3, y - 21, OUTLINE.battle);
+    } else {
+      linePx(ctx, x - 8, y - 23, x - 3, y - 22, OUTLINE.battle);
+      linePx(ctx, x + 3, y - 23, x + 8, y - 22, OUTLINE.battle);
+    }
+    if (blink) {
+      rect(ctx, x - 8, y - 19, 5, 1, OUTLINE.battle);
+      rect(ctx, x + 3, y - 19, 5, 1, OUTLINE.battle);
+    } else {
+      rect(ctx, x - 8, y - 20, 5, 3, '#171426');
+      px(ctx, x - 6, y - 20, '#ffffff');
+      rect(ctx, x + 3, y - 20, 5, 3, '#0e0c18');
+      rect(ctx, x + 4, y - 20, 3, 3, CHAR.blue.eye);
+      px(ctx, x + 5, y - 19, '#e0fcff');
+      if (attacking || angry || Math.sin(t * 9) > 0.1) {
+        drawSparkle(ctx, x + 5, y - 19, '#a6f9ff', attacking || angry ? 3 : 2);
+      }
+    }
+    // Dynamic mouth (intense grit while angry/attacking, classic wry smirk while calm)
+    if (angry) {
+      outlineRect(ctx, x - 5, y - 14, 10, 3, '#ffffff', OUTLINE.battle);
+      px(ctx, x - 2, y - 13, OUTLINE.battle);
+      px(ctx, x + 1, y - 13, OUTLINE.battle);
+    } else {
+      const smirkLift = attacking ? 1 : 0;
+      rect(ctx, x - 5, y - 13, 8, 1, OUTLINE.battle);
+      px(ctx, x + 3, y - 14 - smirkLift, OUTLINE.battle);
+      px(ctx, x + 4, y - 15 - smirkLift, OUTLINE.battle);
+    }
   }
 }
 
@@ -223,11 +287,13 @@ function drawZackBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean
   rect(ctx, x - 20, y - 1, 8, 2, CHAR.zack.scarf);
   rect(ctx, x + 12, y - 1, 8, 2, CHAR.zack.scarf);
 
-  // Arms & red gloves
-  outlineRect(ctx, x - 20, y + (attacking ? -10 : 1), 6, 13, CHAR.zack.armor, OUTLINE.battle);
-  outlinedEllipse(ctx, x - 17, y + (attacking ? -12 : 14), 3.5, 3.5, CHAR.zack.scarf, OUTLINE.battle);
-  outlineRect(ctx, x + 14, y + 1, 6, 13, CHAR.zack.armorShade, OUTLINE.battle);
-  outlinedEllipse(ctx, x + 17, y + 14, 3.5, 3.5, CHAR.zack.scarf, OUTLINE.battle);
+  // Expressive arms & red gloves (visual-only breathing & salute/attack sway)
+  const zLeftSwing = attacking ? Math.round(Math.sin(t * 8) * 2.5) : Math.round(Math.sin(t * 3.1) * 1.5);
+  const zRightSwing = Math.round(Math.sin(t * 3.1 + 1.4) * 1.6);
+  outlineRect(ctx, x - 20, y + (attacking ? -10 : 1) + zLeftSwing, 6, 13, CHAR.zack.armor, OUTLINE.battle);
+  outlinedEllipse(ctx, x - 17, y + (attacking ? -12 : 14) + zLeftSwing, 3.5, 3.5, CHAR.zack.scarf, OUTLINE.battle);
+  outlineRect(ctx, x + 14, y + 1 + zRightSwing, 6, 13, CHAR.zack.armorShade, OUTLINE.battle);
+  outlinedEllipse(ctx, x + 17, y + 14 + zRightSwing, 3.5, 3.5, CHAR.zack.scarf, OUTLINE.battle);
 
   // Thick wrapped red scarf
   drawPoly(ctx, [
@@ -268,9 +334,15 @@ function drawZackBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean
   } else {
     linePx(ctx, x - 7, y - 23, x - 2, y - 21, OUTLINE.battle);
     linePx(ctx, x + 7, y - 23, x + 2, y - 21, OUTLINE.battle);
-    rect(ctx, x - 6, y - 20, 4, 2, OUTLINE.battle);
-    rect(ctx, x + 2, y - 20, 4, 2, OUTLINE.battle);
-    outlineRect(ctx, x - 6, y - 16, 12, 3, '#ffffff', OUTLINE.battle);
+    const zBlink = Math.sin(t * 1.35) > 0.965;
+    if (zBlink) {
+      rect(ctx, x - 6, y - 19, 4, 1, OUTLINE.battle);
+      rect(ctx, x + 2, y - 19, 4, 1, OUTLINE.battle);
+    } else {
+      rect(ctx, x - 6, y - 20, 4, 2, OUTLINE.battle);
+      rect(ctx, x + 2, y - 20, 4, 2, OUTLINE.battle);
+    }
+    outlineRect(ctx, x - 6, y - 16, 12, attacking ? 4 : 3, '#ffffff', OUTLINE.battle);
     if (attacking) drawSparkle(ctx, x - 17, y - 15, '#59e8ff', 2);
   }
 }
@@ -298,11 +370,12 @@ function drawUndyneBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boole
   ], hairCol, OUTLINE.battle);
   linePx(ctx, x + 15, y - 28, x + 23, y - 19 + whip * 0.5, hairHi, 2);
 
-  // Diagonal glowing energy spear!
+  // Diagonal glowing energy spear with gentle breathing sway (visual-only)
   const spearCol = isUndying ? '#ffe866' : '#5cf0ff';
-  linePx(ctx, x - 31, y + 26, x + 29, y - 24, OUTLINE.battle, 4);
-  linePx(ctx, x - 31, y + 26, x + 29, y - 24, spearCol, 2);
-  drawSparkle(ctx, x + 29, y - 24, '#ffffff', isUndying ? 3 : 2);
+  const spearShift = Math.round(Math.sin(t * (isUndying ? 5.2 : 3.4)) * 2.2);
+  linePx(ctx, x - 31, y + 26 + spearShift, x + 29, y - 24 - spearShift, OUTLINE.battle, 4);
+  linePx(ctx, x - 31, y + 26 + spearShift, x + 29, y - 24 - spearShift, spearCol, 2);
+  drawSparkle(ctx, x + 29, y - 24 - spearShift, '#ffffff', isUndying ? 3 : 2);
 
   // Greaves & athletic stance
   outlineRect(ctx, x - 10, y + 14, 7, 17, '#2b3148', OUTLINE.battle);
@@ -384,11 +457,12 @@ function drawTorielBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boole
   px(ctx, x - 1, y + 9, CHAR.toriel.goldShade);
   px(ctx, x, y + 9, CHAR.toriel.goldShade);
 
-  // Draped sleeves & gentle paws
-  drawPoly(ctx, [[x - 14, y - 6], [x - 22, y + 10], [x - 16, y + 12], [x - 12, y + 2]], CHAR.toriel.robe, OUTLINE.battle);
-  drawPoly(ctx, [[x + 14, y - 6], [x + 22, y + 10], [x + 16, y + 12], [x + 12, y + 2]], CHAR.toriel.robe, OUTLINE.battle);
-  outlinedEllipse(ctx, x - 19, y + 12, 3.8, 3.8, CHAR.toriel.fur, OUTLINE.battle);
-  outlinedEllipse(ctx, x + 19, y + 12, 3.8, 3.8, CHAR.toriel.fur, OUTLINE.battle);
+  // Draped sleeves & gentle paws with soft breathing motion (visual-only)
+  const sleeveLift = !spare && !hurt ? Math.round(Math.sin(t * 2.6) * 2.0) : 0;
+  drawPoly(ctx, [[x - 14, y - 6], [x - 22, y + 10 - sleeveLift], [x - 16, y + 12 - sleeveLift], [x - 12, y + 2]], CHAR.toriel.robe, OUTLINE.battle);
+  drawPoly(ctx, [[x + 14, y - 6], [x + 22, y + 10 + sleeveLift], [x + 16, y + 12 + sleeveLift], [x + 12, y + 2]], CHAR.toriel.robe, OUTLINE.battle);
+  outlinedEllipse(ctx, x - 19, y + 12 - sleeveLift, 3.8, 3.8, CHAR.toriel.fur, OUTLINE.battle);
+  outlinedEllipse(ctx, x + 19, y + 12 + sleeveLift, 3.8, 3.8, CHAR.toriel.fur, OUTLINE.battle);
 
   // Ears, horns & gentle head
   outlinedEllipse(ctx, x - 11, y - 16, 3.8, 9, CHAR.toriel.furShade, OUTLINE.battle);
@@ -409,10 +483,16 @@ function drawTorielBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boole
     px(ctx, x - 5, y - 15, OUTLINE.battle);
     px(ctx, x + 4, y - 15, OUTLINE.battle);
   } else {
-    rect(ctx, x - 7, y - 22, 4, 3, CHAR.toriel.eye);
-    px(ctx, x - 6, y - 22, '#ffffff');
-    rect(ctx, x + 3, y - 22, 4, 3, CHAR.toriel.eye);
-    px(ctx, x + 4, y - 22, '#ffffff');
+    const tBlink = Math.sin(t * 0.95) > 0.97;
+    if (tBlink) {
+      rect(ctx, x - 7, y - 21, 4, 1, OUTLINE.battle);
+      rect(ctx, x + 3, y - 21, 4, 1, OUTLINE.battle);
+    } else {
+      rect(ctx, x - 7, y - 22, 4, 3, CHAR.toriel.eye);
+      px(ctx, x - 6, y - 22, '#ffffff');
+      rect(ctx, x + 3, y - 22, 4, 3, CHAR.toriel.eye);
+      px(ctx, x + 4, y - 22, '#ffffff');
+    }
     linePx(ctx, x - 4, y - 14, x, y - 15, OUTLINE.battle);
     linePx(ctx, x, y - 15, x + 4, y - 14, OUTLINE.battle);
   }
@@ -493,10 +573,11 @@ function drawAsgoreBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boole
 
   shadow(ctx, x, cy + 36, 26, 5, 0.48);
 
-  // Glowing crimson royal trident across silhouette
-  linePx(ctx, x - 35, y + 30, x + 31, y - 28, OUTLINE.battle, 4);
-  linePx(ctx, x - 35, y + 30, x + 31, y - 28, CHAR.asgore.trident, 2);
-  drawSparkle(ctx, x + 31, y - 28, CHAR.asgore.tridentGlow, 3);
+  // Glowing crimson royal trident with solemn breathing sway (visual-only)
+  const trSway = pose === 'sad' || pose === 'hesitant' ? 3 : Math.round(Math.sin(t * 2.1) * 1.8);
+  linePx(ctx, x - 35, y + 30 + trSway, x + 31, y - 28 + trSway, OUTLINE.battle, 4);
+  linePx(ctx, x - 35, y + 30 + trSway, x + 31, y - 28 + trSway, CHAR.asgore.trident, 2);
+  drawSparkle(ctx, x + 31, y - 28 + trSway, CHAR.asgore.tridentGlow, 3);
 
   // Wide sweeping royal cape flaring to ground
   drawPoly(ctx, [
@@ -545,10 +626,16 @@ function drawAsgoreBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boole
     rect(ctx, x - 6, y - 20, 4, 1, OUTLINE.battle);
     rect(ctx, x + 2, y - 20, 4, 1, OUTLINE.battle);
   } else {
-    rect(ctx, x - 6, y - 20, 4, 3, '#1f1310');
-    rect(ctx, x + 2, y - 20, 4, 3, '#1f1310');
-    px(ctx, x - 4, y - 19, '#ff7733');
-    px(ctx, x + 4, y - 19, '#ff7733');
+    const aBlink = Math.sin(t * 0.9) > 0.972;
+    if (aBlink) {
+      rect(ctx, x - 6, y - 19, 4, 1, OUTLINE.battle);
+      rect(ctx, x + 2, y - 19, 4, 1, OUTLINE.battle);
+    } else {
+      rect(ctx, x - 6, y - 20, 4, 3, '#1f1310');
+      rect(ctx, x + 2, y - 20, 4, 3, '#1f1310');
+      px(ctx, x - 4, y - 19, '#ff7733');
+      px(ctx, x + 4, y - 19, '#ff7733');
+    }
   }
 }
 

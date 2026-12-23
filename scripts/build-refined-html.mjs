@@ -233,7 +233,7 @@ async function main() {
   html = replaceOnce(
     html,
     `Shatteredtale V3.6 \\xB7 Atos 1\\u20135 (Hotland & CORE Finalizados)`,
-    `Shatteredtale V4.2 \\xB7 Atos 1\\u20135 \\xB7 Edição Visual Refinada`,
+    `Shatteredtale V5.8 \\xB7 Atos 1\\u20135 \\xB7 Edição Auditada e Refinada`,
     'title subtitle',
   );
 
@@ -1271,7 +1271,7 @@ async function main() {
   html = replaceOnce(
     html,
     `startNewGame(e=!1){w.unlock(),this.stats=Xr(),`,
-    `startNewGame(e=!1){w.unlock(),!e&&window.__ST_TIMELINE__&&(()=>{let _f=this.flags||{};if(this.mode==="chapter_end"&&(_f.act5Completed||_f.genocideCompleted||_f.barrierBroken||_f.omegaFloweyDefeated)){let _r=_f.genocideCompleted?"genocide":_f.barrierBroken||_f.act5Route==="true_pacifist"?"true_pacifist":"neutral";window.__ST_TIMELINE__.performRouteCompletionReset(_f,this.stats||{},this.playTimeSeconds||0,_r)}else if(_f.floweyMet||(_f.killsCount??0)>0||(_f.sparesCount??0)>0||(this.playTimeSeconds??0)>15){window.__ST_TIMELINE__.performManualReset(_f,this.stats||{},this.playTimeSeconds||0)}})(),this.stats=Xr(),`,
+    `startNewGame(e=!1){w.unlock(),!e&&window.__ST_TIMELINE__&&(()=>{let _f=this.flags||{},_st=this.stats||{},_pt=this.playTimeSeconds||0,_inMem=this.mode==="chapter_end"||_f.floweyMet||(_f.killsCount??0)>0||(_f.sparesCount??0)>0||_pt>15;if(!_inMem){let _sv=Ri(this.activeSlot)||Zr();if(_sv&&_sv.flags){_f={...Qa(),..._sv.flags},_st=_sv.stats||_st,_pt=_sv.playTimeSeconds||_pt}}if((this.mode==="chapter_end"||_f.act5Completed)&&(_f.act5Completed||_f.genocideCompleted||_f.barrierBroken||_f.omegaFloweyDefeated)){let _r=_f.genocideCompleted?"genocide":_f.barrierBroken||_f.act5Route==="true_pacifist"?"true_pacifist":"neutral";window.__ST_TIMELINE__.performRouteCompletionReset(_f,_st,_pt,_r)}else if(_f.floweyMet||(_f.killsCount??0)>0||(_f.sparesCount??0)>0||_pt>15){window.__ST_TIMELINE__.performManualReset(_f,_st,_pt)}})(),window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll(),window.__ST_V56__&&window.__ST_V56__.reset(),window.__ST_V55__&&window.__ST_V55__.reset(),window.__ST_DEATH__&&window.__ST_DEATH__.clear(),window.__ST_PUZZLES__&&window.__ST_PUZZLES__.stopChase(),this.cutscene=null,this.storyEncounter=null,this.wfBoat=null,this.wfSnailRace=null,this.wfUhPrecision=null,this.wfUhCooking=null,this.wfUhTeam=null,this.hlArtCanvas=null,this.hlDateTea=null,this.hlDatePasta=null,this.hlDateMettaton=null,this.fadeDir="none",this.fadeAlpha=0,this.pendingTransition=null,this.surpriseOverlayTimer=0,this.surpriseOverlayKind="none",this.touchHeld&&this.touchHeld.clear(),this._charaPendingRoomCheck=!1,this._lastCharaFx="none",this.stats=Xr(),`,
     'timeline route-completion & manual reset hook in startNewGame',
   );
 
@@ -1607,7 +1607,7 @@ async function main() {
   html = replaceOnce(
     html,
     `window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.tick(e),this.totalTime+=e,`,
-    `window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.tick(e),window.__ST_V53__&&(window.__ST_V53__.tickFx(e),window.__ST_V53__.syncHorrorAudio(this.mode==="title"?"":this.roomId,w.muted,!!this.flags.trueLabPowerRestored)),this.totalTime+=e,`,
+    `window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.tick(e),window.__ST_V53__&&(window.__ST_V53__.tickFx(e),window.__ST_V53__.syncHorrorAudio(this.mode==="title"||this.mode==="gameover"||this.mode==="chapter_end"?"":this.roomId,w.muted,!!this.flags.trueLabPowerRestored)),this.totalTime+=e,`,
     'v53 tick & horror audio in update()',
   );
   html = replaceOnce(
@@ -1693,7 +1693,7 @@ async function main() {
   html = replaceOnce(
     html,
     `update(e){if(this.mode==="omega_hijack"`,
-    `update(e){if(window.__ST_V56__&&window.__ST_V56__.isActive()){this.totalTime+=e;let _ax=this.getMoveAxis();window.__ST_V56__.update(e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});return}if(window.__ST_V55__&&window.__ST_V55__.isActive()){this.totalTime+=e;let _ax=this.getMoveAxis();window.__ST_V55__.update(e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});return}if(this.mode==="omega_hijack"`,
+    `update(e){if(this.mode==="paused")return;if(window.__ST_V56__&&window.__ST_V56__.isActive()){this.totalTime+=e;let _ax=this.getMoveAxis();window.__ST_V56__.update(e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});return}if(window.__ST_V55__&&window.__ST_V55__.isActive()){this.totalTime+=e;let _ax=this.getMoveAxis();window.__ST_V55__.update(e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});return}if(this.mode==="omega_hijack"`,
     'v55+v56 update(e) loop hook',
   );
 
@@ -1795,13 +1795,30 @@ async function main() {
   html = replaceOnce(
     html,
     '<title>Shatteredtale V5.6 — Edição Refinada</title>',
-    '<title>Shatteredtale V5.7 — Edição Refinada</title>',
-    'v57 standalone HTML title',
+    '<title>Shatteredtale V5.8 — Edição Auditada e Refinada</title>',
+    'v58 standalone HTML title',
+  );
+
+  // 24. V5.8 — Full Quality Audit Fixes (pause lock on omega_hijack & choice reply director cue)
+  html = replaceOnce(
+    html,
+    `togglePause(){this.mode==="title"||this.mode==="gameover"||this.mode==="chapter_end"||`,
+    `togglePause(){this.mode==="title"||this.mode==="gameover"||this.mode==="chapter_end"||this.mode==="omega_hijack"||`,
+    'v58 prevent togglePause breaking omega_hijack audio/state',
+  );
+  html = replaceOnce(
+    html,
+    `this.dialogueQueue=_r,this.dialogueIdx=0,this.dialogueCharCount=0,this.choiceIdx=0;return}`,
+    `this.dialogueQueue=_r,this.dialogueIdx=0,this.dialogueCharCount=0,this.choiceIdx=0;window.__ST_DIRECTOR__&&_r[0]&&window.__ST_DIRECTOR__.onDialogueLine(this.activeDialogueEventId,0,_r[0].speaker,_r[0].text,this.roomId,this.playerX,this.playerY);return}`,
+    'v58 sync director cue on choice reply line 0',
   );
 
   fs.writeFileSync(OUT_HTML, html, 'utf8');
+  // Also preserve versioned deliverable `shatteredtale-refined V5.8.html` (never overwrite V5.7!)
+  const V58_HTML = path.join(ROOT, 'shatteredtale-refined V5.8.html');
+  fs.writeFileSync(V58_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V58_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 

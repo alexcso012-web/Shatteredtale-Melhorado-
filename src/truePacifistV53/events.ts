@@ -424,7 +424,7 @@ export function getMandatoryEventDialogue(
           voice: 'chara',
         },
         {
-          text: '* Haha! Ela sempre tem uma desculpa boa! Minha esposa ri tanto quando vê as duas implicando assim... parece até que ela conhece cada pedacinho deste lugar.',
+          text: '* Haha! Ela sempre tem uma desculpa boa! O criador ri tanto quando vê nós duas implicando assim... parece até que ele conhece cada pedacinho deste lugar.',
           speaker: 'My Lady',
           portrait: 'mylady_warm',
           voice: 'mylady',
@@ -751,7 +751,7 @@ export function getMandatoryEventDialogue(
           voice: 'narrator',
         },
         {
-          text: '* Oh, que ótimo que veio, querido! Bem-vindo ao meu único episódio *inteiramente* fora do ar: "Corações Sem Roteiro"!',
+          text: '* Oh, que ótimo que veio, querido! Bem-vindo ao meu único episódio inteiramente fora do ar: "Corações Sem Roteiro"!',
           speaker: 'Mettaton',
           portrait: 'mettaton_ex',
           voice: 'mettaton',
@@ -923,7 +923,7 @@ export function getMandatoryEventDialogue(
           voice: 'alphys',
         },
         {
-          text: '* Um som grave de travas hidráulicas ecoa pela sala! A parede de aço desliza para o lado, revelando a escuridão gelada do **Laboratório Verdadeiro**.',
+          text: '* Um som grave de travas hidráulicas ecoa pela sala! A parede de aço desliza para o lado, revelando a escuridão gelada do Laboratório Verdadeiro.',
           voice: 'narrator',
           onCompleteAction: 'tpv53_open_secret_passage',
         },

@@ -83,7 +83,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
           onCompleteAction: 'tl53_read_archive_code',
         },
         {
-          text: '* Um bilhete colado atrás do terminal mostra o código biométrico do Corredor do Espelho: **4 - 1 - 9**.',
+          text: '* Um bilhete colado atrás do terminal mostra o código biométrico do Corredor do Espelho: 4 - 1 - 9.',
           voice: 'narrator',
         },
       ];
@@ -106,7 +106,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
           onCompleteAction: 'tl53_read_relay_blueprint',
         },
         {
-          text: '* "ORDEM SEGURA DO QUADRO DE RELÉS (Ala Leste): primeiro **A**, depois **C**, por último **B**. Qualquer outra ordem desarma o circuito."',
+          text: '* "ORDEM SEGURA DO QUADRO DE RELÉS (Ala Leste): primeiro A, depois C, por último B. Qualquer outra ordem desarma o circuito."',
           voice: 'narrator',
         },
       ];
@@ -130,7 +130,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
       }
       return [
         {
-          text: '* Dentro da caixa metálica fria há um **Fusível Principal** intacto, envolto em plástico isolante.',
+          text: '* Dentro da caixa metálica fria há um Fusível Principal intacto, envolto em plástico isolante.',
           voice: 'narrator',
           onCompleteAction: 'tl53_take_fuse',
         },
@@ -150,7 +150,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
       }
       return [
         {
-          text: '* Você força a pesada **Válvula Criogênica B**. O metal range como se não fosse girado há anos — e finalmente cede!',
+          text: '* Você força a pesada Válvula Criogênica B. O metal range como se não fosse girado há anos — e finalmente cede!',
           voice: 'narrator',
           onCompleteAction: 'tl53_turn_valve_b',
         },
@@ -219,7 +219,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
               label: flags.trueLabCodeRead ? 'Digitar 4 - 1 - 9 (do Arquivo)' : 'Tentar 4 - 1 - 9',
               reply: [
                 {
-                  text: '* *bip... bip... bip...* — UM ESTALO SECO ecoa pela porta leste! A fechadura biométrica se abre.',
+                  text: '* bip... bip... bip... — UM ESTALO SECO ecoa pela porta leste! A fechadura biométrica se abre.',
                   voice: 'narrator',
                   onCompleteAction: 'tl53_unlock_mirror_door',
                 },
@@ -229,7 +229,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
               label: 'Tentar 1 - 2 - 3',
               reply: [
                 {
-                  text: '* *BZZZZ!* Acesso negado. A luz vermelha pisca mais forte. (Talvez o código esteja no Arquivo Lacrado ao sul do Nexus.)',
+                  text: '* BZZZZ! Acesso negado. A luz vermelha pisca mais forte. (Talvez o código esteja no Arquivo Lacrado ao sul do Nexus.)',
                   voice: 'narrator',
                 },
               ],
@@ -238,7 +238,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
               label: 'Tentar 9 - 9 - 9',
               reply: [
                 {
-                  text: '* *BZZZZ!* O teclado cheira a poeira aquecida. Procure nos registros do Arquivo Lacrado.',
+                  text: '* BZZZZ! O teclado cheira a poeira aquecida. Procure nos registros do Arquivo Lacrado.',
                   voice: 'narrator',
                 },
               ],
@@ -278,7 +278,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
       }
       return [
         {
-          text: '* Você encaixa o **Fusível Principal** encontrado na Quarentena no núcleo do Extrator de Determinação!',
+          text: '* Você encaixa o Fusível Principal encontrado na Quarentena no núcleo do Extrator de Determinação!',
           voice: 'narrator',
           onCompleteAction: 'tl53_stabilize_dt',
         },
@@ -307,7 +307,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
       if (flags.trueLabCircuitSolved) return [{ text: '* Relé A energizado e estável.', voice: 'narrator' }];
       return [
         {
-          text: '* Você puxa a alavanca do **Relé A**. Uma faísca azul salta pelos cabos!',
+          text: '* Você puxa a alavanca do Relé A. Uma faísca azul salta pelos cabos!',
           voice: 'narrator',
           onCompleteAction: 'tl53_press_relay_a',
         },
@@ -316,7 +316,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
       if (flags.trueLabCircuitSolved) return [{ text: '* Relé B energizado e estável.', voice: 'narrator' }];
       return [
         {
-          text: '* Você puxa a alavanca do **Relé B**.',
+          text: '* Você puxa a alavanca do Relé B.',
           voice: 'narrator',
           onCompleteAction: 'tl53_press_relay_b',
         },
@@ -325,7 +325,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
       if (flags.trueLabCircuitSolved) return [{ text: '* Relé C energizado e estável.', voice: 'narrator' }];
       return [
         {
-          text: '* Você puxa a alavanca do **Relé C**.',
+          text: '* Você puxa a alavanca do Relé C.',
           voice: 'narrator',
           onCompleteAction: 'tl53_press_relay_c',
         },
@@ -342,7 +342,7 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
       const step = Number(flags.trueLabRelayStep ?? 0);
       return [
         {
-          text: `* Monitor de corrente — Estágio atual: ${step}/3. (A planta no Arquivo Lacrado diz: **A → C → B**.)`,
+          text: `* Monitor de corrente — Estágio atual: ${step}/3. (A planta no Arquivo Lacrado diz: A → C → B.)`,
           voice: 'narrator',
         },
       ];
@@ -360,13 +360,13 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
       }
       return [
         {
-          text: '* Você gira a **Válvula Criogênica A** com as duas mãos geladas até o fim da rosca!',
+          text: '* Você gira a Válvula Criogênica A com as duas mãos geladas até o fim da rosca!',
           voice: 'narrator',
           onCompleteAction: 'tl53_turn_valve_a',
         },
         {
           text: flags.trueLabValveB
-            ? '* *CLANK!* A pressão caiu nos dois setores! A tranca da Sala de Observação a leste acabou de se soltar.'
+            ? '* CLANK! A pressão caiu nos dois setores! A tranca da Sala de Observação a leste acabou de se soltar.'
             : '* Pressão parcial liberada. Falta girar a Válvula B na Ala de Quarentena.',
           voice: 'narrator',
         },
@@ -402,14 +402,14 @@ export function getTrueLabV53Dialogue(eventId: string, flags: FlagsRecord): Dial
         if (!flags.trueLabValveB) missing.push('Válvula B (Ala de Quarentena)');
         return [
           {
-            text: `* A trava pneumática da **Célula de Bateria Auxiliar** ainda está pressurizada. Falta abrir: ${missing.join(' e ')}.`,
+            text: `* A trava pneumática da Célula de Bateria Auxiliar ainda está pressurizada. Falta abrir: ${missing.join(' e ')}.`,
             voice: 'narrator',
           },
         ];
       }
       return [
         {
-          text: '* Com as duas válvulas abertas, a tampa de vidro desliza com um assobio frio! Você recolhe a **Célula de Bateria Auxiliar**.',
+          text: '* Com as duas válvulas abertas, a tampa de vidro desliza com um assobio frio! Você recolhe a Célula de Bateria Auxiliar.',
           voice: 'narrator',
           onCompleteAction: 'tl53_take_battery',
         },
@@ -522,7 +522,7 @@ export function executeTrueLabAction(
         playSfx: 'hurt',
         save: true,
         followupDialogue: [
-          { text: '* *CLACK!* Ordem errada — o quadro desarmou e voltou para 0/3. (Dica no Arquivo: **A → C → B**.)', voice: 'narrator' },
+          { text: '* CLACK! Ordem errada — o quadro desarmou e voltou para 0/3. (Dica no Arquivo: A → C → B.)', voice: 'narrator' },
         ],
       };
     }
@@ -536,7 +536,7 @@ export function executeTrueLabAction(
           save: true,
           rebuildRooms: true,
           followupDialogue: [
-            { text: '* *BZZZZ-CLACK!* Os três relés travam em uníssono! A luz de emergência da ala leste acende e o atalho para a Galeria da Determinação se abre!', voice: 'narrator' },
+            { text: '* BZZZZ-CLACK! Os três relés travam em uníssono! A luz de emergência da ala leste acende e o atalho para a Galeria da Determinação se abre!', voice: 'narrator' },
           ],
         };
       }
@@ -546,7 +546,7 @@ export function executeTrueLabAction(
         playSfx: 'hurt',
         save: true,
         followupDialogue: [
-          { text: '* *ZAP!* O circuito desarmou e voltou para 0/3. (Tente começar pelo **Relé A**, depois **C**, depois **B**.)', voice: 'narrator' },
+          { text: '* ZAP! O circuito desarmou e voltou para 0/3. (Tente começar pelo Relé A, depois C, depois B.)', voice: 'narrator' },
         ],
       };
     }

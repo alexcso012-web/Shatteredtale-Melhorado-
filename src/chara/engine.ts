@@ -184,13 +184,29 @@ function buildResetMemorySpec(ctx: CharaContext, state: CharaState): CharaLineSp
     };
   }
 
-  // Check if any boss from a previous timeline was killed
+  // Check if any boss from a previous timeline was killed or spared
   const killedPrior = new Set<string>();
   const sparedPrior = new Set<string>();
+  const normBoss = (id: string) => id.replace(/_boss$/, '');
+  const charaMem = (tl as { memories?: { chara?: { killedBossesEver?: string[] } } }).memories?.chara;
+  if (Array.isArray(charaMem?.killedBossesEver)) {
+    for (const b of charaMem.killedBossesEver) killedPrior.add(normBoss(String(b)));
+  }
   for (const run of tl.timelines || []) {
-    for (const [boss, outcome] of Object.entries(run.bossOutcomes || {})) {
-      if (outcome === 'killed') killedPrior.add(boss);
-      if (outcome === 'spared') sparedPrior.add(boss);
+    const rAny = run as {
+      bossOutcomes?: Record<string, string>;
+      killedBosses?: string[];
+      sparedBosses?: string[];
+    };
+    for (const [boss, outcome] of Object.entries(rAny.bossOutcomes || {})) {
+      if (outcome === 'killed') killedPrior.add(normBoss(boss));
+      if (outcome === 'spared') sparedPrior.add(normBoss(boss));
+    }
+    if (Array.isArray(rAny.killedBosses)) {
+      for (const b of rAny.killedBosses) killedPrior.add(normBoss(String(b)));
+    }
+    if (Array.isArray(rAny.sparedBosses)) {
+      for (const b of rAny.sparedBosses) sparedPrior.add(normBoss(String(b)));
     }
   }
 

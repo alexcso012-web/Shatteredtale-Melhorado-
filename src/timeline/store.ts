@@ -417,9 +417,13 @@ export function performManualReset(
   playTimeSeconds: number,
 ): TimelineStoreData {
   const routeHint: RouteOutcome =
-    asBool(flags.act5Completed) && (asStr(flags.act5Route) === 'true_pacifist' || asStr(flags.act5Route) === 'neutral' || asStr(flags.act5Route) === 'genocide')
-      ? (asStr(flags.act5Route) as RouteOutcome)
-      : 'incomplete';
+    asBool(flags.genocideCompleted)
+      ? 'genocide'
+      : asBool(flags.barrierBroken) && asBool(flags.act5Completed)
+        ? 'true_pacifist'
+        : asBool(flags.act5Completed) && (asStr(flags.act5Route) === 'true_pacifist' || asStr(flags.act5Route) === 'neutral' || asStr(flags.act5Route) === 'genocide')
+          ? (asStr(flags.act5Route) as RouteOutcome)
+          : 'incomplete';
   return performRouteCompletionReset(flags, stats, playTimeSeconds, routeHint, {
     manualReset: routeHint === 'incomplete',
   });
