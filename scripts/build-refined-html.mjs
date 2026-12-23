@@ -22,6 +22,7 @@ const TIMELINE_ENTRY = path.join(ROOT, 'src/timeline/index.ts');
 const CHARA_ENTRY = path.join(ROOT, 'src/chara/index.ts');
 const WORLD_ENTRY = path.join(ROOT, 'src/worldExpansion/index.ts');
 const V51_ENTRY = path.join(ROOT, 'src/progressionV51/index.ts');
+const ASGORE_ENTRY = path.join(ROOT, 'src/asgoreRemake/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -45,7 +46,7 @@ async function main() {
   }
 
   // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline, Chara & world expansion engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result] = await Promise.all([
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -154,6 +155,15 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [ASGORE_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -167,6 +177,7 @@ async function main() {
   const charaBundle = charaResult.outputFiles[0].text;
   const worldBundle = worldResult.outputFiles[0].text;
   const v51Bundle = v51Result.outputFiles[0].text;
+  const asgoreBundle = asgoreResult.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -218,9 +229,10 @@ async function main() {
   const safeChara = charaBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeWorld = worldBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeV51 = v51Bundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeAsgore = asgoreBundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1457,9 +1469,44 @@ async function main() {
     'v51 standalone HTML title',
   );
 
+  // 19. V5.2 — Complete Neutral-Route Asgore Rounds Remake (10 original multi-stage rounds,
+  //     royal ember ambience & millisecond-accurate trident/lancet telegraphs).
+  //     EXCLUSIVELY affects `asgore_boss` in Neutral routes (zero changes to any other boss or route!).
+  // 19a. Override bullets, duration, flavor, pose & round counter in startDodgePhase()
+  html = replaceOnce(
+    html,
+    `if(e.bullets=op(e.enemyId,{x:102,y:104,w:116,h:84},s,this.stats.hp,e.torielSpareCount,t),e.enemyId==="toriel_boss"&&z(this.flags)==="genocide"){`,
+    `if(e.bullets=op(e.enemyId,{x:102,y:104,w:116,h:84},s,this.stats.hp,e.torielSpareCount,t),e.enemyId==="asgore_boss"&&Te(this.flags)!=="genocide"&&Te(this.flags)!=="true_pacifist"&&window.__ST_ASGORE__){let _ar=e.asgoreRoundIdx??0,_ag=window.__ST_ASGORE__.prepareRound({roundIdx:_ar,turnNumber:e.turnNumber,enemyHp:e.enemyHp,enemyMaxHp:e.enemyMaxHp,asgoreTalkCount:e.asgoreTalkCount??0,box:{x:102,y:104,w:116,h:84},soulX:e.soulX,soulY:e.soulY});e.asgoreRoundIdx=_ar+1,e.asgorePhase=_ag.phase,e.asgoreRoundTitle=_ag.title,e.asgorePose=_ag.pose,e.bullets=_ag.bullets,e.dodgeTimer=_ag.duration,e.flavorText=_ag.phaseBanner?\`* \${_ag.phaseBanner}! \${_ag.flavor.slice(2)}\`:_ag.flavor,e.greenTurn=!1,e.soulMode="red"}else if(e.enemyId==="toriel_boss"&&z(this.flags)==="genocide"){`,
+    'v52 Neutral Asgore multi-stage round override in startDodgePhase()',
+  );
+
+  // 19b. Render royal ember/petal backdrop glow & phase aura behind Asgore
+  html = replaceOnce(
+    html,
+    `if(t.enemyId==="asgore_boss"&&Sa(this.flags)){`,
+    `t.enemyId==="asgore_boss"&&Te(this.flags)!=="genocide"&&Te(this.flags)!=="true_pacifist"&&window.__ST_ASGORE__&&window.__ST_ASGORE__.renderBackdrop(e,t.asgorePhase??1,this.totalTime,t.subPhase==="dodge");if(t.enemyId==="asgore_boss"&&Sa(this.flags)){`,
+    'v52 Neutral Asgore royal backdrop ambience in renderBattle()',
+  );
+
+  // 19c. Render crisp trident/lancet telegraph rails & round title banner inside battle box
+  html = replaceOnce(
+    html,
+    `for(let y of t.bullets){let k=y.color??"#ffffff",A=y.delay??0;`,
+    `t.enemyId==="asgore_boss"&&Te(this.flags)!=="genocide"&&Te(this.flags)!=="true_pacifist"&&window.__ST_ASGORE__&&window.__ST_ASGORE__.renderTelegraphs(e,t.bullets,u,this.totalTime,t.asgoreRoundTitle,t.asgorePhase??1);for(let y of t.bullets){let k=y.color??"#ffffff",A=y.delay??0;`,
+    'v52 Neutral Asgore trident/lancet telegraphs & round banner in renderBattle()',
+  );
+
+  // 19d. Update standalone HTML title to V5.2
+  html = replaceOnce(
+    html,
+    '<title>Shatteredtale V5.1 — Edição Refinada</title>',
+    '<title>Shatteredtale V5.2 — Edição Refinada</title>',
+    'v52 standalone HTML title',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 
