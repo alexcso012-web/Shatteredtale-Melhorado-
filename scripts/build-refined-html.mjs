@@ -23,6 +23,7 @@ const CHARA_ENTRY = path.join(ROOT, 'src/chara/index.ts');
 const WORLD_ENTRY = path.join(ROOT, 'src/worldExpansion/index.ts');
 const V51_ENTRY = path.join(ROOT, 'src/progressionV51/index.ts');
 const ASGORE_ENTRY = path.join(ROOT, 'src/asgoreRemake/index.ts');
+const V53_ENTRY = path.join(ROOT, 'src/truePacifistV53/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -46,7 +47,7 @@ async function main() {
   }
 
   // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline, Chara & world expansion engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult] = await Promise.all([
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -164,6 +165,15 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [V53_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -178,6 +188,7 @@ async function main() {
   const worldBundle = worldResult.outputFiles[0].text;
   const v51Bundle = v51Result.outputFiles[0].text;
   const asgoreBundle = asgoreResult.outputFiles[0].text;
+  const v53Bundle = v53Result.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -230,9 +241,10 @@ async function main() {
   const safeWorld = worldBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeV51 = v51Bundle.replace(/<\/script>/gi, '<\\/script>');
   const safeAsgore = asgoreBundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeV53 = v53Bundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1504,9 +1516,124 @@ async function main() {
     'v52 standalone HTML title',
   );
 
+  // 20. V5.3 — True Pacifist Expansion (7 mandatory character events covering Blue, Zack,
+  //     My Lady & A Gata Preta in Snowdin, Undyne, Monster Kid, Mettaton, Alphys),
+  //     Organic Mini-Hints, Secret Lab Passage & 14-Room Interconnected Horror True Lab Labyrinth.
+  // 20a. Augment M(a) rooms with the 8 new True Lab labyrinth rooms + event hotspots
+  html = replaceOnce(
+    html,
+    `return typeof window<"u"&&window.__ST_WORLD__?window.__ST_WORLD__.augmentRooms(_r,a,z(a)):_r}`,
+    `return typeof window<"u"&&window.__ST_WORLD__&&(_r=window.__ST_WORLD__.augmentRooms(_r,a,z(a))),typeof window<"u"&&window.__ST_V53__&&(_r=window.__ST_V53__.augmentRooms(_r,a)),_r}`,
+    'v53 augmentRooms in M(a)',
+  );
+
+  // 20b. Custom pixel-art sprites for My Lady (w/ golden halo), Black Cat, and Monster Kid
+  html = replaceOnce(
+    html,
+    `function Q(a,e,t){if(window.__ST_VISUALS__&&window.__ST_VISUALS__.drawObject(a,e,t))return;`,
+    `function Q(a,e,t){if(window.__ST_V53__&&window.__ST_V53__.drawObject(a,e,t))return;if(window.__ST_VISUALS__&&window.__ST_VISUALS__.drawObject(a,e,t))return;`,
+    'v53 custom sprites hook in Q()',
+  );
+
+  // 20c. Intercept V5.3 event & True Lab labyrinth dialogues right before empty-queue exit
+  html = replaceOnce(
+    html,
+    `if(!s.length){this.dialogueQueue=[],this.activeDialogueEventId="",this.mode==="dialogue"&&(w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot());return}this.startDialogue(s)`,
+    `if(typeof window<"u"&&window.__ST_V53__){let _vd=window.__ST_V53__.getDialogue(e,this.flags,this.stats);_vd&&_vd.length>0&&(s=_vd)}if(!s.length){this.dialogueQueue=[],this.activeDialogueEventId="",this.mode==="dialogue"&&(w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot());return}this.startDialogue(s)`,
+    'v53 dialogues hook in startEventDialogue()',
+  );
+
+  // 20d. Intercept custom V5.3 actions right at top of executeAction(e)
+  html = replaceOnce(
+    html,
+    `executeAction(e){switch(e){`,
+    `executeAction(e){if(window.__ST_V53__){let _vr=window.__ST_V53__.executeAction(e,this.flags);if(_vr.handled){_vr.playSfx==="save"?w.playSave():_vr.playSfx==="spare"?w.playSpare():_vr.playSfx==="hurt"?w.playHurt():_vr.playSfx==="door"?w.playSave():_vr.playSfx==="confirm"&&w.playConfirm(),_vr.rebuildRooms&&(this.rooms=M(this.flags)),_vr.save&&this.saveNow(),this.emitSnapshot(),_vr.followupDialogue&&_vr.followupDialogue.length>0&&this.startDialogue(_vr.followupDialogue);return}}switch(e){`,
+    'v53 custom actions hook in executeAction()',
+  );
+
+  // 20e. Strictly enforce ALL 7 mandatory V5.3 events on True Lab entry & CORE elevator
+  html = replaceOnce(
+    html,
+    `case"enter_true_lab_from_core":if(window.__ST_V51__&&!this.flags._isDevTestShortcut&&!window.__ST_V51__.canEnterTrueLab(this.flags,this.stats)){this.startDialogue([{text:\`* \${window.__ST_V51__.getLockedTrueLabMessage(this.flags,this.stats)}\`,voice:"narrator"}]);break}`,
+    `case"enter_true_lab_from_core":if(!this.flags._isDevTestShortcut&&((window.__ST_V51__&&!window.__ST_V51__.canEnterTrueLab(this.flags,this.stats))||(window.__ST_V53__&&!window.__ST_V53__.canOpenTrueLab(this.flags,this.stats)))){let _lm=window.__ST_V53__?window.__ST_V53__.getLockedPassageMessage(this.flags,this.stats):window.__ST_V51__.getLockedTrueLabMessage(this.flags,this.stats);this.startDialogue([{text:\`* \${_lm}\`,voice:"narrator"}]);break}`,
+    'v53 strict guard on enter_true_lab_from_core',
+  );
+  html = replaceOnce(
+    html,
+    `transitionToRoom(e,t,o,n){if(typeof e=="string"&&e.startsWith("true_lab_")&&window.__ST_V51__&&!this.flags._isDevTestShortcut&&!window.__ST_V51__.canEnterTrueLab(this.flags,this.stats)){this.startDialogue([{text:\`* \${window.__ST_V51__.getLockedTrueLabMessage(this.flags,this.stats)}\`,voice:"narrator"}]);return}`,
+    `transitionToRoom(e,t,o,n){if(typeof e=="string"&&e.startsWith("true_lab_")&&!this.flags._isDevTestShortcut&&((window.__ST_V51__&&!window.__ST_V51__.canEnterTrueLab(this.flags,this.stats))||(window.__ST_V53__&&!window.__ST_V53__.canOpenTrueLab(this.flags,this.stats)))){let _lm=window.__ST_V53__?window.__ST_V53__.getLockedPassageMessage(this.flags,this.stats):window.__ST_V51__.getLockedTrueLabMessage(this.flags,this.stats);this.startDialogue([{text:\`* \${_lm}\`,voice:"narrator"}]);return}`,
+    'v53 hard guard on transitionToRoom for true_lab_*',
+  );
+  html = replaceOnce(
+    html,
+    `case"finish_hotland_act4":return Lh(e)&&!e.trueLabCompleted&&(!window.__ST_V51__||window.__ST_V51__.canUnlockTrueLab(e))?`,
+    `case"finish_hotland_act4":return Lh(e)&&!e.trueLabCompleted&&(!window.__ST_V51__||window.__ST_V51__.canUnlockTrueLab(e))&&(!window.__ST_V53__||window.__ST_V53__.canOpenTrueLab(e))?`,
+    'v53 gate finish_hotland_act4 invitation',
+  );
+
+  // 20f. Require ALL 4 keys + ALL 3 True Lab labyrinth puzzles before generator restores power
+  html = replaceOnce(
+    html,
+    `case"restore_true_lab_power":if(window.__ST_V51__&&!this.flags._isDevTestShortcut&&!window.__ST_V51__.canCompleteTrueLab(this.flags,this.stats)){this.startDialogue([{text:"* O gerador ainda n\xE3o responde \u2014 certifique-se de inserir as quatro chaves de seguran\xE7a.",voice:"narrator"}]);break}`,
+    `case"restore_true_lab_power":if(!this.flags._isDevTestShortcut&&((window.__ST_V51__&&!window.__ST_V51__.canCompleteTrueLab(this.flags,this.stats))||(window.__ST_V53__&&!window.__ST_V53__.canCompleteTrueLab(this.flags,this.stats)))){this.startDialogue([{text:"* O gerador ainda n\xE3o responde \u2014 certifique-se de reunir as 4 chaves, estabilizar o Extrator DT, religar os Rel\xE9s (A\u2192C\u2192B) e instalar a Bateria Auxiliar.",voice:"narrator"}]);break}`,
+    'v53 strict guard on restore_true_lab_power',
+  );
+
+  // 20g. Tick whisper toast + eerie procedural WebAudio drone + trigger room-enter whisper
+  html = replaceOnce(
+    html,
+    `window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.tick(e),this.totalTime+=e,`,
+    `window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.tick(e),window.__ST_V53__&&(window.__ST_V53__.tickFx(e),window.__ST_V53__.syncHorrorAudio(this.mode==="title"?"":this.roomId,w.muted,!!this.flags.trueLabPowerRestored)),this.totalTime+=e,`,
+    'v53 tick & horror audio in update()',
+  );
+  html = replaceOnce(
+    html,
+    `this._charaPendingRoomCheck=!0}`,
+    `this._charaPendingRoomCheck=!0;window.__ST_V53__&&window.__ST_V53__.onRoomEnter(this.roomId,this.flags,this.stats)}`,
+    'v53 room-enter organic whisper cue',
+  );
+
+  // 20h. Render True Lab horror darkness/flicker/spores, secret lab shimmer & whisper toast in screen space
+  html = replaceOnce(
+    html,
+    `this.roomId==="waterfall_quiet_bridge"&&window.__ST_WORLD__.kidBridge.render(e,this.totalTime,z(this.flags)==="genocide")),z(this.flags)==="genocide"`,
+    `this.roomId==="waterfall_quiet_bridge"&&window.__ST_WORLD__.kidBridge.render(e,this.totalTime,z(this.flags)==="genocide")),window.__ST_V53__&&window.__ST_V53__.renderScreenFx(e,this.roomId,this.flags,this.totalTime,Math.round(this.playerX+8-r),Math.round(this.playerY+8-s)),z(this.flags)==="genocide"`,
+    'v53 horror atmosphere & whisper toast render',
+  );
+
+  // 20i. Chara Talk button gently delivers the active organic hint if expansion is active and pending
+  html = replaceOnce(
+    html,
+    `if(_cl&&_cl.length){this._lastCharaFx=_cl[_cl.length-1].fx||"fade";this.startDialogue(${charaHydrate});return}`,
+    `if(_cl&&_cl.length){this._lastCharaFx=_cl[_cl.length-1].fx||"fade";let _hq=_cl.map(_l=>({text:_l.text,speaker:_l.speaker,portrait:_l.portrait,voice:_l.voice,glitch:_l.glitch,fx:_l.fx,...(_l.choices?{choices:_l.choices.map(_c=>({label:_c.label,reply:_c.responseLines.map(_r=>({text:_r.text,speaker:_r.speaker,portrait:_r.portrait,voice:_r.voice,fx:_r.fx}))}))}:{})}));if(window.__ST_V53__&&window.__ST_V53__.isExpansionActive(this.flags,this.stats)&&!window.__ST_V53__.canOpenTrueLab(this.flags,this.stats)){let _hl=window.__ST_V53__.getHintDialogue(this.flags,this.stats);_hl&&_hl.length&&(_hq=[..._hq,..._hl])}this.startDialogue(_hq);return}`,
+    'v53 Chara talk organic hint append',
+  );
+
+  // 20j. Save sanitization for V5.3 (blocks premature True Lab skips, preserves all completed events/puzzles)
+  html = replaceOnce(
+    html,
+    `window.__ST_V51__&&window.__ST_V51__.sanitizeSaveFlags(this.flags,e.stats??this.stats),window.__ST_TIMELINE__`,
+    `window.__ST_V51__&&window.__ST_V51__.sanitizeSaveFlags(this.flags,e.stats??this.stats),window.__ST_V53__&&window.__ST_V53__.sanitizeFlags(this.flags,e.stats??this.stats),window.__ST_TIMELINE__`,
+    'v53 sanitizeFlags on loadFromSave',
+  );
+  html = replaceOnce(
+    html,
+    `saveNow(){window.__ST_V51__&&window.__ST_V51__.sanitizeSaveFlags(this.flags,this.stats),`,
+    `saveNow(){window.__ST_V51__&&window.__ST_V51__.sanitizeSaveFlags(this.flags,this.stats),window.__ST_V53__&&window.__ST_V53__.sanitizeFlags(this.flags,this.stats),`,
+    'v53 sanitizeFlags on saveNow',
+  );
+
+  // 20k. Update standalone HTML title to V5.3
+  html = replaceOnce(
+    html,
+    '<title>Shatteredtale V5.2 — Edição Refinada</title>',
+    '<title>Shatteredtale V5.3 — Edição Refinada</title>',
+    'v53 standalone HTML title',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 
