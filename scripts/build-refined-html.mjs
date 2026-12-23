@@ -20,6 +20,7 @@ const CHARM_ENTRY = path.join(ROOT, 'src/charm/index.ts');
 const OMEGA_FLOWEY_ENTRY = path.join(ROOT, 'src/omegaFlowey/index.ts');
 const TIMELINE_ENTRY = path.join(ROOT, 'src/timeline/index.ts');
 const CHARA_ENTRY = path.join(ROOT, 'src/chara/index.ts');
+const WORLD_ENTRY = path.join(ROOT, 'src/worldExpansion/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -42,8 +43,8 @@ async function main() {
     throw new Error(`Missing source V4.2 HTML: ${SRC_HTML}`);
   }
 
-  // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline & Chara engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult] = await Promise.all([
+  // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline, Chara & world expansion engines into compact IIFEs
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -134,6 +135,15 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [WORLD_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -145,6 +155,7 @@ async function main() {
   const omegaBundle = omegaResult.outputFiles[0].text;
   const timelineBundle = timelineResult.outputFiles[0].text;
   const charaBundle = charaResult.outputFiles[0].text;
+  const worldBundle = worldResult.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -194,9 +205,10 @@ async function main() {
   const safeOmega = omegaBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeTimeline = timelineBundle.replace(/<\/script>/gi, '<\\/script>');
   const safeChara = charaBundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeWorld = worldBundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1271,9 +1283,43 @@ async function main() {
     'chara end-of-interaction FX render in overworld',
   );
 
+  // 17. World Expansion — 7 new handcrafted rooms, bidirectional doors, enriched props, new scenes & Monster Kid bridge animation (ZERO battle changes!)
+  // 17a. Augment room builder M(a) with 7 new rooms, bidirectional walkable doors, and enriched props in sparse existing rooms
+  html = replaceOnce(
+    html,
+    `function M(a){return{...w4(a),...eS(a),...S4(a),...T4(a),...A4(a),...C4(a),...R4(a)}}`,
+    `function M(a){let _r={...w4(a),...eS(a),...S4(a),...T4(a),...A4(a),...C4(a),...R4(a)};return typeof window<"u"&&window.__ST_WORLD__?window.__ST_WORLD__.augmentRooms(_r,a,z(a)):_r}`,
+    'world expansion augmentRooms in M(a)',
+  );
+
+  // 17b. Route dialogues for all new rooms/props AND trigger upgraded Monster Kid bridge cinematic phases cleanly
+  // MUST run BEFORE the empty-queue early-return so custom we_* events without base Ki() entries always open!
+  html = replaceOnce(
+    html,
+    `if(!s.length){this.dialogueQueue=[],this.activeDialogueEventId="",this.mode==="dialogue"&&(w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot());return}this.startDialogue(s)`,
+    `if(typeof window<"u"&&window.__ST_WORLD__){e==="kid_cliff_event"&&window.__ST_WORLD__.kidBridge.startPhase("slip"),e==="kid_cliff_saved_followup"&&window.__ST_WORLD__.kidBridge.startPhase("save_pull"),e==="kid_cliff_ignored_followup"&&window.__ST_WORLD__.kidBridge.startPhase("undyne_lunge");let _wd=window.__ST_WORLD__.getDialogue(e,z(this.flags),this.flags);_wd&&_wd.length>0&&(s=_wd)}if(!s.length){this.dialogueQueue=[],this.activeDialogueEventId="",this.mode==="dialogue"&&(w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot());return}this.startDialogue(s)`,
+    'world expansion dialogues and Monster Kid bridge animation phases in startEventDialogue',
+  );
+
+  // 17c. Tick Monster Kid bridge animation gently outside battle
+  html = replaceOnce(
+    html,
+    `if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
+    `if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.tick(e),this.totalTime+=e,`,
+    'world expansion Monster Kid bridge animation tick in update()',
+  );
+
+  // 17d. Render bespoke live room ambience & Monster Kid bridge overlay in SCREEN SPACE right after e.restore()
+  html = replaceOnce(
+    html,
+    `if(e.restore(),z(this.flags)==="genocide"`,
+    `if(e.restore(),window.__ST_WORLD__&&(window.__ST_WORLD__.renderAmbience(e,this.roomId,r,s,this.totalTime,z(this.flags)==="genocide"),this.roomId==="waterfall_quiet_bridge"&&window.__ST_WORLD__.kidBridge.render(e,this.totalTime,z(this.flags)==="genocide")),z(this.flags)==="genocide"`,
+    'world expansion ambient animations & Monster Kid bridge render in screen space after e.restore()',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 

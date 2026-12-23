@@ -306,4 +306,34 @@ export const ROOM_DIALOGUES_PART2: Record<string, CharaLineSpec[]> = {
     { id: 'gl_2', routes: ['pacifist', 'neutral'], lines: [{ t: '* Um tabuleiro de xadrez no meio do nada. Só falta o dono aparecer com uma piada cósmica.', m: 'annoyed' }] },
     { id: 'gl_geno', routes: ['genocide'], lines: [{ t: '* Até quem vive fora do código tá curioso pra ver até onde você vai.', m: 'glitch', gl: true }] },
   ],
+
+  // === EXPANSÃO DE MUNDO (7 NOVAS SALAS) ===
+  ruins_bell_tower: [
+    { id: 'rbt_1', routes: ['pacifist', 'neutral'], lines: [{ t: '* Um campanário escondido debaixo da Praça das Folhas. Só falta o sino saber afinar.', m: 'amused' }, { t: '* Bate nele só pra eu ver se os Froggits reclamam.', m: 'smug' }] },
+    { id: 'rbt_g', routes: ['genocide'], lines: [{ t: '* O sino rachado combina com o silêncio daqui.', m: 'cold' }] },
+  ],
+  toriel_home_sunroom: [
+    { id: 'ths_1', routes: ['pacifist', 'neutral'], lines: [{ t: '* Uma estufa de chá escondida atrás do jardim. Toriel realmente construiu paz dentro da pedra.', m: 'soft' }, { t: '* Cheira a hortelã, papel antigo e zero pressa.', m: 'blush' }] },
+    { id: 'ths_g', routes: ['genocide'], lines: [{ t: '* Chá frio. Lugar vazio.', m: 'cold' }] },
+  ],
+  snowdin_hot_cocoa_hut: [
+    { id: 'shch_1', routes: ['pacifist', 'neutral'], lines: [{ t: '* FINALMENTE! Uma cabana inteira dedicada a chocolate quente!', m: 'surprised' }, { t: '* Esquece o resto da aventura. A gente mora aqui agora.', m: 'smug' }] },
+    { id: 'shch_g', routes: ['genocide'], lines: [{ t: '* Nem o cheiro de chocolate ficou aqui.', m: 'cold' }] },
+  ],
+  waterfall_lantern_cove: [
+    { id: 'wflc_1', routes: ['pacifist', 'neutral'], lines: [{ t: '* Lanternas azuis flutuando num lago escondido... ok, dessa vez até eu fiquei sem piada.', m: 'soft' }, { t: '* Só aproveita um segundo.', m: 'silent' }] },
+    { id: 'wflc_g', routes: ['genocide'], lines: [{ t: '* As lanternas parecem pequenas demais pra esse escuro.', m: 'cold' }] },
+  ],
+  hotland_observation_deck: [
+    { id: 'hlod_1', routes: ['pacifist', 'neutral'], lines: [{ t: '* Um deck panorâmico sobre um rio de lava. Engenharia questionável, vista nota dez.', m: 'amused' }] },
+    { id: 'hlod_g', routes: ['genocide'], lines: [{ t: '* Só o brilho da lava olhando de volta.', m: 'cold' }] },
+  ],
+  core_turbine_catwalk: [
+    { id: 'ctc_1', routes: ['pacifist', 'neutral'], lines: [{ t: '* Duas turbinas gigantes girando em cima de um abismo azul. Tenta não olhar pra baixo — ou não pular.', m: 'curious' }] },
+    { id: 'ctc_g', routes: ['genocide'], lines: [{ t: '* As máquinas ainda trabalham mesmo sem ninguém pra cuidar delas.', m: 'glitch', gl: true }] },
+  ],
+  new_home_royal_balcony: [
+    { id: 'nhrb_1', routes: ['pacifist', 'neutral'], lines: [{ t: '* ...A capital inteira vista daqui de cima. Dá pra quase lembrar de como era ouvir risadas nesse corredor.', m: 'soft' }, { t: '* Obrigado por parar aqui um pouco.', m: 'blush' }] },
+    { id: 'nhrb_g', routes: ['genocide'], lines: [{ t: '* ...Vamos voltar pro corredor.', m: 'silent' }] },
+  ],
 };
