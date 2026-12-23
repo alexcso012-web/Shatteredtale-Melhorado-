@@ -1753,6 +1753,52 @@ async function main() {
     'v56 custom action hook in executeAction()',
   );
 
+  // 23. V5.7 — Full Scene Director Audit Upgrade (declarative regional choreography,
+  //     per-line dialogue visual cues, speaker facing, room transition continuity & cleanup).
+  //     Strictly OUTSIDE all 7 SHA-256 core battle methods and prior engine bundles!
+  html = replaceOnce(
+    html,
+    `this.activeDialogueEventId=e;let n=\`seen_\${e}\`,`,
+    `this.activeDialogueEventId=e;window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.triggerScene(e,this.roomId,this.playerX,this.playerY,this.flags);let n=\`seen_\${e}\`,`,
+    'v57 director triggerScene on startEventDialogue()',
+  );
+  html = replaceOnce(
+    html,
+    `startDialogue(e){e.length&&(this.dialogueQueue=e,this.dialogueIdx=0,this.dialogueCharCount=0,this.choiceIdx=0,this.mode="dialogue",this.emitSnapshot())}`,
+    `startDialogue(e){e.length&&(this.dialogueQueue=e,this.dialogueIdx=0,this.dialogueCharCount=0,this.choiceIdx=0,this.mode="dialogue",window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onDialogueLine(this.activeDialogueEventId,0,e[0].speaker,e[0].text,this.roomId,this.playerX,this.playerY),this.emitSnapshot())}`,
+    'v57 director onDialogueLine on startDialogue()',
+  );
+  html = replaceOnce(
+    html,
+    `this.dialogueIdx++,this.dialogueCharCount=0,this.choiceIdx=0,this.dialogueIdx>=this.dialogueQueue.length&&`,
+    `this.dialogueIdx++,this.dialogueCharCount=0,this.choiceIdx=0,this.dialogueIdx<this.dialogueQueue.length?window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onDialogueLine(this.activeDialogueEventId,this.dialogueIdx,this.dialogueQueue[this.dialogueIdx].speaker,this.dialogueQueue[this.dialogueIdx].text,this.roomId,this.playerX,this.playerY):window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onSceneEnd(this.activeDialogueEventId),this.dialogueIdx>=this.dialogueQueue.length&&`,
+    'v57 director onDialogueLine / onSceneEnd on advanceDialogue()',
+  );
+  html = replaceOnce(
+    html,
+    `this.pendingTransition=()=>{e==="gaster_limbo"&&(this.flags.gasterReturnRoom=this.roomId),this.rooms=M(this.flags),this.roomId=e,`,
+    `this.pendingTransition=()=>{let _prevRm=this.roomId;e==="gaster_limbo"&&(this.flags.gasterReturnRoom=this.roomId),this.rooms=M(this.flags),this.roomId=e,window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onRoomChange(_prevRm,e,t,o),`,
+    'v57 director onRoomChange on transitionToRoom()',
+  );
+  html = replaceOnce(
+    html,
+    `returnToTitle(){window.__ST_V56__&&window.__ST_V56__.reset();window.__ST_V55__&&window.__ST_V55__.reset();`,
+    `returnToTitle(){window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll();window.__ST_V56__&&window.__ST_V56__.reset();window.__ST_V55__&&window.__ST_V55__.reset();`,
+    'v57 director clearAll on returnToTitle()',
+  );
+  html = replaceOnce(
+    html,
+    `loadFromSave(e){window.__ST_V56__&&window.__ST_V56__.reset();window.__ST_V55__&&window.__ST_V55__.reset();`,
+    `loadFromSave(e){window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll();window.__ST_V56__&&window.__ST_V56__.reset();window.__ST_V55__&&window.__ST_V55__.reset();`,
+    'v57 director clearAll on loadFromSave()',
+  );
+  html = replaceOnce(
+    html,
+    '<title>Shatteredtale V5.6 — Edição Refinada</title>',
+    '<title>Shatteredtale V5.7 — Edição Refinada</title>',
+    'v57 standalone HTML title',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
   console.log(
     `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB)`,

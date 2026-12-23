@@ -28,7 +28,163 @@ const NPC_SPRITE_TO_CHAR: Readonly<Record<string, string>> = {
   alphys_npc: 'alphys',
   asgore_npc: 'asgore',
   mettaton_npc: 'mettaton',
+  mettaton_ex_npc: 'mettaton',
+  muffet_npc: 'muffet',
+  napstablook: 'napstablook',
+  mylady_npc: 'mylady',
+  tpv53_mylady_npc: 'mylady',
+  tpv53_black_cat_npc: 'black_cat',
+  kid_monster_npc: 'kid',
+  tpv53_kid_npc: 'kid',
+  froggit_npc: 'froggit',
+  gaster_npc: 'gaster',
+  flowey: 'flowey',
 };
+
+const ALL_LIVING_NPC_SPRITES: ReadonlySet<string> = new Set([
+  ...Object.keys(NPC_SPRITE_TO_CHAR),
+  'doggo_npc',
+  'dogs_couple_npc',
+  'lesser_dog_npc',
+  'greater_dog_npc',
+  'gerson_npc',
+  'grillby_npc',
+  'burgerpants_npc',
+  'bratty_npc',
+  'catty_npc',
+  'shopkeeper_npc',
+  'innkeeper_npc',
+  'nicecream_npc',
+  'river_person_npc',
+  'town_bunny',
+  'town_bear',
+  'town_kid',
+  'clam_girl_npc',
+  'onion_npc',
+  'heats_npc',
+  'fuku_fire_npc',
+  'temmie_npc',
+  'temmie_artist',
+  'temmie_chef',
+  'temmie_shop',
+  'temmie_sleepy',
+  'temmie_rival',
+  'art_luma_npc',
+  'art_mina_npc',
+  'art_teo_npc',
+  'rg_guard_npc',
+  'guard_helper_npc',
+  'resort_bellhop_npc',
+  'resort_npc',
+  'librarian_npc',
+  'angler_npc',
+  'loox_npc',
+  'moldsmal_npc',
+  'vegetoid_npc',
+  'whimsun_npc',
+  'mad_dummy_npc',
+  'amalgamate_npc',
+  'spider_baker_npc',
+]);
+
+function drawFallbackChar(ctx: Ctx, sprite: string, cx: number, feetY: number, facing: Dir, walkPhase: number, t: number): void {
+  const bob = Math.abs(Math.sin(walkPhase)) > 0.35 ? -1 : 0;
+  const x = Math.round(cx - 8);
+  const y = Math.round(feetY - 22 + bob);
+
+  if (sprite === 'napstablook') {
+    const floatY = y + Math.round(Math.sin(t * 3) * 2);
+    r(ctx, x + 2, floatY + 2, 12, 14, '#f0f4ff');
+    r(ctx, x + 3, floatY, 10, 4, '#ffffff');
+    r(ctx, x + 2, floatY + 14, 3, 3, '#d7e2f5');
+    r(ctx, x + 7, floatY + 15, 3, 3, '#d7e2f5');
+    r(ctx, x + 11, floatY + 14, 3, 3, '#d7e2f5');
+    r(ctx, x + 5, floatY + 6, 2, 2, '#181828');
+    r(ctx, x + 9, floatY + 6, 2, 2, '#181828');
+    r(ctx, x + 6, floatY + 10, 4, 1, '#3a3a52');
+    return;
+  }
+  if (sprite === 'mettaton') {
+    r(ctx, x + 1, y + 3, 14, 12, '#cfd6e6');
+    r(ctx, x + 2, y + 4, 12, 10, '#e6ecf8');
+    r(ctx, x + 4, y + 6, 2, 2, '#ff4fc8');
+    r(ctx, x + 7, y + 6, 2, 2, '#ffe44d');
+    r(ctx, x + 10, y + 6, 2, 2, '#42f5ff');
+    r(ctx, x + 4, y + 10, 8, 2, '#222838');
+    r(ctx, x + 6, y + 15, 4, 6, '#384056');
+    return;
+  }
+  if (sprite === 'muffet') {
+    r(ctx, x + 3, y + 1, 10, 8, '#6e3a8c');
+    r(ctx, x + 1, y + 2, 3, 4, '#b85fe0');
+    r(ctx, x + 12, y + 2, 3, 4, '#b85fe0');
+    r(ctx, x + 5, y + 4, 2, 2, '#110818');
+    r(ctx, x + 9, y + 4, 2, 2, '#110818');
+    r(ctx, x + 3, y + 9, 10, 9, '#d63f76');
+    r(ctx, x + 5, y + 18, 2, 4, '#36164a');
+    r(ctx, x + 9, y + 18, 2, 4, '#36164a');
+    return;
+  }
+  if (sprite === 'mylady') {
+    // Golden halo above head
+    r(ctx, x + 3, y - 4, 10, 2, '#ffe44d');
+    r(ctx, x + 5, y - 5, 6, 1, '#fff5a6');
+    r(ctx, x + 3, y, 10, 9, '#f2d9b6');
+    r(ctx, x + 2, y, 12, 3, '#3c2552');
+    r(ctx, x + 5, y + 4, 2, 2, '#2c173d');
+    r(ctx, x + 9, y + 4, 2, 2, '#2c173d');
+    r(ctx, x + 2, y + 9, 12, 12, '#623b91');
+    r(ctx, x + 5, y + 9, 6, 10, '#fff2c2');
+    return;
+  }
+  if (sprite === 'black_cat') {
+    const by = y + 9;
+    r(ctx, x + 3, by, 10, 8, '#171121');
+    r(ctx, x + 3, by - 2, 2, 3, '#171121');
+    r(ctx, x + 11, by - 2, 2, 3, '#171121');
+    r(ctx, x + 5, by + 2, 2, 2, '#ffe44d');
+    r(ctx, x + 9, by + 2, 2, 2, '#ffe44d');
+    r(ctx, x + 12, by + 4 + Math.round(Math.sin(t * 5)), 3, 2, '#271c36');
+    r(ctx, x + 4, by + 8, 2, 4, '#110818');
+    r(ctx, x + 10, by + 8, 2, 4, '#110818');
+    return;
+  }
+  if (sprite === 'froggit') {
+    const fy = y + 10;
+    r(ctx, x + 2, fy, 12, 8, '#eef3f0');
+    r(ctx, x + 4, fy - 2, 3, 3, '#ffffff');
+    r(ctx, x + 9, fy - 2, 3, 3, '#ffffff');
+    r(ctx, x + 5, fy - 1, 1, 2, '#110818');
+    r(ctx, x + 10, fy - 1, 1, 2, '#110818');
+    r(ctx, x + 5, fy + 4, 6, 1, '#5d6b66');
+    r(ctx, x + 1, fy + 7, 4, 3, '#cfd8d3');
+    r(ctx, x + 11, fy + 7, 4, 3, '#cfd8d3');
+    return;
+  }
+  if (sprite === 'chara') {
+    r(ctx, x + 3, y, 10, 9, '#f0d4bc');
+    r(ctx, x + 2, y - 1, 12, 4, '#5c3824');
+    r(ctx, x + 5, y + 4, 2, 2, '#8b1e2d');
+    r(ctx, x + 9, y + 4, 2, 2, '#8b1e2d');
+    r(ctx, x + 3, y + 9, 10, 8, '#2d7a46');
+    r(ctx, x + 3, y + 12, 10, 2, '#e6d85c');
+    r(ctx, x + 4, y + 17, 3, 5, '#4a2f1e');
+    r(ctx, x + 9, y + 17, 3, 5, '#4a2f1e');
+    return;
+  }
+  if (sprite === 'gaster') {
+    r(ctx, x + 4, y - 1, 8, 9, '#f4f6fc');
+    r(ctx, x + 5, y + 2, 2, 3, '#05050a');
+    r(ctx, x + 9, y + 2, 2, 3, '#05050a');
+    r(ctx, x + 6, y, 1, 3, '#05050a');
+    r(ctx, x + 9, y + 5, 1, 3, '#05050a');
+    r(ctx, x + 2, y + 8, 12, 14, '#090910');
+    r(ctx, x + 6, y + 12, 4, 2, '#e8ecf5');
+    return;
+  }
+  // Subtle directional marker fallback
+  r(ctx, x + 4, y + 4, 8, 12, facing === 'up' ? '#3a3458' : '#7b6fa8');
+}
 
 let silhouetteCanvas: HTMLCanvasElement | null = null;
 let silhouetteCtx: CanvasRenderingContext2D | null = null;
@@ -178,6 +334,33 @@ export function drawEmoteBubble(
     r(ctx, cx - 1, cy, 2, 8, '#ffbe26');
     r(ctx, cx - 3, cy + 3, 6, 2, '#ffbe26');
     r(ctx, cx - 1, cy + 3, 2, 2, '#ffffff');
+  } else if (kind === 'sweat') {
+    const drop = Math.floor(t * 5) % 2;
+    r(ctx, cx - 1, cy + drop, 2, 2, '#62c8ff');
+    r(ctx, cx - 2, cy + 2 + drop, 4, 3, '#38a6f5');
+    r(ctx, cx - 1, cy + 5 + drop, 2, 1, '#1e6ec4');
+    r(ctx, cx - 1, cy + 2 + drop, 1, 1, '#ffffff');
+  } else if (kind === 'spark') {
+    r(ctx, cx, cy, 1, 7, '#ffe44d');
+    r(ctx, cx - 3, cy + 3, 7, 1, '#ffe44d');
+    r(ctx, cx - 1, cy + 2, 3, 3, '#fff9d6');
+  } else if (kind === 'angry') {
+    r(ctx, cx - 3, cy + 1, 2, 2, '#ff2e43');
+    r(ctx, cx + 1, cy + 1, 2, 2, '#ff2e43');
+    r(ctx, cx - 3, cy + 5, 2, 2, '#ff2e43');
+    r(ctx, cx + 1, cy + 5, 2, 2, '#ff2e43');
+    r(ctx, cx - 1, cy + 3, 2, 2, '#ff8a38');
+  } else if (kind === 'shock') {
+    r(ctx, cx - 3, cy, 2, 5, '#ff2e43');
+    r(ctx, cx - 3, cy + 6, 2, 2, '#ff2e43');
+    r(ctx, cx + 1, cy, 2, 5, '#ff2e43');
+    r(ctx, cx + 1, cy + 6, 2, 2, '#ff2e43');
+  } else if (kind === 'wave') {
+    const sw = Math.floor(t * 7) % 2;
+    r(ctx, cx - 2, cy + 2, 4, 4, '#f4c095');
+    r(ctx, cx - 2 + sw, cy, 1, 3, '#f4c095');
+    r(ctx, cx + sw, cy, 1, 3, '#f4c095');
+    r(ctx, cx + 2, cy + 1 + sw, 1, 3, '#f4c095');
   }
   ctx.restore();
 }
@@ -715,21 +898,98 @@ export function drawTorielRescueScene(ctx: Ctx, progress: number, t: number): bo
 }
 
 /**
- * Draws active non-blocking actors (e.g., Toriel walking gently to the basement doorway
- * and pausing to glance back with `...` before stepping through) + transient emotes.
+ * Draws active non-blocking actors with full V5.7 motion effects:
+ * spotlight beams, pillar peek clipping, soil emerge/sink masks, glitch flicker,
+ * waving hands, nervous sweat beads, dash dust trails, recoil shake & emote bubbles.
  */
 export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string, t: number): void {
   const vis = getVisuals();
-  if (!vis) return;
 
   for (const a of state.actors) {
     if (a.roomId !== roomId) continue;
+
+    // Optional theatrical spotlight beam (Mettaton, Toriel rescue, dramatic entrances)
+    if (a.spotlight && a.alpha > 0.1) {
+      ctx.save();
+      ctx.globalAlpha = clamp01(a.alpha) * 0.24;
+      const gx = a.x + 9;
+      ctx.fillStyle = a.sprite === 'toriel' ? '#ffd984' : '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(Math.round(gx - 6), 0);
+      ctx.lineTo(Math.round(gx + 6), 0);
+      ctx.lineTo(Math.round(gx + 22), Math.round(a.y + 24));
+      ctx.lineTo(Math.round(gx - 22), Math.round(a.y + 24));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Soil mound hint when Flowey emerges or sinks underground
+    if ((a.motion === 'sink' || a.motion === 'emerge') && a.clipRatio < 0.96) {
+      r(ctx, a.x + 1, a.y + 18, 16, 4, '#3b2418');
+      r(ctx, a.x + 3, a.y + 17, 12, 2, '#5e3c28');
+    }
+
+    // Dash dust puffs
+    if (a.motion === 'dash' && a.walkPhase > 0.1 && a.alpha > 0.2) {
+      const dustDir = a.facing === 'left' ? 1 : -1;
+      drawDustPuff(ctx, a.x + 9, a.y + 20, (a.dustTimer * 3.5) % 1, dustDir, '#e6edf7');
+    }
+
+    // Recoil / shake & glitch jitter offsets
+    const shakeX = a.shakeTimer > 0 ? Math.round(Math.sin(t * 78) * a.shakeAmp) : 0;
+    const glitchX = a.motion === 'glitch' ? (Math.sin(t * 42) > 0.72 ? (Math.sin(t * 113) > 0 ? 3 : -3) : 0) : 0;
+    const paceX = a.motion === 'pace' && a.walkPhase === 0 ? Math.round(Math.sin(t * 5.2) * 1.5) : 0;
+    const drawX = a.x + shakeX + glitchX + paceX;
+    const drawY = a.y + a.hopY;
+
     const drawChar = (c: Ctx, ox: number, oy: number) => {
-      vis.drawOverworldChar(c, a.sprite, ox + 9, oy + 20, a.facing, a.walkPhase, t);
+      let drawn = false;
+      if (vis) {
+        drawn = vis.drawOverworldChar(c, a.sprite, ox + 9, oy + 20, a.facing, a.walkPhase, t);
+      }
+      if (!drawn) {
+        drawFallbackChar(c, a.sprite, ox + 9, oy + 20, a.facing, a.walkPhase, t);
+      }
     };
-    drawSpriteWithSilhouette(ctx, drawChar, a.x, a.y + a.hopY, a.silhouette, a.alpha);
+
+    ctx.save();
+    if (a.clipRatio < 0.99) {
+      const fullH = 30;
+      const fullW = 24;
+      if (a.motion === 'peek') {
+        const cw = Math.round(fullW * a.clipRatio);
+        ctx.beginPath();
+        ctx.rect(Math.round(drawX - 3), Math.round(drawY - 8), cw, fullH + 8);
+        ctx.clip();
+      } else {
+        const ch = Math.round(fullH * a.clipRatio);
+        ctx.beginPath();
+        ctx.rect(Math.round(drawX - 6), Math.round(drawY + 22 - ch), fullW + 12, ch);
+        ctx.clip();
+      }
+    }
+    const glitchAlpha = a.motion === 'glitch' ? a.alpha * (0.65 + 0.35 * Math.abs(Math.sin(t * 19))) : a.alpha;
+    drawSpriteWithSilhouette(ctx, drawChar, drawX, drawY, a.silhouette, glitchAlpha);
+    ctx.restore();
+
+    // Raised waving hand micro-gesture
+    if (a.waveTimer > 0 && a.alpha > 0.25) {
+      const wy = Math.round(drawY + 6 + Math.sin(t * 16) * 1.5);
+      const wx = a.facing === 'left' ? Math.round(drawX - 1) : Math.round(drawX + 16);
+      r(ctx, wx - 1, wy - 1, 4, 4, '#110818');
+      r(ctx, wx, wy, 2, 2, '#f5d4b6');
+    }
+
+    // Nervous sweat bead during pacing
+    if (a.motion === 'pace' && !a.emote && a.alpha > 0.3) {
+      const sd = Math.round((t * 4) % 3);
+      r(ctx, Math.round(drawX + 14), Math.round(drawY + 1 + sd), 2, 3, '#58c9ff');
+    }
+
+    // Emote bubble
     if (a.emote && a.emoteTimer > 0) {
-      drawEmoteBubble(ctx, a.x + 9, a.y - 2, a.emote, 0.9 - Math.min(0.9, a.emoteTimer), t);
+      drawEmoteBubble(ctx, drawX + 9, drawY - 2, a.emote, a.emoteAge, t);
     }
   }
 
@@ -741,7 +1001,8 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
 
 /**
  * Renders talking humanoid NPCs so they naturally turn to look at Frisk when she
- * steps nearby — zero changes to collision boxes, object coordinates, or dialogue triggers.
+ * steps nearby, with subtle idle micro-breathing — zero changes to collision boxes,
+ * object coordinates, or dialogue triggers.
  */
 export function drawObjectWithFacing(
   ctx: Ctx,
@@ -753,29 +1014,37 @@ export function drawObjectWithFacing(
 ): boolean {
   const vis = getVisuals();
   if (!vis) return false;
+  if (!ALL_LIVING_NPC_SPRITES.has(obj.sprite)) return false;
+
   const charKey = NPC_SPRITE_TO_CHAR[obj.sprite];
   if (!charKey) return false;
 
   const dist = Math.hypot(playerX - obj.x, playerY - obj.y);
   const current = state.npcFacing[obj.id] ?? 'down';
-  if (dist <= 58) {
-    state.npcFacing[obj.id] = computeFacingToward(obj.x, obj.y, playerX, playerY, current, 8);
+  if (dist <= 72) {
+    state.npcFacing[obj.id] = computeFacingToward(obj.x, obj.y, playerX, playerY, current, 7);
   } else {
     state.npcFacing[obj.id] = 'down';
   }
   const facing = state.npcFacing[obj.id];
-  // Only override when NPC actually turned away from default front pose so static visuals match V4.2
+  // Only override when NPC turned away from default front pose so static visuals match cleanly
   if (facing === 'down') return false;
 
-  return vis.drawOverworldChar(
+  const bob = Math.sin(t * 2.4 + obj.x * 0.13) > 0.65 ? -0.6 : 0;
+  const drawn = vis.drawOverworldChar(
     ctx,
     charKey,
     obj.x + obj.w / 2,
-    obj.y + obj.h,
+    obj.y + obj.h + bob,
     facing,
     0,
     t,
   );
+  if (!drawn) {
+    drawFallbackChar(ctx, charKey, obj.x + obj.w / 2, obj.y + obj.h + bob, facing, 0, t);
+    return true;
+  }
+  return drawn;
 }
 
 export function getActorDebugList(state: DirectorState): Pick<ActorState, 'id' | 'x' | 'y' | 'facing' | 'roomId' | 'waypointIdx'>[] {

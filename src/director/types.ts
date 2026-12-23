@@ -1,12 +1,56 @@
 /**
- * Core types for the Shatteredtale V4.2 Character Movement & Scene Director.
+ * Core types for the Shatteredtale V5.7 Character Movement & Scene Director.
  * Pure TypeScript definitions shared between choreography logic, Canvas renderer,
  * and unit tests.
  */
 
 export type Dir = 'down' | 'up' | 'left' | 'right';
 
-export type EmoteKind = '!' | '?' | '...' | 'heart' | 'note' | 'star';
+export type EmoteKind =
+  | '!'
+  | '?'
+  | '...'
+  | 'heart'
+  | 'note'
+  | 'star'
+  | 'sweat'
+  | 'spark'
+  | 'angry'
+  | 'shock'
+  | 'wave';
+
+export type ActorSprite =
+  | 'blue'
+  | 'zack'
+  | 'toriel'
+  | 'undyne'
+  | 'alphys'
+  | 'asgore'
+  | 'flowey'
+  | 'kid'
+  | 'frisk'
+  | 'mettaton'
+  | 'muffet'
+  | 'napstablook'
+  | 'chara'
+  | 'gaster'
+  | 'mylady'
+  | 'black_cat'
+  | 'froggit';
+
+export type ActorMotionStyle =
+  | 'walk'
+  | 'dash'
+  | 'sneak'
+  | 'peek'
+  | 'hop'
+  | 'recoil'
+  | 'sink'
+  | 'emerge'
+  | 'pace'
+  | 'wave'
+  | 'float'
+  | 'glitch';
 
 export type SurpriseKind =
   | 'none'
@@ -35,34 +79,187 @@ export interface Waypoint {
   face?: Dir;
   emote?: EmoteKind;
   emoteDuration?: number;
+  motion?: ActorMotionStyle;
+  hopHeight?: number;
+  silhouette?: number;
+  targetAlpha?: number;
+  wave?: boolean;
 }
 
-export interface ActorState {
+export interface SpawnActorOpts {
   id: string;
-  sprite: 'blue' | 'zack' | 'toriel' | 'undyne' | 'alphys' | 'asgore' | 'flowey' | 'kid' | 'frisk';
+  sprite: ActorSprite;
   roomId: string;
   x: number;
   y: number;
   facing: Dir;
+  waypoints: Waypoint[];
+  maxAge?: number;
+  initialEmote?: EmoteKind;
+  initialEmoteDuration?: number;
+  motion?: ActorMotionStyle;
+  silhouette?: number;
+  alpha?: number;
+  spotlight?: boolean;
+  sourceEventId?: string;
+  holdOnEnd?: boolean;
+  clipRatio?: number;
+  scale?: number;
+  transferToRoom?: string;
+  transferX?: number;
+  transferY?: number;
+}
+
+export interface ActorState {
+  id: string;
+  sprite: ActorSprite;
+  roomId: string;
+  x: number;
+  y: number;
+  originX: number;
+  originY: number;
+  facing: Dir;
   walkPhase: number;
   alpha: number;
+  targetAlpha: number;
   silhouette: number;
+  targetSilhouette: number;
   hopY: number;
+  hopTimer: number;
+  hopDuration: number;
+  hopHeight: number;
+  motion: ActorMotionStyle;
+  waveTimer: number;
+  shakeAmp: number;
+  shakeTimer: number;
+  sinkProgress: number;
+  emergeProgress: number;
+  dustTimer: number;
+  spotlight: boolean;
+  holdOnEnd: boolean;
+  clipRatio: number;
+  scale: number;
   waypoints: Waypoint[];
   waypointIdx: number;
   pauseTimer: number;
   emote: EmoteKind | null;
   emoteTimer: number;
+  emoteAge: number;
   age: number;
   maxAge: number;
   done: boolean;
+  fadingOut: boolean;
+  sourceEventId?: string;
+  transferToRoom?: string;
+  transferX?: number;
+  transferY?: number;
+}
+
+export interface RoomTransitionPlan {
+  actorId: string;
+  sprite: ActorSprite;
+  targetRoom: string;
+  x: number;
+  y: number;
+  facing: Dir;
+  waypoints: Waypoint[];
+  expiresAt: number;
+}
+
+export type SceneBeatAction =
+  | 'emote'
+  | 'hop'
+  | 'recoil'
+  | 'face_player'
+  | 'face_actor'
+  | 'walk_to'
+  | 'exit'
+  | 'sink'
+  | 'emerge'
+  | 'wave'
+  | 'silhouette'
+  | 'shake'
+  | 'spawn';
+
+export interface SceneBeat {
+  lineIdx: number;
+  action: SceneBeatAction;
+  actorId?: string;
+  targetActorId?: string;
+  sprite?: ActorSprite;
+  x?: number;
+  y?: number;
+  face?: Dir;
+  emote?: EmoteKind;
+  duration?: number;
+  motion?: ActorMotionStyle;
+  silhouette?: number;
+  hopHeight?: number;
+  speed?: number;
+  waypoints?: Waypoint[];
+}
+
+export interface DirectedSceneDef {
+  eventId: string;
+  region: 'ruins' | 'snowdin' | 'waterfall' | 'hotland' | 'core' | 'new_home' | 'true_lab' | 'global';
+  rooms?: string[];
+  requireAlive?: string[];
+  actors: Array<{
+    id: string;
+    sprite: ActorSprite;
+    offsetX: number;
+    offsetY: number;
+    absX?: number;
+    absY?: number;
+    facing: Dir;
+    motion?: ActorMotionStyle;
+    silhouette?: number;
+    alpha?: number;
+    spotlight?: boolean;
+    initialEmote?: EmoteKind;
+    initialEmoteDuration?: number;
+    maxAge?: number;
+    holdOnEnd?: boolean;
+    waypoints: Array<Waypoint & { relToPlayer?: boolean }>;
+    transferToRoom?: string;
+    transferX?: number;
+    transferY?: number;
+  }>;
+  beats?: SceneBeat[];
+  note: string;
+}
+
+export interface ParsedActionCue {
+  emote?: EmoteKind;
+  motion?: ActorMotionStyle;
+  hopHeight?: number;
+  shakeAmp?: number;
+  recoil?: boolean;
+  wave?: boolean;
+  sink?: boolean;
+  emerge?: boolean;
+  label?: string;
+}
+
+export interface DirectorStats {
+  scenesTriggered: number;
+  lineCuesTriggered: number;
+  actionFallbackCues: number;
+  roomTransfersCompleted: number;
 }
 
 export interface DirectorState {
   actors: ActorState[];
   lastEmotes: Record<string, { kind: EmoteKind; x: number; y: number; timer: number; maxTimer: number }>;
   npcFacing: Record<string, Dir>;
+  npcMicroPhase: Record<string, number>;
+  pendingTransfers: RoomTransitionPlan[];
+  triggeredLineKeys: Record<string, boolean>;
+  activeEventId: string;
+  activeSpeaker: string;
+  activeLineIdx: number;
   ambientClock: number;
+  stats: DirectorStats;
 }
 
 export interface SilhouetteSample {
