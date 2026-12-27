@@ -86,11 +86,14 @@ export function createDeathSequence(
   originY = 128,
   soulColor = '#ff2233',
   deathCount = 1,
+  customLines?: [string, string],
 ): DeathSequenceState {
-  const line1 =
-    deathCount <= 1
+  const line1 = customLines
+    ? customLines[0]
+    : deathCount <= 1
       ? ENCOURAGEMENT_LINES[0]
       : ENCOURAGEMENT_LINES[(deathCount - 1) % ENCOURAGEMENT_LINES.length];
+  const line2 = customLines ? customLines[1] : 'Frisk! Mantenha sua determinação...';
   const safeX = Number.isFinite(originX) ? originX : 160;
   const safeY = Number.isFinite(originY) ? originY : 128;
   return {
@@ -114,7 +117,7 @@ export function createDeathSequence(
     })),
     crackStage: 0,
     line1,
-    line2: 'Frisk! Mantenha sua determinação...',
+    line2,
     typed1: 0,
     typed2: 0,
     linePauseTimer: 0,

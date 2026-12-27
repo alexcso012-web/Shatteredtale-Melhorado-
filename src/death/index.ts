@@ -11,7 +11,7 @@ export interface STDeathAPI {
   version: string;
   state: DeathSequenceState | null;
   deathCount: number;
-  start: (originX?: number, originY?: number, soulColor?: string) => void;
+  start: (originX?: number, originY?: number, soulColor?: string, customLines?: [string, string]) => void;
   tick: (dt: number, muted?: boolean) => void;
   render: (ctx: CanvasRenderingContext2D, t: number) => boolean;
   moveChoice: (dir: -1 | 1) => void;
@@ -24,9 +24,9 @@ const STDeath: STDeathAPI = {
   version: '4.2-death-seq',
   state: null,
   deathCount: 0,
-  start(originX = 160, originY = 128, soulColor = '#ff2233') {
+  start(originX = 160, originY = 128, soulColor = '#ff2233', customLines?: [string, string]) {
     this.deathCount += 1;
-    this.state = createDeathSequence(originX, originY, soulColor, this.deathCount);
+    this.state = createDeathSequence(originX, originY, soulColor, this.deathCount, customLines);
   },
   tick(dt: number, muted = false) {
     if (!this.state) return;

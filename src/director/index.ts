@@ -10,6 +10,7 @@ import {
   endDirectedScene,
   handleRoomTransition,
   onDialogueLineAdvance,
+  registerRoomNpcAnchors,
   startTorielBasementExit,
   SURPRISE_DURATIONS,
   triggerDirectedScene,
@@ -68,12 +69,17 @@ export interface STDirectorAPI {
   ) => boolean;
   drawTorielRescueScene: (ctx: CanvasRenderingContext2D, remaining: number, t: number) => boolean;
   drawActiveActors: (ctx: CanvasRenderingContext2D, roomId: string, t: number) => void;
+  registerRoomNpcs: (
+    roomId: string,
+    objects: ReadonlyArray<{ x: number; y: number; w: number; h: number; sprite: string }>,
+  ) => void;
   drawObjectWithFacing: (
     ctx: CanvasRenderingContext2D,
     obj: { id: string; x: number; y: number; w: number; h: number; sprite: string; solid?: boolean },
     playerX: number,
     playerY: number,
     t: number,
+    roomId?: string,
   ) => boolean;
   debugActors: () => ReturnType<typeof getActorDebugList>;
   getAuditStats: () => {
@@ -87,7 +93,7 @@ export interface STDirectorAPI {
 const state: DirectorState = createDirectorState();
 
 export const STDirector: STDirectorAPI = {
-  version: '5.7-scene-director',
+  version: '6.0-scene-director',
   durations: SURPRISE_DURATIONS,
   getDuration(kind: string, fallback: number): number {
     return SURPRISE_DURATIONS[kind] ?? fallback;
@@ -132,8 +138,11 @@ export const STDirector: STDirectorAPI = {
   drawActiveActors(ctx, roomId, t): void {
     drawActiveActors(ctx, state, roomId, t);
   },
-  drawObjectWithFacing(ctx, obj, playerX, playerY, t): boolean {
-    return drawObjectWithFacing(ctx, state, obj, playerX, playerY, t);
+  registerRoomNpcs(roomId, objects): void {
+    registerRoomNpcAnchors(state, roomId, objects);
+  },
+  drawObjectWithFacing(ctx, obj, playerX, playerY, t, roomId): boolean {
+    return drawObjectWithFacing(ctx, state, obj, playerX, playerY, t, roomId);
   },
   debugActors() {
     return getActorDebugList(state);

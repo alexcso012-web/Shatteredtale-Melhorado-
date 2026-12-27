@@ -95,6 +95,7 @@ export function drawToriel(
   y: number,
   dir: Dir = 'down',
   walkPhase = 0,
+  t = 0,
 ): void {
   const rx = Math.round(x);
   const ry = Math.round(y);
@@ -131,8 +132,14 @@ export function drawToriel(
   rect(ctx, rx + 5, ry - 3 + bob, 2, 3, CHAR.toriel.horn);
   rect(ctx, rx + 11, ry - 3 + bob, 2, 3, CHAR.toriel.horn);
   if (dir !== 'up') {
-    rect(ctx, rx + 6, ry + 2 + bob, 2, 2, CHAR.toriel.eye);
-    rect(ctx, rx + 10, ry + 2 + bob, 2, 2, CHAR.toriel.eye);
+    const blink = (t + x * 0.07) % 4.3 > 4.18;
+    if (blink) {
+      rect(ctx, rx + 6, ry + 3 + bob, 2, 1, OUTLINE.dark);
+      rect(ctx, rx + 10, ry + 3 + bob, 2, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, rx + 6, ry + 2 + bob, 2, 2, CHAR.toriel.eye);
+      rect(ctx, rx + 10, ry + 2 + bob, 2, 2, CHAR.toriel.eye);
+    }
     px(ctx, rx + 8, ry + 5 + bob, CHAR.toriel.furDeep);
   }
 }
@@ -183,16 +190,30 @@ export function drawBlue(
   rect(ctx, rx + 3, ry + bob, 10, 3, CHAR.blue.hair);
   rect(ctx, rx + 5, ry + 1 + bob, 4, 1, CHAR.blue.hairHi);
   if (dir !== 'up') {
+    const blink = (t + x * 0.11 + 1.1) % 4.7 > 4.58;
     if (dir === 'left') {
-      rect(ctx, rx + 4, ry + 4 + bob, 2, 2, OUTLINE.dark);
-      px(ctx, rx + 4, ry + 4 + bob, CHAR.blue.eye);
+      if (blink) {
+        rect(ctx, rx + 4, ry + 5 + bob, 2, 1, OUTLINE.dark);
+      } else {
+        rect(ctx, rx + 4, ry + 4 + bob, 2, 2, OUTLINE.dark);
+        px(ctx, rx + 4, ry + 4 + bob, CHAR.blue.eye);
+      }
     } else if (dir === 'right') {
-      rect(ctx, rx + 10, ry + 4 + bob, 2, 2, OUTLINE.dark);
-      px(ctx, rx + 11, ry + 4 + bob, CHAR.blue.eye);
+      if (blink) {
+        rect(ctx, rx + 10, ry + 5 + bob, 2, 1, OUTLINE.dark);
+      } else {
+        rect(ctx, rx + 10, ry + 4 + bob, 2, 2, OUTLINE.dark);
+        px(ctx, rx + 11, ry + 4 + bob, CHAR.blue.eye);
+      }
     } else {
-      rect(ctx, rx + 5, ry + 4 + bob, 2, 2, OUTLINE.dark);
-      rect(ctx, rx + 9, ry + 4 + bob, 2, 2, OUTLINE.dark);
-      px(ctx, rx + 10, ry + 4 + bob, CHAR.blue.eye);
+      if (blink) {
+        rect(ctx, rx + 5, ry + 5 + bob, 2, 1, OUTLINE.dark);
+        rect(ctx, rx + 9, ry + 5 + bob, 2, 1, OUTLINE.dark);
+      } else {
+        rect(ctx, rx + 5, ry + 4 + bob, 2, 2, OUTLINE.dark);
+        rect(ctx, rx + 9, ry + 4 + bob, 2, 2, OUTLINE.dark);
+        px(ctx, rx + 10, ry + 4 + bob, CHAR.blue.eye);
+      }
     }
   }
 }
@@ -236,8 +257,14 @@ export function drawZack(
   rect(ctx, rx + 5, ry - 2 + bob, 6, 2, CHAR.zack.hair);
   rect(ctx, rx + 6, ry - 1 + bob, 3, 1, CHAR.zack.hairHi);
   if (dir !== 'up') {
-    rect(ctx, rx + 5, ry + 3 + bob, 2, 2, OUTLINE.dark);
-    rect(ctx, rx + 9, ry + 3 + bob, 2, 2, OUTLINE.dark);
+    const blink = (t + x * 0.09 + 2.3) % 3.9 > 3.79;
+    if (blink) {
+      rect(ctx, rx + 5, ry + 4 + bob, 2, 1, OUTLINE.dark);
+      rect(ctx, rx + 9, ry + 4 + bob, 2, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, rx + 5, ry + 3 + bob, 2, 2, OUTLINE.dark);
+      rect(ctx, rx + 9, ry + 3 + bob, 2, 2, OUTLINE.dark);
+    }
   }
 }
 
@@ -260,7 +287,12 @@ export function drawUndyne(ctx: Ctx, x: number, y: number, t = 0): void {
   // Head & eyepatch
   outlinedEllipse(ctx, rx + 9, ry + 4 + bob, 5, 4.5, CHAR.undyne.scale, OUTLINE.dark);
   rect(ctx, rx + 4, ry + bob, 10, 3, CHAR.undyne.hair);
-  rect(ctx, rx + 5, ry + 4 + bob, 3, 2, CHAR.undyne.eye);
+  const blink = (t + x * 0.05 + 0.6) % 4.5 > 4.38;
+  if (blink) {
+    rect(ctx, rx + 5, ry + 5 + bob, 3, 1, OUTLINE.dark);
+  } else {
+    rect(ctx, rx + 5, ry + 4 + bob, 3, 2, CHAR.undyne.eye);
+  }
   rect(ctx, rx + 10, ry + 3 + bob, 3, 3, CHAR.undyne.patch);
 }
 
@@ -279,8 +311,11 @@ export function drawAlphys(ctx: Ctx, x: number, y: number, t = 0): void {
   outlinedEllipse(ctx, rx + 9, ry + 4 + bob, 5, 4.2, CHAR.alphys.scale, OUTLINE.dark);
   rect(ctx, rx + 5, ry + 3 + bob, 3, 2, '#fff');
   rect(ctx, rx + 10, ry + 3 + bob, 3, 2, '#fff');
-  px(ctx, rx + 6, ry + 4 + bob, OUTLINE.dark);
-  px(ctx, rx + 11, ry + 4 + bob, OUTLINE.dark);
+  const blink = (t + x * 0.13 + 1.8) % 3.6 > 3.5;
+  if (!blink) {
+    px(ctx, rx + 6, ry + 4 + bob, OUTLINE.dark);
+    px(ctx, rx + 11, ry + 4 + bob, OUTLINE.dark);
+  }
 }
 
 export function drawMettaton(ctx: Ctx, x: number, y: number, t = 0, ex = true): void {
@@ -321,8 +356,14 @@ export function drawAsgore(ctx: Ctx, x: number, y: number, t = 0): void {
   rect(ctx, rx + 4, ry - 2 + bob, 3, 5, CHAR.asgore.horn);
   rect(ctx, rx + 17, ry - 2 + bob, 3, 5, CHAR.asgore.horn);
   rect(ctx, rx + 8, ry - 3 + bob, 8, 3, CHAR.asgore.crown);
-  rect(ctx, rx + 9, ry + 5 + bob, 2, 2, OUTLINE.dark);
-  rect(ctx, rx + 13, ry + 5 + bob, 2, 2, OUTLINE.dark);
+  const blink = (t + x * 0.08 + 0.4) % 5.1 > 4.98;
+  if (blink) {
+    rect(ctx, rx + 9, ry + 6 + bob, 2, 1, OUTLINE.dark);
+    rect(ctx, rx + 13, ry + 6 + bob, 2, 1, OUTLINE.dark);
+  } else {
+    rect(ctx, rx + 9, ry + 5 + bob, 2, 2, OUTLINE.dark);
+    rect(ctx, rx + 13, ry + 5 + bob, 2, 2, OUTLINE.dark);
+  }
 }
 
 export function drawFlowey(
@@ -417,7 +458,7 @@ export function drawOverworldChar(
       drawFrisk(ctx, cx - 8, by - 16, dir, walkStep);
       return true;
     case 'toriel':
-      drawToriel(ctx, cx - 9, by - 20, dir, walkStep);
+      drawToriel(ctx, cx - 9, by - 20, dir, walkStep, t);
       return true;
     case 'flowey':
       drawFlowey(ctx, cx - 8, by - 16, t, 'smug');

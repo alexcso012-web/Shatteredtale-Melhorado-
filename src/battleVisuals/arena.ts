@@ -397,6 +397,7 @@ export function drawCommandButtons(
   asrielPhase: number,
   mercyDestroyed: boolean,
   t: number,
+  mercyMode?: 'locked' | 'highlight',
 ): void {
   const vis = getVisuals();
   const isSave = enemyId === 'asriel_boss' && asrielPhase >= 3;
@@ -414,6 +415,8 @@ export function drawCommandButtons(
     const bw = 64;
     const bh = 22;
     const broken = g === 3 && mercyDestroyed;
+    const locked = g === 3 && !broken && mercyMode === 'locked';
+    const highlight = g === 3 && !broken && mercyMode === 'highlight';
     const selected =
       (subPhase === 'menu' && activeIdx === g) ||
       (g === 0 && subPhase === 'fight_target') ||
@@ -421,12 +424,33 @@ export function drawCommandButtons(
       (g === 2 && subPhase === 'item_list') ||
       (g === 3 && subPhase === 'mercy_list');
 
-    const fg = broken ? '#662832' : selected ? '#ffe44d' : '#ff9632';
-    const bg = broken ? '#170a0e' : selected ? '#1d1208' : '#0b0710';
+    const pulse = highlight ? 0.55 + Math.sin(t * 6.5) * 0.35 : 0;
+    const fg = broken
+      ? '#662832'
+      : locked
+        ? '#454a5c'
+        : highlight
+          ? '#ffe44d'
+          : selected
+            ? '#ffe44d'
+            : '#ff9632';
+    const bg = broken
+      ? '#170a0e'
+      : locked
+        ? '#0a0a10'
+        : highlight
+          ? '#241b08'
+          : selected
+            ? '#1d1208'
+            : '#0b0710';
 
     ctx.save();
-    // Subtle outer glow on active command button
-    if (selected && !broken) {
+    // Subtle outer glow on active command button or newly unlocked golden POUPAR
+    if (highlight) {
+      ctx.strokeStyle = `rgba(255, 228, 77, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
+    } else if (selected && !broken && !locked) {
       ctx.strokeStyle = 'rgba(255, 228, 77, 0.32)';
       ctx.lineWidth = 4;
       ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
@@ -434,14 +458,27 @@ export function drawCommandButtons(
 
     rect(ctx, bx, by, bw, bh, bg);
     // Crisp top bevel accent
-    rect(ctx, bx + 2, by + 2, bw - 4, 1, broken ? 'rgba(255,40,60,0.16)' : selected ? 'rgba(255,232,120,0.35)' : 'rgba(255,150,50,0.2)');
+    rect(
+      ctx,
+      bx + 2,
+      by + 2,
+      bw - 4,
+      1,
+      broken
+        ? 'rgba(255,40,60,0.16)'
+        : locked
+          ? 'rgba(110,118,140,0.14)'
+          : selected || highlight
+            ? 'rgba(255,232,120,0.38)'
+            : 'rgba(255,150,50,0.2)',
+    );
 
     ctx.strokeStyle = fg;
     ctx.lineWidth = 2;
     ctx.strokeRect(bx, by, bw, bh);
 
     // Soul cursor or compact crisp pixel icon
-    if (selected && vis) {
+    if (selected && !locked && vis) {
       const bob = Math.round(Math.sin(t * 7) * 0.6);
       vis.drawSoul(ctx, bx + 10, by + 11 + bob, isSave && g === 1 ? '#ffe44d' : '#ff2233');
     } else {
@@ -462,6 +499,14 @@ export function drawCommandButtons(
       ctx.lineTo(bx + bw - 4, by + bh - 4);
       ctx.moveTo(bx + bw - 4, by + 4);
       ctx.lineTo(bx + 4, by + bh - 4);
+      ctx.stroke();
+    } else if (locked) {
+      // Subtle lock cross-line so player knows POUPAR is unavailable before Turn 16
+      ctx.strokeStyle = 'rgba(120, 128, 152, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(bx + 18, by + 11);
+      ctx.lineTo(bx + bw - 6, by + 11);
       ctx.stroke();
     }
     ctx.restore();

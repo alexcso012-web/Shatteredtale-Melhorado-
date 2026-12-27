@@ -253,6 +253,7 @@ export interface DirectorState {
   lastEmotes: Record<string, { kind: EmoteKind; x: number; y: number; timer: number; maxTimer: number }>;
   npcFacing: Record<string, Dir>;
   npcMicroPhase: Record<string, number>;
+  roomNpcAnchors: Record<string, Record<string, { x: number; y: number }>>;
   pendingTransfers: RoomTransitionPlan[];
   triggeredLineKeys: Record<string, boolean>;
   activeEventId: string;

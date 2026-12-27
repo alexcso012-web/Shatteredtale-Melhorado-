@@ -26,6 +26,8 @@ const ASGORE_ENTRY = path.join(ROOT, 'src/asgoreRemake/index.ts');
 const V53_ENTRY = path.join(ROOT, 'src/truePacifistV53/index.ts');
 const V55_ENTRY = path.join(ROOT, 'src/asrielFinaleV55/index.ts');
 const V56_ENTRY = path.join(ROOT, 'src/epilogueV56/index.ts');
+const BLUE_V59_ENTRY = path.join(ROOT, 'src/blueGenocideV59/index.ts');
+const EVO_V60_ENTRY = path.join(ROOT, 'src/evolutionV60/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -49,7 +51,7 @@ async function main() {
   }
 
   // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline, Chara & world expansion engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result, v55Result, v56Result] = await Promise.all([
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result, v55Result, v56Result, blueV59Result, evoV60Result] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -194,6 +196,24 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [BLUE_V59_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
+    esbuild.build({
+      entryPoints: [EVO_V60_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -211,6 +231,8 @@ async function main() {
   const v53Bundle = v53Result.outputFiles[0].text;
   const v55Bundle = v55Result.outputFiles[0].text;
   const v56Bundle = v56Result.outputFiles[0].text;
+  const blueV59Bundle = blueV59Result.outputFiles[0].text;
+  const evoV60Bundle = evoV60Result.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -233,7 +255,7 @@ async function main() {
   html = replaceOnce(
     html,
     `Shatteredtale V3.6 \\xB7 Atos 1\\u20135 (Hotland & CORE Finalizados)`,
-    `Shatteredtale V5.8 \\xB7 Atos 1\\u20135 \\xB7 Edição Auditada e Refinada`,
+    `Shatteredtale V6.0 \\xB7 Atos 1\\u20135 \\xB7 Edi\\xE7\\xE3o Evolu\\xEDda`,
     'title subtitle',
   );
 
@@ -266,9 +288,11 @@ async function main() {
   const safeV53 = v53Bundle.replace(/<\/script>/gi, '<\\/script>');
   const safeV55 = v55Bundle.replace(/<\/script>/gi, '<\\/script>');
   const safeV56 = v56Bundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeBlueV59 = blueV59Bundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeEvoV60 = evoV60Bundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n<script id="st-v55-engine">${safeV55}</script>\n<script id="st-v56-engine">${safeV56}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n<script id="st-v55-engine">${safeV55}</script>\n<script id="st-v56-engine">${safeV56}</script>\n<script id="st-blue-v59-engine">${safeBlueV59}</script>\n<script id="st-evolution-v60-engine">${safeEvoV60}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1813,12 +1837,221 @@ async function main() {
     'v58 sync director cue on choice reply line 0',
   );
 
+  // 25. V5.9 — Blue Genocide 26-Turn Dialogue Expansion, Turn 16 Emotional Break & Real False Mercy Trap
+  // 25a. Initialize blueV59 state on Blue Genocide battle start only (zero impact on other routes/battles)
+  html = replaceOnce(
+    html,
+    `blueLastIntroIdx:f?.lastIntroIdx??-1,bluePattern:null,`,
+    `blueLastIntroIdx:f?.lastIntroIdx??-1,blueV59:n&&r==="genocide"&&window.__ST_BLUE_V59__?window.__ST_BLUE_V59__.createState():null,bluePattern:null,`,
+    'v59 init blueV59 state on blue_boss genocide',
+  );
+
+  // 25b. Provide unique original V5.9 dialogues for ALL 26 turns (preserving intro, reencounter & ACT/check/item replies)
+  html = replaceOnce(
+    html,
+    `if(e.blueRound!==e.blueLastSpeechRound){let r=Wv(e.blueRound,this.flags.zackOutcome==="killed",e.blueDeathCount??0,e.blueLastIntroIdx??-1);if(r)return e.blueLastSpeechRound=e.blueRound,r}`,
+    `if(e.blueRound!==e.blueLastSpeechRound){if(e.blueV59&&e.blueV59.active&&window.__ST_BLUE_V59__&&e.blueRound>=1&&e.blueRound<=26){let _v59d=window.__ST_BLUE_V59__.getTurnDialogue(e.blueRound);if(_v59d)return e.blueLastSpeechRound=e.blueRound,e.blueV59.lastShownTurn=e.blueRound,e.blueExpr=_v59d.expr,e.mood=_v59d.mood,_v59d.text}let r=Wv(e.blueRound,this.flags.zackOutcome==="killed",e.blueDeathCount??0,e.blueLastIntroIdx??-1);if(r)return e.blueLastSpeechRound=e.blueRound,r}`,
+    'v59 unique turn dialogues 1..26 in getBossTurnSpeech',
+  );
+
+  // 25c. Hard-lock POUPAR / MERCY before Turn 16 monologue completes (and after rejecting mercy with FIGHT)
+  html = replaceOnce(
+    html,
+    `enterBattleAction(e){let t=this.battle;t&&(this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0,t.mainIdx=e,t.subIdx=0,e===0?(t.subPhase="fight_target",t.targetCursor=0,t.targetDir=1):e===1?t.subPhase="act_list":e===2?t.subPhase="item_list":t.subPhase="mercy_list")}`,
+    `enterBattleAction(e){let t=this.battle;if(!t)return;if(e===3&&t.enemyId==="blue_boss"&&t.blueV59&&t.blueV59.active&&!t.blueV59.mercyUnlocked){w.playCancel(),this.justPressed.clear();return}this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0,t.mainIdx=e,t.subIdx=0,e===0?(t.subPhase="fight_target",t.targetCursor=0,t.targetDir=1):e===1?t.subPhase="act_list":e===2?t.subPhase="item_list":t.subPhase="mercy_list"}`,
+    'v59 block MERCY entry while locked in Blue Genocide',
+  );
+
+  // 25d. Skip locked POUPAR smoothly during left/right menu cursor navigation
+  html = replaceOnce(
+    html,
+    `case"menu":{this.consumePress("left")?(t.mainIdx=Io(t.mainIdx,4,-1),w.playMoveCursor()):this.consumePress("right")&&(t.mainIdx=Io(t.mainIdx,4,1),w.playMoveCursor()),this.consumePress("confirm")&&(w.playConfirm(),this.enterBattleAction(t.mainIdx));break}`,
+    `case"menu":{let _bLocked=t.enemyId==="blue_boss"&&t.blueV59&&t.blueV59.active&&!t.blueV59.mercyUnlocked,_mc=_bLocked?3:4;if(_bLocked&&t.mainIdx===3)t.mainIdx=0;this.consumePress("left")?(t.mainIdx=Io(t.mainIdx,_mc,-1),w.playMoveCursor()):this.consumePress("right")&&(t.mainIdx=Io(t.mainIdx,_mc,1),w.playMoveCursor()),this.consumePress("confirm")&&(w.playConfirm(),this.enterBattleAction(t.mainIdx));break}`,
+    'v59 skip locked POUPAR on menu cursor wrap',
+  );
+
+  // 25e. Choosing POUPAR after Turn 16 monologue triggers real False Mercy dialogue -> lethal bone/blade trap!
+  html = replaceOnce(
+    html,
+    `else if(t.enemyId==="blue_boss"){t.blueDidFightThisTurn=!1;let s=t.blueMercyCount??0,d=de.mercyReactions[s%de.mercyReactions.length];t.blueMercyCount=s+1,t.messageText=d.flavor,t.bluePendingActionSpeech=d.bossReply,t.subPhase="message",w.playConfirm()}`,
+    `else if(t.enemyId==="blue_boss"){if(t.blueV59&&t.blueV59.active&&t.blueV59.mercyUnlocked&&window.__ST_BLUE_V59__){let _fm=window.__ST_BLUE_V59__.startFalseMercySequence(t.blueV59);t.blueDidFightThisTurn=!1,t.enemySpeech=_fm.text,t.blueExpr=_fm.expr,t.mood=_fm.mood,t.subPhase="blue_v59_seq",w.playConfirm(),this.justPressed.clear(),this.emitSnapshot()}else{t.blueDidFightThisTurn=!1;let s=t.blueMercyCount??0,d=de.mercyReactions[s%de.mercyReactions.length];t.blueMercyCount=s+1,t.messageText=d.flavor,t.bluePendingActionSpeech=d.bossReply,t.subPhase="message",w.playConfirm()}}`,
+    'v59 trigger False Mercy sequence on Blue POUPAR confirm',
+  );
+
+  // 25f. Keep healing item at Turn 16 crossroads from prematurely bypassing the FIGHT vs MERCY choice
+  html = replaceOnce(
+    html,
+    `t.enemyId==="blue_boss"){let u=s.used&&Ue[r]?.type==="heal";t.blueDidFightThisTurn=u,u&&(t.bluePendingActionSpeech=Yv)}`,
+    `t.enemyId==="blue_boss"){let _atCross=t.blueV59&&t.blueV59.active&&t.blueV59.mercyUnlocked&&t.blueV59.postBreakChoice==="none";let u=!_atCross&&s.used&&Ue[r]?.type==="heal";t.blueDidFightThisTurn=u,u&&(t.bluePendingActionSpeech=Yv)}`,
+    'v59 keep heal item from skipping Turn 16 crossroads',
+  );
+
+  // 25g. Keep ACT/ITEM messages at Turn 16 crossroads returning cleanly to menu with POUPAR unlocked
+  html = replaceOnce(
+    html,
+    `t.lostSoulPostMsg==="dodge"?(t.lostSoulPostMsg=null,this.startDodgePhase()):this.beginEnemyTurn());break}case"enemy_speech":{`,
+    `t.enemyId==="blue_boss"&&t.blueV59&&t.blueV59.active&&t.blueV59.mercyUnlocked&&t.blueV59.postBreakChoice==="none"&&!t.blueDidFightThisTurn?(t.subPhase="menu",this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0,this.emitSnapshot()):t.lostSoulPostMsg==="dodge"?(t.lostSoulPostMsg=null,this.startDodgePhase()):this.beginEnemyTurn());break}case"blue_v59_seq":{if((this.consumePress("confirm")||this.consumePress("cancel"))&&t.blueV59&&window.__ST_BLUE_V59__){let _sr=window.__ST_BLUE_V59__.advanceSequence(t.blueV59);if(!_sr.done&&_sr.line){t.enemySpeech=_sr.line.text,t.blueExpr=_sr.line.expr,t.mood=_sr.line.mood,_sr.line.pauseMusic&&w.playMusic("none"),_sr.line.sfx==="snap"&&w.playHurt(),_sr.line.sfx==="glow"&&w.playConfirm(),this.justPressed.clear(),this.emitSnapshot()}else if(_sr.finishedKind==="turn16_break"){t.subPhase="menu",t.mainIdx=3,t.blueExpr="mercy_offer",t.mood="mercy_offer",t.flavorText="* Blue parou de atacar. O bot\\xE3o POUPAR est\\xE1 dispon\\xEDvel.",this.justPressed.clear(),this.navHoldDir=null,this.navHoldTimer=0,this.emitSnapshot()}else if(_sr.finishedKind==="continue_fight"){t.blueV59.prevMusicTrack&&t.blueV59.prevMusicTrack!=="none"&&w.playMusic(t.blueV59.prevMusicTrack),this.beginEnemyTurn()}else if(_sr.finishedKind==="false_mercy"){window.__ST_BLUE_V59__.activateTrap(t.blueV59,t.blueBox),t.blueExpr="trap_cold",t.mood="trap_cold",t.enemySpeech="",t.subPhase="blue_v59_trap",w.playHurt(),this.justPressed.clear(),this.emitSnapshot()}}break}case"blue_v59_trap":{if(t.blueV59&&t.blueV59.trap&&window.__ST_BLUE_V59__){let _te=window.__ST_BLUE_V59__.stepTrap(t.blueV59.trap,e,this.stats.hp,this.stats.maxHp);_te.playSlam&&w.playHurt(),_te.playSummon&&w.playConfirm(),_te.damage>0&&(this.stats.hp=Math.max(0,this.stats.hp-_te.damage),t.hurtTimer=.14,_te.playHurt&&w.playHurt(),this.emitSnapshot());if(_te.lethal||this.stats.hp<=0){Xv(),window.__ST_TIMELINE__&&window.__ST_TIMELINE__.recordBattleDeath("blue_boss"),window.__ST_DEATH__&&window.__ST_DEATH__.start(t.blueV59.trap.soulX,t.blueV59.trap.soulY,"#ff2233",window.__ST_BLUE_V59__.FALSE_MERCY_DEATH_LINES),this.mode="gameover",w.playMusic("none"),this.emitSnapshot();return}}break}case"enemy_speech":{`,
+    'v59 add blue_v59_seq and blue_v59_trap update cases',
+  );
+
+  // 25h. Play CONTINUE_FIGHT_REACTION inside beginEnemyTurn when player rejects Turn 16 mercy with FIGHT
+  html = replaceOnce(
+    html,
+    `let t=this.getBossTurnSpeech(e);if(t){e.enemyId==="snowdrake"&&!e.spareable&&((e.snow??={}).told=!0),e.enemyId==="chilldrake"&&!e.spareable&&((e.snow??={}).speech=!0),e.enemySpeech=t,e.subPhase="enemy_speech",this.justPressed.clear();return}`,
+    `if(e.enemyId==="blue_boss"&&e.blueV59&&e.blueV59.active&&e.blueV59.mercyUnlocked&&e.blueV59.postBreakChoice==="none"&&e.blueDidFightThisTurn&&window.__ST_BLUE_V59__){let _cf=window.__ST_BLUE_V59__.startContinueFightReaction(e.blueV59);e.enemySpeech=_cf.text,e.blueExpr=_cf.expr,e.mood=_cf.mood,e.subPhase="blue_v59_seq",this.justPressed.clear(),this.emitSnapshot();return}let t=this.getBossTurnSpeech(e);if(t){e.enemyId==="snowdrake"&&!e.spareable&&((e.snow??={}).told=!0),e.enemyId==="chilldrake"&&!e.spareable&&((e.snow??={}).speech=!0),e.enemySpeech=t,e.subPhase="enemy_speech",this.justPressed.clear();return}`,
+    'v59 play continue_fight reaction before Turn 17 starts',
+  );
+
+  // 25i. Trigger Turn 16 emotional break monologue strictly AFTER Turn 16's attack finishes (16 -> 17)
+  html = replaceOnce(
+    html,
+    `S?t.blueRound=1:t.blueDidFightThisTurn&&(t.blueRound=Math.min(za+1,t.blueRound+1)),t.blueDidFightThisTurn=!1,t.blueDodgeCount=t.blueRound,t.turnNumber+=1,t.bluePm.clear(),t.bluePattern=null,t.blueSoulMode="red",t.blueFixedAccum=0,t.blueFixedStep=0,t.blueExpr=t.blueRound>za?"tired":"normal",t.mood=t.blueRound>=17?"tired":"angry",t.flavorText=Gf(t.blueRound,t.blueDeathCount??0),S&&de.postIntroAttack.length>0?(t.enemySpeech=de.postIntroAttack[0].text,t.blueExpr=de.postIntroAttack[0].expr,t.blueSpeechQueue=de.postIntroAttack.slice(1).map(T=>T.text),t.bluePostSpeechAction="menu",t.subPhase="enemy_speech"):t.subPhase="menu",`,
+    `t._v59PrevBR=t.blueRound,S?t.blueRound=1:t.blueDidFightThisTurn&&(t.blueRound=Math.min(za+1,t.blueRound+1)),t.blueDidFightThisTurn=!1,t.blueDodgeCount=t.blueRound,t.turnNumber+=1,t.bluePm.clear(),t.bluePattern=null,t.blueSoulMode="red",t.blueFixedAccum=0,t.blueFixedStep=0,t.blueExpr=t.blueRound>za?"tired":"normal",t.mood=t.blueRound>=17?"tired":"angry",t.flavorText=Gf(t.blueRound,t.blueDeathCount??0),t.blueV59&&window.__ST_BLUE_V59__&&window.__ST_BLUE_V59__.shouldTriggerTurn16Break(t.blueV59,t._v59PrevBR,t.blueRound)?((()=>{let _m0=window.__ST_BLUE_V59__.startTurn16Break(t.blueV59,w.currentTrack);w.playMusic("tense"),t.enemySpeech=_m0.text,t.blueExpr=_m0.expr,t.mood=_m0.mood,t.subPhase="blue_v59_seq"})()):S&&de.postIntroAttack.length>0?(t.enemySpeech=de.postIntroAttack[0].text,t.blueExpr=de.postIntroAttack[0].expr,t.blueSpeechQueue=de.postIntroAttack.slice(1).map(T=>T.text),t.bluePostSpeechAction="menu",t.subPhase="enemy_speech"):t.subPhase="menu",`,
+    'v59 trigger Turn 16 break monologue strictly after Turn 16 dodge ends',
+  );
+
+  // 25j. Render Blue's new expressive poses (exhausted, mercy_offer, trap_cold) & preserve all existing poses
+  html = replaceOnce(
+    html,
+    `b=t.enemyId==="blue_boss"?t.blueRound>za||t.blueRound>=17?"tired":t.blueAttackAnim>0||t.subPhase==="dodge"?"attacking":t.blueExpr==="glow"||t.mood==="angry"?"angry":t.mood:`,
+    `b=t.enemyId==="blue_boss"?(t.blueV59&&t.blueV59.active&&(t.blueExpr==="exhausted"||t.blueExpr==="mercy_offer"||t.blueExpr==="trap_cold"||t.subPhase==="blue_v59_trap"||t.blueV59.mercyUnlocked&&t.blueV59.postBreakChoice==="none"&&t.subPhase==="menu")?(t.subPhase==="blue_v59_trap"?"trap_cold":t.blueExpr==="exhausted"||t.blueExpr==="trap_cold"||t.blueExpr==="mercy_offer"?t.blueExpr:"mercy_offer"):t.blueRound>za||t.blueRound>=17?"tired":t.blueAttackAnim>0||t.subPhase==="dodge"?"attacking":t.blueExpr==="glow"||t.mood==="angry"?"angry":t.mood):`,
+    'v59 pass exhausted/mercy_offer/trap_cold poses to drawBlueBoss',
+  );
+
+  // 25k. Show speech bubble during blue_v59_seq monologue & false mercy lines
+  html = replaceOnce(
+    html,
+    `if((t.subPhase==="enemy_speech"||t.enemyId==="zack_boss"&&t.zackV33?.interruptedThisRound)&&t.enemySpeech){`,
+    `if((t.subPhase==="enemy_speech"||t.subPhase==="blue_v59_seq"||t.enemyId==="zack_boss"&&t.zackV33?.interruptedThisRound)&&t.enemySpeech){`,
+    'v59 render Blue speech bubble during blue_v59_seq',
+  );
+
+  // 25l. Render the real False Mercy bone-cage + magic blades trap overlay AND prompt hint during blue_v59_seq
+  html = replaceOnce(
+    html,
+    `else if(t.subPhase==="message"||t.subPhase==="end_wait")`,
+    `else if(t.subPhase==="blue_v59_trap"&&t.blueV59&&t.blueV59.trap&&window.__ST_BLUE_V59__)window.__ST_BLUE_V59__.drawTrap(e,t.blueV59.trap,this.totalTime);else if(t.subPhase==="blue_v59_seq"){this.drawWrappedText(e,t.blueV59?.sequenceKind==="false_mercy"?"* Blue ergueu a guarda... mas algo parece errado.":"* Blue baixou os bra\\xE7os para recuperar o f\\xF4lego.",u.x+12,u.y+24,u.w-24,12,"#c8d8f0",8.5),Math.sin(this.totalTime*6)>-.2&&(e.fillStyle="#ffe44d",e.font="8px monospace",e.fillText("\\u25BC",u.x+u.w-14,u.y+u.h-8))}else if(t.subPhase==="message"||t.subPhase==="end_wait")`,
+    'v59 render false mercy trap overlay and monologue box hint',
+  );
+
+  // 25m. Pass mercyMode ('locked' | 'highlight') to drawCommandButtons for Blue Genocide
+  html = replaceOnce(
+    html,
+    `window.__ST_BATTLE_FX__.drawCommandButtons(e,t.mainIdx,t.subPhase,t.enemyId,t.asrielPhase,t.mercyDestroyed,this.totalTime)`,
+    `window.__ST_BATTLE_FX__.drawCommandButtons(e,t.mainIdx,t.subPhase,t.enemyId,t.asrielPhase,t.mercyDestroyed,this.totalTime,t.enemyId==="blue_boss"&&t.blueV59&&t.blueV59.active?(t.blueV59.mercyUnlocked?"highlight":"locked"):void 0)`,
+    'v59 draw locked/unlocked golden POUPAR button',
+  );
+
+  // 25n. Allow mouse/touch tap to advance blue_v59_seq lines cleanly
+  html = replaceOnce(
+    html,
+    `(o.subPhase==="message"||o.subPhase==="enemy_speech"||o.subPhase==="end_wait")&&this.justPressed.add("confirm")`,
+    `(o.subPhase==="message"||o.subPhase==="enemy_speech"||o.subPhase==="blue_v59_seq"||o.subPhase==="end_wait")&&this.justPressed.add("confirm")`,
+    'v59 tap-to-advance support for blue_v59_seq',
+  );
+
+  html = replaceOnce(
+    html,
+    '<title>Shatteredtale V5.8 — Edição Auditada e Refinada</title>',
+    '<title>Shatteredtale V6.0 — Edição Evoluída</title>',
+    'v60 standalone HTML title',
+  );
+
+  // 26. V6.0 — Holistic Evolution: Duplicate Actor Fix, Anchor Continuity, Procedural Audio Foley,
+  //     Living Overworld Atmosphere, Region Plaques, [Z] Interact Prompts & Purely Visual Battle Juice.
+  //     (ZERO changes to gameplay logic, difficulty, hitboxes, Blue Genocide 26 rounds or V5.9 dialogues!)
+  // 26a. Register standing NPC anchors & pass roomId to drawObjectWithFacing to suppress ALL duplicate actors
+  html = replaceOnce(
+    html,
+    `window.__ST_DIRECTOR__.drawObjectWithFacing(e,l,this.playerX,this.playerY,this.totalTime)`,
+    `window.__ST_DIRECTOR__.drawObjectWithFacing(e,l,this.playerX,this.playerY,this.totalTime,this.roomId)`,
+    'v60 pass roomId to drawObjectWithFacing',
+  );
+  html = replaceOnce(
+    html,
+    `for(let l of t.objects)Hu(l,this.flags)&&(this.surpriseOverlayTimer>0&&this.surpriseOverlayKind==="brothers_bridge"`,
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.registerRoomNpcs&&window.__ST_DIRECTOR__.registerRoomNpcs(this.roomId,t.objects.filter(_o=>Hu(_o,this.flags)));for(let l of t.objects)Hu(l,this.flags)&&(this.surpriseOverlayTimer>0&&this.surpriseOverlayKind==="brothers_bridge"`,
+    'v60 registerRoomNpcs for anchor handoff',
+  );
+
+  // 26b. Tick living overworld atmosphere, sparse regional ambience & purely visual battle juice in update(e)
+  html = replaceOnce(
+    html,
+    `window.__ST_V53__&&(window.__ST_V53__.tickFx(e),window.__ST_V53__.syncHorrorAudio(this.mode==="title"||this.mode==="gameover"||this.mode==="chapter_end"?"":this.roomId,w.muted,!!this.flags.trueLabPowerRestored)),`,
+    `window.__ST_V53__&&(window.__ST_V53__.tickFx(e),window.__ST_V53__.syncHorrorAudio(this.mode==="title"||this.mode==="gameover"||this.mode==="chapter_end"?"":this.roomId,w.muted,!!this.flags.trueLabPowerRestored)),window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.tickWorld(e,this.roomId,this.mode,w.ctx,w.muted,w.musicVolume),this.mode==="battle"&&this.battle?window.__ST_EVO_V60__.tickBattle(e,this.battle.enemyId,z(this.flags)==="genocide",this.stats.hp,this.battle.enemyHp,this.battle.blueSoul?this.battle.blueSoul.x:this.battle.soulX,this.battle.blueSoul?this.battle.blueSoul.y:this.battle.soulY,w.ctx,w.muted,w.sfxVolume):window.__ST_EVO_V60__.onBattleExit()),`,
+    'v60 tickWorld & tickBattle in update()',
+  );
+
+  // 26c. Surface-aware procedural footsteps & step micro-particles synced to real player movement
+  html = replaceOnce(
+    html,
+    `let l=this.playerX+n*s*e;La(t,this.flags,l+2,this.playerY+6,12,9)||(this.playerX=l);let f=this.playerY+r*s*e;if(La(t,this.flags,this.playerX+2,f+6,12,9)||(this.playerY=f),this.walkPhase+=e,`,
+    `let _v60px=this.playerX,_v60py=this.playerY,l=this.playerX+n*s*e;La(t,this.flags,l+2,this.playerY+6,12,9)||(this.playerX=l);let f=this.playerY+r*s*e;if(La(t,this.flags,this.playerX+2,f+6,12,9)||(this.playerY=f),window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onPlayerStep(this.roomId,this.playerX,this.playerY,Math.hypot(this.playerX-_v60px,this.playerY-_v60py),w.ctx,w.muted,w.sfxVolume),this.walkPhase+=e,`,
+    'v60 surface-aware footstep SFX & step puffs',
+  );
+
+  // 26d. Material-matched door SFX & Undertale-style Region Arrival Plaque on transitions & new game
+  html = replaceOnce(
+    html,
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onRoomChange(_prevRm,e,t,o),`,
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onRoomChange(_prevRm,e,t,o),window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onRoomChange(_prevRm,e,w.ctx,w.muted,w.sfxVolume),`,
+    'v60 door SFX & region arrival plaque on transition',
+  );
+  html = replaceOnce(
+    html,
+    `this.flags=Qa(),window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),`,
+    `this.flags=Qa(),window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.reset(),window.__ST_EVO_V60__.onRoomChange("",this.roomId,w.ctx,w.muted,w.sfxVolume)),window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),`,
+    'v60 reset & opening plaque on startNewGame',
+  );
+
+  // 26e. Render regional ambient particles, step puffs, subtle [Z] interact prompt & region plaque in screen space
+  html = replaceOnce(
+    html,
+    `window.__ST_V53__&&window.__ST_V53__.renderScreenFx(e,this.roomId,this.flags,this.totalTime,Math.round(this.playerX+8-r),Math.round(this.playerY+8-s)),`,
+    `window.__ST_V53__&&window.__ST_V53__.renderScreenFx(e,this.roomId,this.flags,this.totalTime,Math.round(this.playerX+8-r),Math.round(this.playerY+8-s)),window.__ST_EVO_V60__&&(()=>{let _ni=null;if(this.mode==="overworld"&&!this.storyEncounter){let _px=this.playerX+8,_py=this.playerY+10,_best=28;for(let _o of t.objects){if(!Hu(_o,this.flags)||!_o.onInteractId)continue;let _ox=_o.x+_o.w/2,_oy=_o.y+_o.h/2,_d=Math.hypot(_ox-_px,_oy-_py);if(_d<_best){_best=_d,_ni={x:_ox,y:_o.y}}}}window.__ST_EVO_V60__.renderWorldOverlay(e,this.roomId,r,s,z(this.flags)==="genocide",_ni,this.mode,this.totalTime)})(),`,
+    'v60 overworld atmosphere, step puffs, [Z] prompt & region plaque',
+  );
+
+  // 26f. Purely visual battle mood particles (behind arena) & floating damage/heal/miss + slash sparks (on top)
+  html = replaceOnce(
+    html,
+    `window.__ST_BATTLE_FX__.drawBattleBackdrop(e,t.enemyId,z(this.flags)==="genocide",this.totalTime)}`,
+    `window.__ST_BATTLE_FX__.drawBattleBackdrop(e,t.enemyId,z(this.flags)==="genocide",this.totalTime);window.__ST_EVO_V60__&&window.__ST_EVO_V60__.renderArenaParticles(e,t.enemyId,z(this.flags)==="genocide")}`,
+    'v60 battle arena mood particles',
+  );
+  html = replaceOnce(
+    html,
+    `e.moveTo(_+v-4,b+4),e.lineTo(_+4,b+y-4),e.stroke())})};o&&e.restore()`,
+    `e.moveTo(_+v-4,b+4),e.lineTo(_+4,b+y-4),e.stroke())})};window.__ST_EVO_V60__&&window.__ST_EVO_V60__.renderBattleOverlay(e);o&&e.restore()`,
+    'v60 battle floating damage/heal numbers & slash sparks overlay',
+  );
+  html = replaceOnce(
+    html,
+    `t.messageText="* Errou!",t.subPhase="message";return}`,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.spawnMissFloat(160,48),t.messageText="* Errou!",t.subPhase="message";return}`,
+    'v60 floating miss text',
+  );
+
+  // 26g. Reset V6.0 cleanly on returnToTitle & loadFromSave
+  html = replaceOnce(
+    html,
+    `returnToTitle(){window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll();`,
+    `returnToTitle(){window.__ST_EVO_V60__&&window.__ST_EVO_V60__.reset();window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll();`,
+    'v60 reset on returnToTitle',
+  );
+  html = replaceOnce(
+    html,
+    `loadFromSave(e){window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll();`,
+    `loadFromSave(e){window.__ST_EVO_V60__&&window.__ST_EVO_V60__.reset();window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll();`,
+    'v60 reset on loadFromSave',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
-  // Also preserve versioned deliverable `shatteredtale-refined V5.8.html` (never overwrite V5.7!)
-  const V58_HTML = path.join(ROOT, 'shatteredtale-refined V5.8.html');
-  fs.writeFileSync(V58_HTML, html, 'utf8');
+  // Preserve prior versioned deliverables (V5.2–V5.9) untouched! Write new V6.0 standalone HTML.
+  const V60_HTML = path.join(ROOT, 'shatteredtale-refined V6.0.html');
+  fs.writeFileSync(V60_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V58_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V60_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV60 ${(evoV60Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 

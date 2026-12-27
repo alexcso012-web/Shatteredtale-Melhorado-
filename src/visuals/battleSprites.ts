@@ -61,29 +61,34 @@ function drawPoly(ctx: Ctx, pts: Array<[number, number]>, fill: string, stroke?:
 }
 
 function drawBlueBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean, spare: boolean, pose: string): void {
-  const bob = Math.round(Math.sin(t * 3.0) * 1.4);
-  const tired = pose === 'tired';
+  const exhausted = pose === 'exhausted';
+  const mercyOffer = pose === 'mercy_offer';
+  const trapCold = pose === 'trap_cold';
+  const tired = pose === 'tired' || exhausted;
   const attacking = pose === 'attacking';
+  const bob = exhausted
+    ? Math.round(Math.sin(t * 2.8) * 2.1)
+    : Math.round(Math.sin(t * 3.0) * 1.4);
   const x = Math.round(cx + (hurt ? -8 : attacking ? -2 : 0));
-  const y = Math.round(cy + bob + (tired ? 3 : 0));
+  const y = Math.round(cy + bob + (exhausted ? 5 : tired ? 3 : mercyOffer ? 2 : 0));
 
   shadow(ctx, x, cy + 32, 16, 4, 0.44);
-  if (attacking || pose === 'angry') {
-    softHalo(ctx, x, y - 4, 34, 'rgba(72, 224, 255, 0.24)');
+  if (attacking || pose === 'angry' || trapCold) {
+    softHalo(ctx, x, y - 4, trapCold ? 40 : 34, trapCold ? 'rgba(40, 232, 255, 0.34)' : 'rgba(72, 224, 255, 0.24)');
   }
 
   // Curved dynamic wolf tail
-  const wag = Math.round(Math.sin(t * (tired ? 2 : 5)) * 3);
+  const wag = Math.round(Math.sin(t * (exhausted ? 1.1 : tired ? 2 : 5)) * (exhausted ? 1.4 : 3));
   drawPoly(ctx, [
     [x - 8, y + 10],
-    [x - 21, y + 14 + wag],
-    [x - 26, y + 6 + wag],
-    [x - 16, y + 7 + wag * 0.5],
+    [x - 21, y + (exhausted ? 18 : 14) + wag],
+    [x - 26, y + (exhausted ? 13 : 6) + wag],
+    [x - 16, y + (exhausted ? 12 : 7) + wag * 0.5],
   ], CHAR.blue.hairMid, OUTLINE.battle);
   drawPoly(ctx, [
-    [x - 21, y + 14 + wag],
-    [x - 26, y + 6 + wag],
-    [x - 21, y + 7 + wag],
+    [x - 21, y + (exhausted ? 18 : 14) + wag],
+    [x - 26, y + (exhausted ? 13 : 6) + wag],
+    [x - 21, y + (exhausted ? 12 : 7) + wag],
   ], CHAR.blue.tailTip);
 
   // Legs & white sneakers/slippers
@@ -93,72 +98,101 @@ function drawBlueBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean
   outlinedEllipse(ctx, x + 7, y + 29, 6.5, 3.2, CHAR.blue.boot, OUTLINE.battle);
 
   // Crisp structured open hoodie jacket (tapered shoulders -> waist!)
+  const shoulderDrop = exhausted ? 2 : mercyOffer ? 1 : 0;
   drawPoly(ctx, [
-    [x - 15, y - 7],
-    [x + 15, y - 7],
+    [x - 15, y - 7 + shoulderDrop],
+    [x + 15, y - 7 + shoulderDrop],
     [x + 13, y + 16],
     [x - 13, y + 16],
   ], CHAR.blue.jacket, OUTLINE.battle);
   // Light/shade jacket flaps
-  rect(ctx, x - 13, y - 5, 5, 19, CHAR.blue.jacketLight);
-  rect(ctx, x + 8, y - 5, 5, 19, CHAR.blue.jacketShade);
+  rect(ctx, x - 13, y - 5 + shoulderDrop, 5, 19 - shoulderDrop, CHAR.blue.jacketLight);
+  rect(ctx, x + 8, y - 5 + shoulderDrop, 5, 19 - shoulderDrop, CHAR.blue.jacketShade);
   // Open white inner shirt
   drawPoly(ctx, [
-    [x - 6, y - 8],
-    [x + 6, y - 8],
+    [x - 6, y - 8 + shoulderDrop],
+    [x + 6, y - 8 + shoulderDrop],
     [x + 4, y + 16],
     [x - 4, y + 16],
   ], CHAR.blue.shirt, OUTLINE.battle);
-  rect(ctx, x - 1, y - 6, 2, 22, '#2d395c');
+  rect(ctx, x - 1, y - 6 + shoulderDrop, 2, 22 - shoulderDrop, '#2d395c');
   // Hood collar bunched around neck
   drawPoly(ctx, [
-    [x - 14, y - 10],
-    [x + 14, y - 10],
-    [x + 11, y - 4],
-    [x - 11, y - 4],
+    [x - 14, y - 10 + shoulderDrop],
+    [x + 14, y - 10 + shoulderDrop],
+    [x + 11, y - 4 + shoulderDrop],
+    [x - 11, y - 4 + shoulderDrop],
   ], CHAR.blue.scarfDark, OUTLINE.battle);
-  rect(ctx, x - 10, y - 9, 20, 2, '#343f66');
+  rect(ctx, x - 10, y - 9 + shoulderDrop, 20, 2, '#343f66');
 
   // Expressive visual-only arm animations (independent of battle logic/timing/hitboxes)
-  const leftArmSwing = Math.round(Math.sin(t * (tired ? 2.2 : attacking ? 6.5 : 2.8)) * (tired ? 1.5 : attacking ? 2.4 : 1.6));
-  const rightArmLift = attacking
+  const leftArmSwing = Math.round(Math.sin(t * (exhausted ? 1.8 : tired ? 2.2 : attacking ? 6.5 : 2.8)) * (exhausted ? 1.1 : tired ? 1.5 : attacking ? 2.4 : 1.6));
+  const rightArmLift = attacking || trapCold
     ? Math.round(Math.sin(t * 7.5) * 3.0)
     : hurt
       ? 2
-      : Math.round(Math.sin(t * (tired ? 2.0 : 2.8) + 1.1) * (tired ? 1.4 : 1.8));
+      : Math.round(Math.sin(t * (exhausted ? 1.7 : tired ? 2.0 : 2.8) + 1.1) * (exhausted ? 1.0 : tired ? 1.4 : 1.8));
   const angry = pose === 'angry';
-  const blink = !hurt && !spare && !tired && Math.sin(t * 1.15) > 0.965;
+  const blink = !hurt && !spare && !tired && !trapCold && !mercyOffer && Math.sin(t * 1.15) > 0.965;
 
-  // Left arm (subtle breathing sway; slightly raised defensively when hurt/angry)
-  const lArmY = hurt ? y - 9 : angry ? y - 8 + leftArmSwing : y - 6 + leftArmSwing;
-  outlineRect(ctx, x - 19, lArmY, 6, tired ? 18 : 17, CHAR.blue.jacket, OUTLINE.battle);
-  rect(ctx, x - 18, lArmY + 1, 2, 13, CHAR.blue.jacketLight);
-  outlinedEllipse(ctx, x - 16, lArmY + (tired ? 18 : 17), 3.1, 3.1, CHAR.blue.skin, OUTLINE.battle);
+  // Left arm (dropped low when exhausted/mercy_offer; raised defensively when hurt/angry)
+  const lArmY = hurt ? y - 9 : angry ? y - 8 + leftArmSwing : exhausted ? y - 2 + leftArmSwing : mercyOffer ? y - 4 + leftArmSwing : y - 6 + leftArmSwing;
+  const armLen = exhausted ? 19 : tired ? 18 : 17;
+  outlineRect(ctx, x - 19, lArmY, 6, armLen, CHAR.blue.jacket, OUTLINE.battle);
+  rect(ctx, x - 18, lArmY + 1, 2, armLen - 4, CHAR.blue.jacketLight);
+  outlinedEllipse(ctx, x - 16, lArmY + armLen, 3.1, 3.1, CHAR.blue.skin, OUTLINE.battle);
 
-  // Right arm (dynamic casting sweep while attacking, relaxed sway in idle, drooping while tired)
-  if (attacking || angry) {
+  // Right arm (casting sweep when attacking/trap_cold, heavy drooping arm when exhausted)
+  if (attacking || angry || trapCold) {
     const castX = x + 13;
     const castY = y - 16 + rightArmLift;
     outlineRect(ctx, castX, castY, 6, 15, CHAR.blue.jacketShade, OUTLINE.battle);
     rect(ctx, castX + 1, castY + 1, 2, 11, CHAR.blue.jacketLight);
     outlinedEllipse(ctx, castX + 3, castY - 2, 4, 4, CHAR.blue.skin, OUTLINE.battle);
-    softHalo(ctx, castX + 3, castY - 3, 14 + Math.round(Math.sin(t * 10) * 2), 'rgba(95, 240, 255, 0.55)');
+    softHalo(ctx, castX + 3, castY - 3, (trapCold ? 18 : 14) + Math.round(Math.sin(t * 10) * 2), trapCold ? 'rgba(60, 244, 255, 0.72)' : 'rgba(95, 240, 255, 0.55)');
     drawSparkle(ctx, castX + 3, castY - 3, '#e8fbff', Math.sin(t * 12) > 0 ? 3 : 2);
   } else if (hurt) {
     outlineRect(ctx, x + 13, y - 9, 6, 16, CHAR.blue.jacketShade, OUTLINE.battle);
     outlinedEllipse(ctx, x + 16, y + 7, 3.2, 3.2, CHAR.blue.skin, OUTLINE.battle);
   } else {
-    const rArmY = y - 6 + rightArmLift;
-    outlineRect(ctx, x + 13, rArmY, 6, tired ? 18 : 17, CHAR.blue.jacketShade, OUTLINE.battle);
-    outlinedEllipse(ctx, x + 16, rArmY + (tired ? 18 : 17), 3.2, 3.2, CHAR.blue.skin, OUTLINE.battle);
+    const rArmY = exhausted ? y - 2 + rightArmLift : mercyOffer ? y - 4 + rightArmLift : y - 6 + rightArmLift;
+    outlineRect(ctx, x + 13, rArmY, 6, armLen, CHAR.blue.jacketShade, OUTLINE.battle);
+    outlinedEllipse(ctx, x + 16, rArmY + armLen, 3.2, 3.2, CHAR.blue.skin, OUTLINE.battle);
   }
 
-  // Sharp triangular wolf ears (subtle twitch!)
+  // Head pivot with subtle tilt when exhausted or offering mercy
+  ctx.save();
+  const headPivotX = x;
+  const headPivotY = y - 12 + shoulderDrop;
+  ctx.translate(headPivotX, headPivotY);
+  if (exhausted) {
+    ctx.rotate(0.09 + Math.sin(t * 2.4) * 0.025);
+  } else if (mercyOffer) {
+    ctx.rotate(-0.04);
+  }
+  ctx.translate(-headPivotX, -headPivotY);
+
+  // Wolf ears (drooping outward/downward when exhausted or softened!)
   const earTwitch = angry ? 1 : Math.sin(t * 1.9) > 0.92 ? -1 : 0;
-  drawPoly(ctx, [[x - 12, y - 24], [x - 10, y - 36 + earTwitch], [x - 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
-  drawPoly(ctx, [[x - 10, y - 26], [x - 9, y - 33 + earTwitch], [x - 6, y - 27]], CHAR.blue.earInner);
-  drawPoly(ctx, [[x + 12, y - 24], [x + 10, y - 36], [x + 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
-  drawPoly(ctx, [[x + 10, y - 26], [x + 9, y - 33], [x + 6, y - 27]], CHAR.blue.earInner);
+  if (exhausted) {
+    // Visibly drooping ears catching breath
+    const droop = Math.round(Math.sin(t * 2.8) * 1.2);
+    drawPoly(ctx, [[x - 11, y - 23], [x - 19, y - 26 + droop], [x - 6, y - 27]], CHAR.blue.hair, OUTLINE.battle);
+    drawPoly(ctx, [[x - 10, y - 24], [x - 16, y - 26 + droop], [x - 7, y - 26]], CHAR.blue.earInner);
+    drawPoly(ctx, [[x + 11, y - 23], [x + 19, y - 26 + droop], [x + 6, y - 27]], CHAR.blue.hair, OUTLINE.battle);
+    drawPoly(ctx, [[x + 10, y - 24], [x + 16, y - 26 + droop], [x + 7, y - 26]], CHAR.blue.earInner);
+  } else if (mercyOffer) {
+    // Soft lowered ears
+    drawPoly(ctx, [[x - 12, y - 24], [x - 14, y - 32], [x - 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
+    drawPoly(ctx, [[x - 10, y - 26], [x - 12, y - 30], [x - 6, y - 27]], CHAR.blue.earInner);
+    drawPoly(ctx, [[x + 12, y - 24], [x + 14, y - 32], [x + 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
+    drawPoly(ctx, [[x + 10, y - 26], [x + 12, y - 30], [x + 6, y - 27]], CHAR.blue.earInner);
+  } else {
+    drawPoly(ctx, [[x - 12, y - 24], [x - 10, y - 36 + earTwitch], [x - 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
+    drawPoly(ctx, [[x - 10, y - 26], [x - 9, y - 33 + earTwitch], [x - 6, y - 27]], CHAR.blue.earInner);
+    drawPoly(ctx, [[x + 12, y - 24], [x + 10, y - 36], [x + 4, y - 27]], CHAR.blue.hair, OUTLINE.battle);
+    drawPoly(ctx, [[x + 10, y - 26], [x + 9, y - 33], [x + 6, y - 27]], CHAR.blue.earInner);
+  }
 
   // Head & sculpted jawline
   outlinedEllipse(ctx, x, y - 19, 12, 11, CHAR.blue.skin, OUTLINE.battle);
@@ -170,17 +204,29 @@ function drawBlueBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean
   rect(ctx, x - 3, y - 23, 3, 5, CHAR.blue.hair);
   rect(ctx, x - 8, y - 28, 6, 2, CHAR.blue.hairHi);
 
-  // Expressive facial animations (blink, brows, smirk, grimace, fatigue, spare warmth)
-  if (hurt) {
+  // Expressive facial animations (blink, brows, smirk, grimace, fatigue, spare warmth, trap cold)
+  if (trapCold) {
+    // Deep shadow across upper face + piercing cyan magic eye + cold smile
+    rect(ctx, x - 11, y - 24, 22, 8, 'rgba(6, 10, 22, 0.72)');
+    rect(ctx, x - 8, y - 20, 5, 3, '#05060b'); // dark hollow left eye
+    rect(ctx, x + 3, y - 20, 5, 3, '#04121b');
+    rect(ctx, x + 4, y - 20, 3, 3, '#38f4ff');
+    px(ctx, x + 5, y - 19, '#ffffff');
+    softHalo(ctx, x + 5, y - 19, 9 + Math.round(Math.sin(t * 14) * 2), 'rgba(56, 244, 255, 0.6)');
+    drawSparkle(ctx, x + 5, y - 19, '#e0fcff', 3);
+    // Taut cold grin
+    rect(ctx, x - 5, y - 13, 9, 1, OUTLINE.battle);
+    px(ctx, x + 4, y - 14, OUTLINE.battle);
+    px(ctx, x + 5, y - 15, OUTLINE.battle);
+  } else if (hurt) {
     linePx(ctx, x - 7, y - 21, x - 3, y - 18, OUTLINE.battle);
     linePx(ctx, x - 7, y - 18, x - 3, y - 21, OUTLINE.battle);
     linePx(ctx, x + 3, y - 21, x + 7, y - 18, OUTLINE.battle);
     linePx(ctx, x + 3, y - 18, x + 7, y - 21, OUTLINE.battle);
-    // Furrowed recoil brows
     linePx(ctx, x - 8, y - 24, x - 3, y - 22, OUTLINE.battle);
     linePx(ctx, x + 8, y - 24, x + 3, y - 22, OUTLINE.battle);
     outlineRect(ctx, x - 4, y - 13, 8, 3, '#521a26', OUTLINE.battle);
-  } else if (spare) {
+  } else if (spare || mercyOffer) {
     // Softened relieved expression
     linePx(ctx, x - 8, y - 19, x - 6, y - 21, OUTLINE.battle);
     linePx(ctx, x - 6, y - 21, x - 3, y - 19, OUTLINE.battle);
@@ -190,17 +236,21 @@ function drawBlueBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean
     linePx(ctx, x, y - 12, x + 4, y - 14, OUTLINE.battle);
   } else if (tired) {
     // Heavy-lidded exhausted eyes & animated panting breath
-    const pant = Math.sin(t * 4.5) > 0.2 ? 1 : 0;
+    const pant = Math.sin(t * (exhausted ? 3.8 : 4.5)) > (exhausted ? 0 : 0.2) ? 1 : 0;
     rect(ctx, x - 8, y - 19, 5, 2, OUTLINE.battle);
     rect(ctx, x + 3, y - 19, 5, 2, OUTLINE.battle);
     linePx(ctx, x - 8, y - 22, x - 3, y - 21, OUTLINE.battle);
     linePx(ctx, x + 3, y - 21, x + 8, y - 22, OUTLINE.battle);
     rect(ctx, x - 4, y - 13, 8, 2 + pant, '#3b2434');
     rect(ctx, x - 3, y - 13, 6, 1, OUTLINE.battle);
-    // Sweat drop sliding subtly
-    const dropY = Math.round((t * 3) % 3);
+    // Sweat drop sliding subtly (extra drop when exhausted)
+    const dropY = Math.round((t * 3) % 4);
     px(ctx, x + 10, y - 23 + dropY, '#8de6ff');
     rect(ctx, x + 9, y - 22 + dropY, 3, 2, '#4ac6f5');
+    if (exhausted) {
+      const dropY2 = Math.round(((t * 2.5) + 2) % 4);
+      px(ctx, x - 10, y - 22 + dropY2, '#8de6ff');
+    }
   } else {
     // Expressive brows reacting to angry / attacking / calm smirk
     if (angry || attacking) {
@@ -235,6 +285,8 @@ function drawBlueBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean
       px(ctx, x + 4, y - 15 - smirkLift, OUTLINE.battle);
     }
   }
+
+  ctx.restore();
 }
 
 function drawZackBoss(ctx: Ctx, cx: number, cy: number, t: number, hurt: boolean, spare: boolean, pose: string): void {

@@ -20,7 +20,7 @@ const H = 240;
 
 type Ctx = CanvasRenderingContext2D;
 
-const NPC_SPRITE_TO_CHAR: Readonly<Record<string, string>> = {
+export const NPC_SPRITE_TO_CHAR: Readonly<Record<string, string>> = {
   blue_npc: 'blue',
   zack_npc: 'zack',
   toriel: 'toriel',
@@ -1000,9 +1000,29 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
 }
 
 /**
+ * Returns true when an active (non-finished) directed cutscene actor in the same room
+ * already represents the given static NPC object, preventing duplicate character rendering.
+ */
+export function hasActiveActorForObject(
+  state: DirectorState,
+  obj: { sprite: string },
+  roomId?: string,
+): boolean {
+  const charKey = NPC_SPRITE_TO_CHAR[obj.sprite];
+  if (!charKey) return false;
+  for (const a of state.actors) {
+    if (a.done) continue;
+    if (roomId && a.roomId !== roomId) continue;
+    if (a.sprite === charKey) return true;
+  }
+  return false;
+}
+
+/**
  * Renders talking humanoid NPCs so they naturally turn to look at Frisk when she
  * steps nearby, with subtle idle micro-breathing — zero changes to collision boxes,
- * object coordinates, or dialogue triggers.
+ * object coordinates, or dialogue triggers. Also suppresses static duplicates while
+ * a directed cutscene actor controls the same character in that room.
  */
 export function drawObjectWithFacing(
   ctx: Ctx,
@@ -1011,7 +1031,12 @@ export function drawObjectWithFacing(
   playerX: number,
   playerY: number,
   t: number,
+  roomId?: string,
 ): boolean {
+  // V6.0 Root-Cause Duplicate Fix: never draw a static NPC copy while a directed
+  // cutscene actor for the exact same character is active in this room!
+  if (hasActiveActorForObject(state, obj, roomId)) return true;
+
   const vis = getVisuals();
   if (!vis) return false;
   if (!ALL_LIVING_NPC_SPRITES.has(obj.sprite)) return false;
@@ -1027,10 +1052,10 @@ export function drawObjectWithFacing(
     state.npcFacing[obj.id] = 'down';
   }
   const facing = state.npcFacing[obj.id];
-  // Only override when NPC turned away from default front pose so static visuals match cleanly
-  if (facing === 'down') return false;
+  // Gently breathe even when facing down near the player so living NPCs never feel frozen
+  if (facing === 'down' && dist > 96) return false;
 
-  const bob = Math.sin(t * 2.4 + obj.x * 0.13) > 0.65 ? -0.6 : 0;
+  const bob = Math.sin(t * 2.4 + obj.x * 0.13) > 0.62 ? -0.6 : 0;
   const drawn = vis.drawOverworldChar(
     ctx,
     charKey,
@@ -1041,6 +1066,7 @@ export function drawObjectWithFacing(
     t,
   );
   if (!drawn) {
+    if (facing === 'down') return false;
     drawFallbackChar(ctx, charKey, obj.x + obj.w / 2, obj.y + obj.h + bob, facing, 0, t);
     return true;
   }

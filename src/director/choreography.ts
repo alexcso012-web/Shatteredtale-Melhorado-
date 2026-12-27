@@ -242,6 +242,7 @@ export function createDirectorState(): DirectorState {
       actionFallbackCues: 0,
       roomTransfersCompleted: 0,
     },
+    roomNpcAnchors: {},
   };
 }
 
@@ -249,11 +250,55 @@ export function clearDirectorState(state: DirectorState): void {
   state.actors = [];
   state.lastEmotes = {};
   state.npcFacing = {};
+  state.roomNpcAnchors = {};
   state.pendingTransfers = [];
   state.triggeredLineKeys = {};
   state.activeEventId = '';
   state.activeSpeaker = '';
   state.activeLineIdx = -1;
+}
+
+const STATIC_NPC_TO_CHAR: Readonly<Record<string, ActorSprite>> = {
+  blue_npc: 'blue',
+  zack_npc: 'zack',
+  toriel: 'toriel',
+  undyne_npc: 'undyne',
+  alphys_npc: 'alphys',
+  asgore_npc: 'asgore',
+  mettaton_npc: 'mettaton',
+  mettaton_ex_npc: 'mettaton',
+  muffet_npc: 'muffet',
+  napstablook: 'napstablook',
+  mylady_npc: 'mylady',
+  tpv53_mylady_npc: 'mylady',
+  tpv53_black_cat_npc: 'black_cat',
+  kid_monster_npc: 'kid',
+  tpv53_kid_npc: 'kid',
+  froggit_npc: 'froggit',
+  gaster_npc: 'gaster',
+  flowey: 'flowey',
+};
+
+/**
+ * Records standing positions of visible static NPCs in a room so any directed scene
+ * involving the same character smoothly hands off from their existing spot.
+ */
+export function registerRoomNpcAnchors(
+  state: DirectorState,
+  roomId: string,
+  objects: ReadonlyArray<{ x: number; y: number; w: number; h: number; sprite: string }>,
+): void {
+  if (!roomId) return;
+  const map: Record<string, { x: number; y: number }> = {};
+  for (const obj of objects) {
+    const charKey = STATIC_NPC_TO_CHAR[obj.sprite];
+    if (!charKey) continue;
+    map[charKey] = {
+      x: obj.x + obj.w / 2 - 9,
+      y: obj.y + obj.h - 20,
+    };
+  }
+  state.roomNpcAnchors[roomId] = map;
 }
 
 export function spawnActor(state: DirectorState, opts: SpawnActorOpts): ActorState {
@@ -437,9 +482,21 @@ export function triggerDirectedScene(
   // Clear any prior actors spawned by the same eventId
   state.actors = state.actors.filter((a) => a.sourceEventId !== eventId);
 
+  const roomAnchors = state.roomNpcAnchors[roomId];
   for (const spec of def.actors) {
-    const startX = spec.absX !== undefined ? spec.absX : playerX + spec.offsetX;
-    const startY = spec.absY !== undefined ? spec.absY : playerY + spec.offsetY;
+    const anchor = roomAnchors ? roomAnchors[spec.sprite] : undefined;
+    const startX =
+      spec.absX !== undefined
+        ? spec.absX
+        : anchor && spec.waypoints.length > 0
+          ? anchor.x
+          : playerX + spec.offsetX;
+    const startY =
+      spec.absY !== undefined
+        ? spec.absY
+        : anchor && spec.waypoints.length > 0
+          ? anchor.y
+          : playerY + spec.offsetY;
     const waypoints = spec.waypoints.map((wp) => ({
       ...wp,
       x: wp.relToPlayer ? playerX + wp.x : wp.x,
@@ -721,6 +778,7 @@ export function handleRoomTransition(
   state.actors = state.actors.filter((a) => a.roomId === toRoom);
   state.lastEmotes = {};
   state.npcFacing = {};
+  delete state.roomNpcAnchors[fromRoom];
   state.triggeredLineKeys = {};
   state.activeEventId = '';
   state.activeSpeaker = '';
