@@ -24,7 +24,7 @@ import { renderOmegaFlowey } from './renderer';
 import { HUMAN_SOULS } from './types';
 
 export const ST_OMEGA_FLOWEY_API = {
-  version: '2.1.0',
+  version: '2.2.0-v702',
   souls: HUMAN_SOULS,
   createState: createOmegaFloweyState,
   tick: tickOmegaFlowey,

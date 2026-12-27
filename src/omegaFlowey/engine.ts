@@ -18,29 +18,36 @@ import {
 } from './types';
 
 const DEFAULT_ARENA = { x: 24, y: 92, w: 272, h: 112 };
+const INTRO_DURATION_SEC = 2.4;
+const FIRST_ATTACK_GRACE_SEC = 1.0;
+const PHASE_ENTRY_GRACE_SEC = 0.55;
+
+function isDamagePhase(phase: OmegaFloweyState['phase']): boolean {
+  return phase === 'nightmare_dodge' || phase === 'soul_minigame' || phase === 'finale_dodge';
+}
 
 export function createOmegaFloweyState(): OmegaFloweyState {
   return {
-    phase: 'nightmare_dodge',
-    phaseTimer: getAttackDuration('finger_guns'),
+    phase: 'intro',
+    phaseTimer: INTRO_DURATION_SEC,
     totalTime: 0,
     turnCount: 0,
 
     hp: 6000,
     maxHp: 6000,
     def: 999,
-    face: 'laugh',
+    face: 'smug',
     hurtTimer: 0,
-    shakeTimer: 0.45,
-    shakeMag: 3.5,
+    shakeTimer: 0,
+    shakeMag: 0,
     hitstopTimer: 0,
-    flashAlpha: 0.5,
+    flashAlpha: 0,
     flashColor: '#ff2a3c',
-    jawOpen: 0.6,
-    crtGlitch: 0.7,
+    jawOpen: 0.25,
+    crtGlitch: 0.25,
     speechText: 'HAHAHA! SOBREVIVA SE PUDER!!',
-    bannerText: getAttackTitle('finger_guns'),
-    flavorText: '* SEM TURNOS! Desvie e alcance os botões [AGIR] / [LUTAR] na tela!',
+    bannerText: 'ARQUIVO 02',
+    flavorText: '* ...',
 
     menuIndex: 0,
     helpUnlocked: false,
@@ -69,9 +76,9 @@ export function createOmegaFloweyState(): OmegaFloweyState {
     soulHpGained: 0,
 
     currentAttack: 'finger_guns',
-    attackWaveTimer: 0.25,
+    attackWaveTimer: 0.48,
     attackSubStep: 0,
-    attackDuration: 5.4,
+    attackDuration: getAttackDuration('finger_guns'),
     saveSnapX: 160,
     saveSnapY: 148,
     saveSnapshotActive: false,
@@ -84,7 +91,7 @@ export function createOmegaFloweyState(): OmegaFloweyState {
     rebellionBeams: 0,
     finalBlowReady: false,
 
-    musicMode: 'omega_nightmare',
+    musicMode: 'none',
     nextBulletId: 1,
     bullets: [],
     popups: [],
@@ -119,16 +126,43 @@ function burstParticles(state: OmegaFloweyState, x: number, y: number, color: st
   }
 }
 
-function startNightmareDodge(state: OmegaFloweyState, attackId = NIGHTMARE_ATTACK_ORDER[state.turnCount % NIGHTMARE_ATTACK_ORDER.length]): void {
-  // Keep lingering bullets for continuous tension during attack shifts (only clear on soul/finale switches)
-  if (state.finaleActive && state.currentAttack !== 'finale_barrage') {
+function startNightmareDodge(
+  state: OmegaFloweyState,
+  attackId = NIGHTMARE_ATTACK_ORDER[state.turnCount % NIGHTMARE_ATTACK_ORDER.length],
+  isFreshTransition = false,
+): void {
+  const enteringFromNonCombat =
+    state.phase !== 'nightmare_dodge' && state.phase !== 'finale_dodge';
+  const isFirstAttack = state.turnCount === 0 && !state.finaleActive && enteringFromNonCombat;
+
+  // V7.0.2: Clear stale bullets/buttons whenever entering combat from a non-combat phase
+  // or transitioning into Finale, so zero residual hazards can cause phantom damage.
+  if (
+    enteringFromNonCombat ||
+    isFreshTransition ||
+    (state.finaleActive && state.currentAttack !== 'finale_barrage')
+  ) {
     state.bullets = [];
+    state.liveButtons = [];
+    state.soulVx = 0;
+    state.soulVy = 0;
+    state.soulMovedThisTick = false;
+    state.buttonSpawnTimer = state.finaleActive ? 0.6 : 1.5;
   }
+
+  if (isFirstAttack) {
+    state.soulX = state.arena.x + state.arena.w / 2;
+    state.soulY = state.arena.y + state.arena.h / 2;
+    state.invulnTimer = Math.max(state.invulnTimer, FIRST_ATTACK_GRACE_SEC);
+  } else if (enteringFromNonCombat || isFreshTransition) {
+    state.invulnTimer = Math.max(state.invulnTimer, PHASE_ENTRY_GRACE_SEC);
+  }
+
   state.currentAttack = state.finaleActive ? 'finale_barrage' : attackId;
   state.attackDuration = getAttackDuration(state.currentAttack);
   state.phase = state.finaleActive ? 'finale_dodge' : 'nightmare_dodge';
   state.phaseTimer = state.attackDuration;
-  state.attackWaveTimer = 0.24;
+  state.attackWaveTimer = isFirstAttack ? 0.48 : enteringFromNonCombat ? 0.35 : 0.24;
   state.attackSubStep = 0;
   state.saveSnapshotActive = false;
   state.saveRewindTriggered = false;
@@ -145,6 +179,7 @@ function startSoulSequence(state: OmegaFloweyState, sfx: OmegaSfxEvent[]): void 
     return;
   }
   state.bullets = [];
+  state.liveButtons = [];
   state.activeSoul = nextSoul.id;
   state.phase = 'soul_intro';
   state.phaseTimer = 1.65;
@@ -157,6 +192,7 @@ function startSoulSequence(state: OmegaFloweyState, sfx: OmegaSfxEvent[]): void 
 
 function startFinaleTransition(state: OmegaFloweyState, sfx: OmegaSfxEvent[]): void {
   state.bullets = [];
+  state.liveButtons = [];
   state.activeSoul = null;
   state.finaleActive = true;
   state.def = 0;
@@ -423,26 +459,42 @@ export function tickOmegaFlowey(
     return { hpDelta: 0, died: false, victory: false, musicMode: state.musicMode, sfx };
   }
 
+  const phaseBeforeTick = state.phase;
   state.phaseTimer -= dt;
 
   switch (state.phase) {
     case 'intro': {
-      if (state.phaseTimer <= 1.35 && state.crtGlitch < 0.3) {
+      // V7.0.2: Intro is strictly non-combat — zero offensive projectiles, zero damage.
+      if (state.bullets.length > 0) state.bullets = [];
+      if (state.liveButtons.length > 0) state.liveButtons = [];
+      if (state.phaseTimer <= 1.35 && state.face !== 'laugh') {
+        state.face = 'laugh';
         state.crtGlitch = 0.8;
+        state.shakeTimer = 0.35;
+        state.shakeMag = 3.0;
+        state.flashColor = '#ff2a3c';
+        state.flashAlpha = 0.45;
         sfx.push('laugh');
       }
       if (state.phaseTimer <= 0 || (input.confirmPressed && state.phaseTimer < 1.2)) {
+        state.bullets = [];
+        state.liveButtons = [];
+        state.invulnTimer = 0;
         state.phase = 'menu';
         state.menuIndex = 0;
         state.helpUnlocked = false;
         state.face = 'smug';
         state.bannerText = 'TURNO 1';
-        state.flavorText = '* OMEGA FLOWEY domina a tela! Lute ou sobreviva para pedir ajuda!';
+        state.flavorText = '* OMEGA FLOWEY domina a tela! Lute ou peça ajuda para sobreviver!';
+        state.musicMode = 'omega_nightmare';
       }
       break;
     }
 
     case 'menu': {
+      // V7.0.2: Opening menu is strictly non-combat — player must choose before attacks begin.
+      if (state.bullets.length > 0) state.bullets = [];
+      if (state.liveButtons.length > 0) state.liveButtons = [];
       if (input.leftPressed || input.rightPressed || input.upPressed || input.downPressed) {
         state.menuIndex = state.menuIndex === 0 ? 1 : 0;
         sfx.push('menu_move');
@@ -462,11 +514,11 @@ export function tickOmegaFlowey(
             hpDelta += 14;
             addPopup(state, 160, 140, '+14 ALMAS!', '#44e86a');
             sfx.push('soul_heal');
-            startNightmareDodge(state, 'finale_barrage');
+            startNightmareDodge(state, 'finale_barrage', true);
           } else {
             state.flavorText = '* Você chamou por ajuda... mas precisa sobreviver ao turno antes!';
             sfx.push('laugh');
-            startNightmareDodge(state);
+            startNightmareDodge(state, undefined, true);
           }
         }
       }
@@ -539,8 +591,8 @@ export function tickOmegaFlowey(
           return { hpDelta: 0, died: false, victory: false, musicMode: 'none', sfx };
         }
         // After attacking during Nightmare or Finale, launch dodge wave!
+        startNightmareDodge(state, undefined, true);
         state.turnCount++;
-        startNightmareDodge(state);
       }
       break;
     }
@@ -767,11 +819,18 @@ export function tickOmegaFlowey(
     }
   }
 
-  // Clamp player death only during actual damaging gameplay
-  const nextHp = Math.min(input.maxHp, input.hp + hpDelta);
-  const died =
-    nextHp <= 0 &&
-    (state.phase === 'nightmare_dodge' || state.phase === 'soul_minigame' || state.phase === 'finale_dodge');
+  // V7.0.2: Non-damage phases can never inflict negative hpDelta or kill the player.
+  if (!isDamagePhase(phaseBeforeTick) && hpDelta < 0) {
+    hpDelta = 0;
+  }
+
+  // Clamp & sanitize HP so invalid initial HP (<= 0 or NaN) or phase transitions
+  // can never trigger a phantom death without real damage taken in a combat phase.
+  const safeMaxHp = Number.isFinite(input.maxHp) && input.maxHp > 0 ? input.maxHp : 40;
+  const safeHp = Number.isFinite(input.hp) ? Math.max(0, Math.min(safeMaxHp, input.hp)) : safeMaxHp;
+  const nextHp = Math.min(safeMaxHp, safeHp + hpDelta);
+  const canDie = isDamagePhase(phaseBeforeTick) && isDamagePhase(state.phase) && hpDelta < 0;
+  const died = canDie && nextHp <= 0;
 
   return {
     hpDelta,

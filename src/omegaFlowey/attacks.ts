@@ -69,6 +69,8 @@ export function tickNightmareAttack(
   dt: number,
   sfx: OmegaSfxEvent[],
 ): void {
+  // V7.0.2: Hard guard — never spawn offensive projectiles outside active dodge phases.
+  if (state.phase !== 'nightmare_dodge' && state.phase !== 'finale_dodge') return;
   const a = state.arena;
   state.attackWaveTimer -= dt;
   const cx = a.x + a.w / 2;

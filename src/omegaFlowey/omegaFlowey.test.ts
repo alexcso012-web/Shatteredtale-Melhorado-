@@ -189,12 +189,30 @@ test('save_glitch_storm triggers SAVE FILE 02 rewind midway', () => {
   assert.equal(s.saveRewindTriggered, true);
 });
 
-test('continuous real-time Omega Flowey loop: starts straight into dodge -> live floating AGIR!/LUTAR! -> 6 souls -> Finale (DEF 0) -> Fake Game Over -> Rebellion -> Victory', () => {
+test('V7.0.2 full Omega Flowey loop: intro -> menu -> player action -> nightmare_dodge -> live floating AGIR!/LUTAR! -> 6 souls -> Finale (DEF 0) -> Fake Game Over -> Rebellion -> Victory', () => {
   const s = createOmegaFloweyState();
-  // Must NOT open with a traditional turn menu!
-  assert.equal(s.phase, 'nightmare_dodge');
+  // Mandatory V7.0.2 sequence: must start in 'intro' with zero offensive bullets/buttons.
+  assert.equal(s.phase, 'intro');
   assert.equal(s.def, 999);
+  assert.equal(s.musicMode, 'none');
+  assert.equal(s.bullets.length, 0);
+  assert.equal(s.liveButtons.length, 0);
+
+  // Intro completes cleanly into 'menu' with zero HP loss
+  const introRes = advance(s, 2.6);
+  assert.equal(introRes.totalDelta, 0);
+  assert.equal(introRes.died, false);
+  assert.equal(s.phase, 'menu');
   assert.equal(s.musicMode, 'omega_nightmare');
+  assert.equal(s.bullets.length, 0);
+
+  // Player selects FIGHT (menuIndex=0) -> fight_timing -> confirm -> fight_anim -> first nightmare_dodge
+  tickOmegaFlowey(s, 0.016, emptyInput({ confirmPressed: true }));
+  assert.equal(s.phase, 'fight_timing');
+  tickOmegaFlowey(s, 0.05, emptyInput({ confirmPressed: true }));
+  assert.equal(s.phase, 'fight_anim');
+  advance(s, 1.3);
+  assert.equal(s.phase, 'nightmare_dodge');
 
   // Survive across attack boundary and confirm seamless continuous chaining (never returns to 'menu')
   advance(s, 5.8);
@@ -264,6 +282,167 @@ test('continuous real-time Omega Flowey loop: starts straight into dodge -> live
   const end = advance(s, 2.6);
   assert.equal(end.victory, true);
   assert.equal(s.phase, 'victory');
+});
+
+test('V7.0.2 A: intro & non-combat phases block projectiles, damage, and premature death', () => {
+  const s = createOmegaFloweyState();
+  assert.equal(s.phase, 'intro');
+  assert.equal(s.bullets.length, 0);
+  assert.equal(s.liveButtons.length, 0);
+  assert.equal(s.invulnTimer, 0);
+
+  // Even if tickNightmareAttack is called directly during non-combat phases, zero bullets spawn
+  for (const nonCombat of ['intro', 'menu', 'fight_timing', 'fight_anim'] as const) {
+    s.phase = nonCombat;
+    s.attackWaveTimer = 0;
+    s.bullets = [];
+    const sfx: OmegaSfxEvent[] = [];
+    tickNightmareAttack(s, 0.04, sfx);
+    assert.equal(s.bullets.length, 0, `No bullets may spawn during ${nonCombat}`);
+  }
+
+  // Plant a lethal bullet overlapping the player during intro -> cleared, 0 damage, alive
+  const fresh = createOmegaFloweyState();
+  fresh.bullets.push({
+    id: 99,
+    kind: 'pellet',
+    x: fresh.soulX,
+    y: fresh.soulY,
+    vx: 0,
+    vy: 0,
+    w: 12,
+    h: 12,
+    r: 12,
+    damage: 999,
+    color: '#ff2a3c',
+    age: 0.2,
+    maxAge: 5,
+    delay: 0,
+  });
+  for (let i = 0; i < 40; i++) {
+    const res = tickOmegaFlowey(fresh, 0.04, emptyInput({ hp: 40, maxHp: 40 }));
+    assert.equal(res.hpDelta, 0);
+    assert.equal(res.died, false);
+    assert.equal(fresh.bullets.length, 0);
+  }
+  assert.equal(fresh.phase, 'intro');
+});
+
+test('V7.0.2 B: opening menu stays safe indefinitely and both FIGHT and ACT advance properly', () => {
+  const s = createOmegaFloweyState();
+  advance(s, 2.6);
+  assert.equal(s.phase, 'menu');
+
+  // Staying idle in menu for 10s must never spawn bullets, hurt player, or start attacks
+  const idle = advance(s, 10.0, { hp: 1, maxHp: 40 });
+  assert.equal(s.phase, 'menu');
+  assert.equal(s.bullets.length, 0);
+  assert.equal(s.liveButtons.length, 0);
+  assert.equal(idle.totalDelta, 0);
+  assert.equal(idle.died, false);
+
+  // ACT branch (menuIndex = 1) enters nightmare_dodge cleanly with grace window
+  tickOmegaFlowey(s, 0.016, emptyInput({ downPressed: true }));
+  assert.equal(s.menuIndex, 1);
+  tickOmegaFlowey(s, 0.016, emptyInput({ confirmPressed: true }));
+  assert.equal(s.phase, 'nightmare_dodge');
+  assert.ok(s.invulnTimer > 0.8, 'First attack must start with entry grace window');
+  assert.equal(s.bullets.length, 0);
+
+  // FIGHT branch (menuIndex = 0) enters fight_timing -> fight_anim -> nightmare_dodge
+  const s2 = createOmegaFloweyState();
+  advance(s2, 2.6);
+  assert.equal(s2.phase, 'menu');
+  assert.equal(s2.menuIndex, 0);
+  tickOmegaFlowey(s2, 0.016, emptyInput({ confirmPressed: true }));
+  assert.equal(s2.phase, 'fight_timing');
+  tickOmegaFlowey(s2, 0.05, emptyInput({ confirmPressed: true }));
+  assert.equal(s2.phase, 'fight_anim');
+  let guard = 0;
+  while (s2.phase === 'fight_anim' && guard++ < 60) {
+    tickOmegaFlowey(s2, 0.04, emptyInput());
+  }
+  assert.equal(s2.phase, 'nightmare_dodge');
+  assert.ok(s2.invulnTimer >= 0.95, `Expected fresh grace window >= 0.95s on entering nightmare_dodge, got ${s2.invulnTimer}`);
+  assert.equal(s2.bullets.length, 0);
+});
+
+test('V7.0.2 C: entry grace protects first second, normal damage works after grace, and invalid HP cannot cause phantom death', () => {
+  const s = createOmegaFloweyState();
+  advance(s, 2.6);
+  tickOmegaFlowey(s, 0.016, emptyInput({ downPressed: true }));
+  // Plant stray bullet right before transition from menu -> nightmare_dodge
+  s.bullets.push({
+    id: 777,
+    kind: 'pellet',
+    x: 160,
+    y: 148,
+    vx: 0,
+    vy: 0,
+    w: 14,
+    h: 14,
+    r: 14,
+    damage: 40,
+    color: '#ffffff',
+    age: 0.2,
+    maxAge: 5,
+    delay: 0,
+  });
+  tickOmegaFlowey(s, 0.016, emptyInput({ confirmPressed: true }));
+  assert.equal(s.phase, 'nightmare_dodge');
+  assert.equal(s.bullets.length, 0, 'Stray bullets from before combat must be cleared');
+  assert.equal(s.soulX, 160);
+  assert.equal(s.soulY, 148);
+  assert.ok(s.invulnTimer >= 0.99);
+
+  // Overlapping lethal bullet during grace window causes 0 damage & died === false
+  s.bullets.push({
+    id: 778,
+    kind: 'pellet',
+    x: s.soulX,
+    y: s.soulY,
+    vx: 0,
+    vy: 0,
+    w: 12,
+    h: 12,
+    r: 12,
+    damage: 40,
+    color: '#ff2a3c',
+    age: 0.2,
+    maxAge: 5,
+    delay: 0,
+  });
+  const graceHit = tickOmegaFlowey(s, 0.04, emptyInput({ hp: 1, maxHp: 40 }));
+  assert.equal(graceHit.hpDelta, 0);
+  assert.equal(graceHit.died, false);
+
+  // Invalid HP (0 or NaN) with no damage taken must NEVER trigger phantom death
+  const phantomZero = tickOmegaFlowey(s, 0.04, emptyInput({ hp: 0, maxHp: 40 }));
+  assert.equal(phantomZero.died, false);
+  const phantomNaN = tickOmegaFlowey(s, 0.04, emptyInput({ hp: Number.NaN, maxHp: 40 }));
+  assert.equal(phantomNaN.died, false);
+
+  // After grace window expires (> 1.0s), real overlapping hit DOES deal damage and can kill at 1 HP
+  s.invulnTimer = 0;
+  s.bullets = [{
+    id: 779,
+    kind: 'pellet',
+    x: s.soulX,
+    y: s.soulY,
+    vx: 0,
+    vy: 0,
+    w: 12,
+    h: 12,
+    r: 12,
+    damage: 8,
+    color: '#ff2a3c',
+    age: 0.2,
+    maxAge: 5,
+    delay: 0,
+  }];
+  const realHit = tickOmegaFlowey(s, 0.04, emptyInput({ hp: 1, maxHp: 40 }));
+  assert.ok(realHit.hpDelta < 0, 'After grace expires, bullets must inflict normal damage');
+  assert.equal(realHit.died, true, 'Real hit at 1 HP must kill normally');
 });
 
 test('cyan still rule & orange moving rule prevent unfair damage', () => {

@@ -1122,7 +1122,7 @@ async function main() {
   html = replaceOnce(
     html,
     `e==="black_cat"&&this.battle&&window.__ST_SECRET_CAT__`,
-    `e==="omega_flowey_boss"&&this.battle&&window.__ST_OMEGA_FLOWEY__&&(()=>{let _os=window.__ST_OMEGA_FLOWEY__.createState();this.battle.omegaState=_os,this.battle.omegaMusicMode="",this.battle.omegaSnapTimer=0,this.battle.enemyHp=_os.hp,this.battle.enemyMaxHp=_os.maxHp,this.battle.flavorText=_os.flavorText})(),e==="black_cat"&&this.battle&&window.__ST_SECRET_CAT__`,
+    `e==="omega_flowey_boss"&&this.battle&&window.__ST_OMEGA_FLOWEY__&&(()=>{let _max=(Number.isFinite(this.stats.maxHp)&&this.stats.maxHp>0)?this.stats.maxHp:40;this.stats.maxHp=_max;if(!Number.isFinite(this.stats.hp)||this.stats.hp<=0){this.stats.hp=_max}else if(this.stats.hp>_max){this.stats.hp=_max}this.justPressed&&this.justPressed.clear&&this.justPressed.clear();this.heldKeys&&this.heldKeys.clear&&this.heldKeys.clear();let _os=window.__ST_OMEGA_FLOWEY__.createState();this.battle.omegaState=_os,this.battle.omegaMusicMode="",this.battle.omegaSnapTimer=0,this.battle.enemyHp=_os.hp,this.battle.enemyMaxHp=_os.maxHp,this.battle.flavorText=_os.flavorText})(),e==="black_cat"&&this.battle&&window.__ST_SECRET_CAT__`,
     'omega flowey startBattle state init',
   );
 
@@ -2277,11 +2277,11 @@ async function main() {
   );
 
   fs.writeFileSync(OUT_HTML, html, 'utf8');
-  // Preserve prior versioned deliverables (V5.2–V7.0) untouched! Write new V7.0.1 standalone HTML.
-  const V701_HTML = path.join(ROOT, 'shatteredtale-refined V7.0.1.html');
-  fs.writeFileSync(V701_HTML, html, 'utf8');
+  // Preserve prior versioned deliverables (V5.2–V7.0.1) untouched! Write new V7.0.2 standalone HTML.
+  const V702_HTML = path.join(ROOT, 'shatteredtale-refined V7.0.2.html');
+  fs.writeFileSync(V702_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V701_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB; evoV70 ${(evoV70Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V702_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB; evoV70 ${(evoV70Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 
