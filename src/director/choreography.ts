@@ -7,10 +7,13 @@
 import { DIRECTED_SCENES } from './scenes';
 import type {
   ActorMotionStyle,
+  ActorOwnership,
+  ActorRenderState,
   ActorSprite,
   ActorState,
   Bounds,
   BridgeBrothersSample,
+  CharacterInstanceRecord,
   Dir,
   DirectorState,
   EmoteKind,
@@ -246,6 +249,7 @@ export function createDirectorState(): DirectorState {
     suppressNpcIds: {},
     actionLockTimer: 0,
     pendingWorldCues: [],
+    characterOwners: {},
     stats: {
       scenesTriggered: 0,
       lineCuesTriggered: 0,
@@ -260,7 +264,12 @@ export function createDirectorState(): DirectorState {
 }
 
 export function clearDirectorState(state: DirectorState): void {
+  for (const a of state.actors) {
+    a.renderState = 'released';
+    a.done = true;
+  }
   state.actors = [];
+  state.characterOwners = {};
   state.lastEmotes = {};
   state.npcFacing = {};
   state.roomNpcAnchors = {};
@@ -277,6 +286,104 @@ export function clearDirectorState(state: DirectorState): void {
   state.suppressNpcIds = {};
   state.actionLockTimer = 0;
   state.pendingWorldCues = [];
+}
+
+/**
+ * V7.0.1: Resolves canonical character identity from actor options or NPC sprite alias.
+ */
+export function resolveCharacterId(opts: {
+  sprite: string;
+  characterId?: string;
+}): string {
+  if (opts.characterId && opts.characterId.trim().length > 0) {
+    return opts.characterId.trim();
+  }
+  const alias = STATIC_NPC_TO_CHAR[opts.sprite];
+  if (alias) return alias;
+  if (opts.sprite === 'monster_kid') return 'kid';
+  return opts.sprite;
+}
+
+function ownerKey(roomId: string, characterId: string): string {
+  return `${roomId}::${characterId}`;
+}
+
+function computeRenderState(actor: ActorState): ActorRenderState {
+  if (actor.done || actor.renderState === 'released') return 'released';
+  if (actor.exiting) return 'exiting';
+  if (actor.fadingOut) return 'fading';
+  return 'active';
+}
+
+/**
+ * V7.0.1: Rebuilds the single-source-of-truth `characterOwners` map from live actors.
+ */
+export function syncCharacterOwners(state: DirectorState): void {
+  const next: Record<string, CharacterInstanceRecord> = {};
+  for (const a of state.actors) {
+    a.renderState = computeRenderState(a);
+    if (a.done || a.renderState === 'released') continue;
+    if (a.allowDuplicate) continue;
+    const key = ownerKey(a.roomId, a.characterId);
+    next[key] = {
+      characterId: a.characterId,
+      actorId: a.id,
+      sourceEventId: a.sourceEventId ?? '',
+      roomId: a.roomId,
+      ownership: a.ownership,
+      renderState: a.renderState,
+    };
+  }
+  state.characterOwners = next;
+}
+
+export function getCharacterOwner(
+  state: DirectorState,
+  characterId: string,
+  roomId?: string,
+): CharacterInstanceRecord | null {
+  const canon = resolveCharacterId({ sprite: characterId });
+  if (roomId) {
+    return state.characterOwners[ownerKey(roomId, canon)] ?? null;
+  }
+  for (const rec of Object.values(state.characterOwners)) {
+    if (rec.characterId === canon) return rec;
+  }
+  return null;
+}
+
+/**
+ * V7.0.1: Audits director state for duplicate character instances or stale ownership entries.
+ */
+export function auditDirectorIntegrity(state: DirectorState): {
+  ok: boolean;
+  duplicateCharacters: string[];
+  orphanedOwners: string[];
+  activeCount: number;
+} {
+  const seen = new Set<string>();
+  const dups: string[] = [];
+  const activeActorIds = new Set<string>();
+  let activeCount = 0;
+  for (const a of state.actors) {
+    if (a.done || a.renderState === 'released') continue;
+    activeCount += 1;
+    activeActorIds.add(a.id);
+    if (a.allowDuplicate) continue;
+    const key = ownerKey(a.roomId, a.characterId);
+    if (seen.has(key)) dups.push(key);
+    else seen.add(key);
+  }
+  const orphanedOwners: string[] = [];
+  for (const [key, rec] of Object.entries(state.characterOwners)) {
+    if (!activeActorIds.has(rec.actorId)) orphanedOwners.push(key);
+  }
+  return {
+    ok: dups.length === 0 && orphanedOwners.length === 0,
+    duplicateCharacters: dups,
+    orphanedOwners,
+    activeCount,
+  };
 }
 
 const STATIC_NPC_TO_CHAR: Readonly<Record<string, ActorSprite>> = {
@@ -350,10 +457,11 @@ export function hasActiveActor(
   roomId?: string,
 ): boolean {
   if (!sprite) return false;
+  const charKey = resolveCharacterId({ sprite });
   for (const a of state.actors) {
-    if (a.done) continue;
+    if (a.done || a.renderState === 'released') continue;
     if (roomId && a.roomId !== roomId) continue;
-    if (a.sprite === sprite) return true;
+    if (a.characterId === charKey || a.sprite === sprite || a.sprite === charKey) return true;
   }
   return false;
 }
@@ -389,14 +497,39 @@ export function isDialogueLocked(state: DirectorState): boolean {
 }
 
 export function spawnActor(state: DirectorState, opts: SpawnActorOpts): ActorState {
-  // Replace any prior actor with the same id so repeated events never stack
-  state.actors = state.actors.filter((a) => a.id !== opts.id);
+  const characterId = resolveCharacterId(opts);
+  const ownership: ActorOwnership = opts.ownership ?? (opts.sourceEventId ? 'cutscene' : 'director');
+  const allowDuplicate = Boolean(opts.allowDuplicate);
+
+  // V7.0.1: Enforce single active instance per (roomId, characterId) AND per actorId,
+  // releasing any prior active/exiting/fading instance even if spawned by a different event.
+  const kept: ActorState[] = [];
+  for (const existing of state.actors) {
+    const sameId = existing.id === opts.id;
+    const sameCharInRoom =
+      !allowDuplicate &&
+      !existing.allowDuplicate &&
+      existing.roomId === opts.roomId &&
+      existing.characterId === characterId;
+    if (sameId || sameCharInRoom) {
+      existing.renderState = 'released';
+      existing.done = true;
+      continue;
+    }
+    kept.push(existing);
+  }
+  state.actors = kept;
+
   const motion: ActorMotionStyle = opts.motion ?? 'walk';
   const sil = opts.silhouette ?? 0;
   const alpha = opts.alpha ?? 1;
   const actor: ActorState = {
     id: opts.id,
     sprite: opts.sprite,
+    characterId,
+    ownership,
+    renderState: 'active',
+    allowDuplicate,
     roomId: opts.roomId,
     x: opts.x,
     y: opts.y,
@@ -457,6 +590,7 @@ export function spawnActor(state: DirectorState, opts: SpawnActorOpts): ActorSta
     transferY: opts.transferY,
   };
   state.actors.push(actor);
+  syncCharacterOwners(state);
   return actor;
 }
 
@@ -575,10 +709,10 @@ export function triggerDirectedScene(
   playerY: number,
   flags?: Record<string, unknown>,
 ): boolean {
-  if (!eventId) return false;
-  state.activeEventId = eventId;
-  state.activeRoomId = roomId;
-  state.activeLineIdx = -1;
+  // V7.0.1: Validate ALL preconditions strictly BEFORE mutating any director state.
+  // Rejected calls must leave activeEventId, activeRoomId, activeLineIdx, actors,
+  // and suppressNpcIds completely untouched.
+  if (!eventId || !roomId) return false;
 
   const def = DIRECTED_SCENES[eventId];
   if (!def) return false;
@@ -602,8 +736,38 @@ export function triggerDirectedScene(
     }
   }
 
-  // Clear any prior actors spawned by the same eventId (never duplicate!)
-  state.actors = state.actors.filter((a) => a.sourceEventId !== eventId);
+  const genocide = isGenocideFlags(flags);
+  const specsToSpawn = def.actors.filter((spec) => {
+    // V6.2: On genocide bridge in Waterfall, Undyne is NOT standing on the bridge below
+    if (eventId === 'kid_cliff_event' && genocide && spec.sprite === 'undyne') {
+      return false;
+    }
+    return true;
+  });
+
+  // Commit state ONLY after all validation passes
+  state.activeEventId = eventId;
+  state.activeRoomId = roomId;
+  state.activeLineIdx = -1;
+
+  // Release any prior actors spawned by the same eventId OR occupying any incoming
+  // character identity in this room (prevents exiting/fading actors from overlapping!)
+  const incomingCharIds = new Set(specsToSpawn.map((s) => resolveCharacterId({ sprite: s.sprite })));
+  const keptActors: ActorState[] = [];
+  for (const a of state.actors) {
+    const sameEvent = a.sourceEventId === eventId;
+    const sameIncomingChar =
+      a.roomId === roomId && !a.allowDuplicate && incomingCharIds.has(a.characterId);
+    if (sameEvent || sameIncomingChar) {
+      a.renderState = 'released';
+      a.done = true;
+      continue;
+    }
+    keptActors.push(a);
+  }
+  state.actors = keptActors;
+
+  // Reset NPC suppressions cleanly for the newly activated scene
   state.suppressNpcIds = {};
   if (def.suppressNpcIds) {
     for (const id of def.suppressNpcIds) {
@@ -611,15 +775,9 @@ export function triggerDirectedScene(
     }
   }
 
-  const genocide = isGenocideFlags(flags);
   const roomAnchors = state.roomNpcAnchors[roomId];
 
-  for (const spec of def.actors) {
-    // V6.2: On genocide bridge in Waterfall, Undyne is NOT standing on the bridge below
-    if (eventId === 'kid_cliff_event' && genocide && spec.sprite === 'undyne') {
-      continue;
-    }
-
+  for (const spec of specsToSpawn) {
     const anchor = roomAnchors ? roomAnchors[spec.sprite] : undefined;
     const usedAnchor = Boolean(anchor && spec.absX === undefined && spec.absY === undefined);
     const startX =
@@ -657,6 +815,8 @@ export function triggerDirectedScene(
     spawnActor(state, {
       id: spec.id,
       sprite: spec.sprite,
+      characterId: resolveCharacterId({ sprite: spec.sprite }),
+      ownership: 'cutscene',
       roomId,
       x: startX,
       y: startY,
@@ -679,6 +839,7 @@ export function triggerDirectedScene(
     });
   }
 
+  syncCharacterOwners(state);
   state.stats.scenesTriggered += 1;
   return true;
 }
@@ -923,7 +1084,22 @@ export function onDialogueLineAdvance(
   playerX: number,
   playerY: number,
 ): void {
-  state.activeEventId = eventId || state.activeEventId;
+  // V7.0.1: Do not inherit a stale activeEventId during unrelated dialogues with empty eventId.
+  const hasLiveActiveScene =
+    Boolean(state.activeEventId) &&
+    state.actors.some(
+      (a) =>
+        a.roomId === roomId &&
+        !a.done &&
+        a.renderState !== 'released' &&
+        a.sourceEventId === state.activeEventId,
+    );
+  const effectiveEventId = eventId ? eventId : hasLiveActiveScene ? state.activeEventId : '';
+  if (eventId) {
+    state.activeEventId = eventId;
+  } else if (!hasLiveActiveScene) {
+    state.activeEventId = '';
+  }
   state.activeRoomId = roomId;
   state.activeLineIdx = lineIdx;
   state.activeSpeaker = speaker ?? '';
@@ -931,34 +1107,55 @@ export function onDialogueLineAdvance(
   // 1. Update speaking vs. listening state EVERY line (even repeated lineIdx checks)
   const spSprite = speakerToSprite(speaker);
   const speakerActor = spSprite
-    ? state.actors.find((a) => a.roomId === roomId && a.sprite === spSprite && !a.done)
+    ? state.actors.find(
+        (a) =>
+          a.roomId === roomId &&
+          !a.done &&
+          a.renderState !== 'released' &&
+          (a.characterId === spSprite || a.sprite === spSprite),
+      )
     : undefined;
 
   for (const a of state.actors) {
-    if (a.roomId !== roomId || a.done) continue;
+    if (a.roomId !== roomId || a.done || a.renderState === 'released') continue;
     a.speaking = Boolean(speakerActor && a.id === speakerActor.id);
     if (!a.speaking) a.speakPhase = 0;
   }
 
-  const lineKey = `${eventId}:${lineIdx}:${roomId}`;
-  if (state.triggeredLineKeys[lineKey]) return;
-  state.triggeredLineKeys[lineKey] = true;
+  // V7.0.1: Avoid collapsing unrelated empty-eventId dialogues onto ":lineIdx:roomId"
+  if (effectiveEventId) {
+    const lineKey = `${effectiveEventId}:${lineIdx}:${roomId}`;
+    if (state.triggeredLineKeys[lineKey]) return;
+    state.triggeredLineKeys[lineKey] = true;
+  }
 
   // 2. Turn active scene actors to face whoever is speaking (or Frisk)
   for (const a of state.actors) {
-    if (a.roomId !== roomId || a.fadingOut || a.exiting) continue;
+    if (a.roomId !== roomId || a.done || a.renderState === 'released' || a.fadingOut || a.exiting) continue;
     if (speakerActor && a.id !== speakerActor.id) {
       a.facing = computeFacingToward(a.x, a.y, speakerActor.x, speakerActor.y, a.facing, 6);
     } else if (speakerActor && a.id === speakerActor.id) {
       a.facing = computeFacingToward(a.x, a.y, playerX, playerY, a.facing, 6);
     }
   }
-  if (speakerActor && !speakerActor.fadingOut && state.actors.some((a) => a.roomId === roomId && a.sourceEventId === state.activeEventId)) {
-    state.playerFacingOverride = computeFacingToward(playerX, playerY, speakerActor.x, speakerActor.y, state.playerFacingOverride ?? 'right', 6);
+  if (
+    effectiveEventId &&
+    speakerActor &&
+    !speakerActor.fadingOut &&
+    state.actors.some((a) => a.roomId === roomId && !a.done && a.sourceEventId === effectiveEventId)
+  ) {
+    state.playerFacingOverride = computeFacingToward(
+      playerX,
+      playerY,
+      speakerActor.x,
+      speakerActor.y,
+      state.playerFacingOverride ?? 'right',
+      6,
+    );
   }
 
   // 3. Declarative beats for this scene & lineIdx
-  const def = DIRECTED_SCENES[state.activeEventId];
+  const def = effectiveEventId ? DIRECTED_SCENES[effectiveEventId] : undefined;
   let beatHandled = false;
   if (def && def.beats) {
     for (const beat of def.beats) {
@@ -1023,6 +1220,7 @@ export function endDirectedScene(state: DirectorState, eventId?: string): void {
 
       if (!actor.exiting && actor.exitWaypoints.length > 0 && actor.motion !== 'sink') {
         actor.exiting = true;
+        actor.renderState = 'exiting';
         actor.waypoints = actor.exitWaypoints.map((wp) => ({ ...wp }));
         actor.waypointIdx = 0;
         actor.pauseTimer = 0;
@@ -1035,6 +1233,7 @@ export function endDirectedScene(state: DirectorState, eventId?: string): void {
 
       if (actor.waypointIdx >= actor.waypoints.length) {
         actor.fadingOut = true;
+        actor.renderState = 'fading';
       }
     }
   }
@@ -1043,13 +1242,15 @@ export function endDirectedScene(state: DirectorState, eventId?: string): void {
   state.playerPoseTimer = 0;
   state.playerEmote = null;
   state.actionLockTimer = 0;
-  // Keep suppressed NPC IDs only while exiting actors remain active for this event
-  if (!state.actors.some((a) => !a.done && a.exiting)) {
+  // V7.0.1: Keep suppressed NPC IDs while ANY actor is still exiting OR fading out
+  // so static NPCs never reappear underneath a fading cutscene actor!
+  if (!state.actors.some((a) => !a.done && a.renderState !== 'released' && (a.exiting || a.fadingOut))) {
     state.suppressNpcIds = {};
   }
   state.activeEventId = '';
   state.activeSpeaker = '';
   state.activeLineIdx = -1;
+  syncCharacterOwners(state);
 }
 
 /**
@@ -1085,7 +1286,13 @@ export function handleRoomTransition(
   }
 
   // Drop old room actors & transient emotes cleanly
-  state.actors = state.actors.filter((a) => a.roomId === toRoom);
+  for (const a of state.actors) {
+    if (a.roomId !== toRoom) {
+      a.renderState = 'released';
+      a.done = true;
+    }
+  }
+  state.actors = state.actors.filter((a) => a.roomId === toRoom && !a.done);
   state.lastEmotes = {};
   state.npcFacing = {};
   delete state.roomNpcAnchors[fromRoom];
@@ -1110,6 +1317,8 @@ export function handleRoomTransition(
       spawnActor(state, {
         id: `${plan.actorId}_arrived`,
         sprite: plan.sprite,
+        characterId: resolveCharacterId({ sprite: plan.sprite }),
+        ownership: 'director',
         roomId: toRoom,
         x: plan.x,
         y: plan.y,
@@ -1123,6 +1332,7 @@ export function handleRoomTransition(
     }
   }
   state.pendingTransfers = remaining;
+  syncCharacterOwners(state);
 }
 
 /**
@@ -1311,12 +1521,17 @@ export function updateDirector(
 
     if (actor.age >= actor.maxAge) {
       actor.done = true;
+      actor.renderState = 'released';
       continue;
     }
 
     if (actor.fadingOut && actor.waypointIdx >= actor.waypoints.length) {
+      actor.renderState = 'fading';
       actor.alpha = Math.max(0, actor.alpha - safeDt * 2.4);
-      if (actor.alpha <= 0.02) actor.done = true;
+      if (actor.alpha <= 0.02) {
+        actor.done = true;
+        actor.renderState = 'released';
+      }
       continue;
     }
 
@@ -1332,8 +1547,12 @@ export function updateDirector(
         actor.walkPhase = 0;
         continue;
       }
+      actor.renderState = actor.exiting ? 'exiting' : 'fading';
       actor.alpha = Math.max(0, actor.alpha - safeDt * 2.8);
-      if (actor.alpha <= 0.02) actor.done = true;
+      if (actor.alpha <= 0.02) {
+        actor.done = true;
+        actor.renderState = 'released';
+      }
       continue;
     }
 
@@ -1346,7 +1565,7 @@ export function updateDirector(
     let tx = wp.x;
     let ty = wp.y;
     if (wp.followActorId) {
-      const lead = state.actors.find((o) => o.id === wp.followActorId && !o.done);
+      const lead = state.actors.find((o) => o.id === wp.followActorId && !o.done && o.renderState !== 'released');
       if (lead) {
         tx = lead.x + (wp.followOffsetX ?? 0);
         ty = lead.y + (wp.followOffsetY ?? 0);
@@ -1380,7 +1599,10 @@ export function updateDirector(
       }
       if (wp.targetAlpha !== undefined) {
         actor.targetAlpha = wp.targetAlpha;
-        if (wp.targetAlpha <= 0.05) actor.fadingOut = true;
+        if (wp.targetAlpha <= 0.05) {
+          actor.fadingOut = true;
+          actor.renderState = 'fading';
+        }
       }
       if (wp.wave) {
         actor.waveTimer = 0.9;
@@ -1395,12 +1617,14 @@ export function updateDirector(
       actor.pauseTimer = wp.pause ?? 0;
       actor.waypointIdx += 1;
       if (actor.waypointIdx >= actor.waypoints.length && actor.pauseTimer <= 0 && !actor.holdOnEnd) {
+        actor.renderState = actor.exiting ? 'exiting' : 'fading';
         actor.alpha = Math.max(0, actor.alpha - safeDt * 2.8);
       }
     }
   }
 
-  state.actors = state.actors.filter((a) => !a.done);
+  state.actors = state.actors.filter((a) => !a.done && a.renderState !== 'released');
+  syncCharacterOwners(state);
 
   // Release suppressed static NPC IDs once no actors remain for the active/exiting room
   if (state.actors.length === 0 && Object.keys(state.suppressNpcIds).length > 0 && !state.activeEventId) {

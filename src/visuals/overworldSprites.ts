@@ -268,60 +268,98 @@ export function drawZack(
   }
 }
 
-export function drawUndyne(ctx: Ctx, x: number, y: number, t = 0): void {
+export function drawUndyne(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  t = 0,
+  dir: Dir = 'down',
+  walkPhase = 0,
+): void {
   const rx = Math.round(x);
   const ry = Math.round(y);
-  const bob = Math.sin(t * 2.5) > 0.35 ? -1 : 0;
+  const safeT = Number.isFinite(t) ? t : 0;
+  const moving = Math.abs(walkPhase) > 0.02;
+  const step = moving ? (Math.sin(walkPhase * 7) > 0.25 ? 1 : Math.sin(walkPhase * 7) < -0.25 ? -1 : 0) : 0;
+  const bob = moving ? (step !== 0 ? -1 : 0) : Math.sin(safeT * 2.5) > 0.35 ? -1 : 0;
   shadow(ctx, rx + 9, ry + 20, 6.5, 2.3, 0.36);
-  // Ponytail flowing
-  rect(ctx, rx + 12, ry - 2 + bob, 4, 8, OUTLINE.dark);
-  rect(ctx, rx + 13, ry - 1 + bob, 2, 6, CHAR.undyne.hair);
+  // Ponytail flowing opposite to facing direction
+  const tailX = dir === 'left' ? rx + 12 : dir === 'right' ? rx + 1 : rx + 12;
+  rect(ctx, tailX, ry - 2 + bob, 4, 8, OUTLINE.dark);
+  rect(ctx, tailX + 1, ry - 1 + bob, 2, 6, CHAR.undyne.hair);
   // Boots & legs
-  rect(ctx, rx + 5, ry + 15, 3, 4, '#2b3048');
-  rect(ctx, rx + 4, ry + 18, 4, 2, CHAR.undyne.armorHi);
-  rect(ctx, rx + 10, ry + 15, 3, 4, '#2b3048');
-  rect(ctx, rx + 10, ry + 18, 4, 2, CHAR.undyne.armorHi);
+  rect(ctx, rx + 5, ry + 15 + (step === 1 ? -1 : 0), 3, 4, '#2b3048');
+  rect(ctx, rx + 4, ry + 18 + (step === 1 ? -1 : 0), 4, 2, CHAR.undyne.armorHi);
+  rect(ctx, rx + 10, ry + 15 + (step === -1 ? -1 : 0), 3, 4, '#2b3048');
+  rect(ctx, rx + 10, ry + 18 + (step === -1 ? -1 : 0), 4, 2, CHAR.undyne.armorHi);
   // Armored torso
   outlineRect(ctx, rx + 4, ry + 8 + bob, 10, 8, CHAR.undyne.armor, OUTLINE.dark);
   rect(ctx, rx + 5, ry + 9 + bob, 3, 3, CHAR.undyne.armorHi);
   // Head & eyepatch
   outlinedEllipse(ctx, rx + 9, ry + 4 + bob, 5, 4.5, CHAR.undyne.scale, OUTLINE.dark);
   rect(ctx, rx + 4, ry + bob, 10, 3, CHAR.undyne.hair);
-  const blink = (t + x * 0.05 + 0.6) % 4.5 > 4.38;
-  if (blink) {
-    rect(ctx, rx + 5, ry + 5 + bob, 3, 1, OUTLINE.dark);
+  if (dir === 'up') {
+    rect(ctx, rx + 5, ry + 2 + bob, 8, 5, CHAR.undyne.hair);
   } else {
-    rect(ctx, rx + 5, ry + 4 + bob, 3, 2, CHAR.undyne.eye);
+    const blink = (safeT + x * 0.05 + 0.6) % 4.5 > 4.38;
+    const eyeShift = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    if (blink) {
+      rect(ctx, rx + 5 + eyeShift, ry + 5 + bob, 3, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, rx + 5 + eyeShift, ry + 4 + bob, 3, 2, CHAR.undyne.eye);
+    }
+    if (dir !== 'left') {
+      rect(ctx, rx + 10 + (dir === 'right' ? 0 : 0), ry + 3 + bob, 3, 3, CHAR.undyne.patch);
+    } else {
+      rect(ctx, rx + 4, ry + 3 + bob, 2, 3, CHAR.undyne.patch);
+    }
   }
-  rect(ctx, rx + 10, ry + 3 + bob, 3, 3, CHAR.undyne.patch);
 }
 
-export function drawAlphys(ctx: Ctx, x: number, y: number, t = 0): void {
+export function drawAlphys(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  t = 0,
+  dir: Dir = 'down',
+  walkPhase = 0,
+): void {
   const rx = Math.round(x);
   const ry = Math.round(y);
-  const bob = Math.sin(t * 2.2) > 0.4 ? -1 : 0;
+  const safeT = Number.isFinite(t) ? t : 0;
+  const moving = Math.abs(walkPhase) > 0.02;
+  const step = moving ? (Math.sin(walkPhase * 7) > 0.25 ? 1 : Math.sin(walkPhase * 7) < -0.25 ? -1 : 0) : 0;
+  const bob = moving ? (step !== 0 ? -1 : 0) : Math.sin(safeT * 2.2) > 0.4 ? -1 : 0;
   shadow(ctx, rx + 9, ry + 19, 6, 2.2, 0.35);
   // Lab coat
   outlineRect(ctx, rx + 4, ry + 8 + bob, 10, 10, CHAR.alphys.coat, OUTLINE.dark);
-  rect(ctx, rx + 8, ry + 9 + bob, 2, 8, '#bbc2d4');
+  if (dir !== 'up') {
+    rect(ctx, rx + 8, ry + 9 + bob, 2, 8, '#bbc2d4');
+  } else {
+    rect(ctx, rx + 6, ry + 10 + bob, 6, 7, '#cfd5e6');
+  }
   // Feet
-  rect(ctx, rx + 5, ry + 17, 3, 2, CHAR.alphys.scale);
-  rect(ctx, rx + 10, ry + 17, 3, 2, CHAR.alphys.scale);
+  rect(ctx, rx + 5, ry + 17 + (step === 1 ? -1 : 0), 3, 2, CHAR.alphys.scale);
+  rect(ctx, rx + 10, ry + 17 + (step === -1 ? -1 : 0), 3, 2, CHAR.alphys.scale);
   // Head & glasses
   outlinedEllipse(ctx, rx + 9, ry + 4 + bob, 5, 4.2, CHAR.alphys.scale, OUTLINE.dark);
-  rect(ctx, rx + 5, ry + 3 + bob, 3, 2, '#fff');
-  rect(ctx, rx + 10, ry + 3 + bob, 3, 2, '#fff');
-  const blink = (t + x * 0.13 + 1.8) % 3.6 > 3.5;
-  if (!blink) {
-    px(ctx, rx + 6, ry + 4 + bob, OUTLINE.dark);
-    px(ctx, rx + 11, ry + 4 + bob, OUTLINE.dark);
+  if (dir !== 'up') {
+    const eyeShift = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    rect(ctx, rx + 5 + eyeShift, ry + 3 + bob, 3, 2, '#fff');
+    rect(ctx, rx + 10 + eyeShift, ry + 3 + bob, 3, 2, '#fff');
+    const blink = (safeT + x * 0.13 + 1.8) % 3.6 > 3.5;
+    if (!blink) {
+      px(ctx, rx + 6 + eyeShift, ry + 4 + bob, OUTLINE.dark);
+      px(ctx, rx + 11 + eyeShift, ry + 4 + bob, OUTLINE.dark);
+    }
   }
 }
 
 export function drawMettaton(ctx: Ctx, x: number, y: number, t = 0, ex = true): void {
   const rx = Math.round(x);
   const ry = Math.round(y);
-  const bob = Math.round(Math.sin(t * 3) * 0.8);
+  const safeT = Number.isFinite(t) ? t : 0;
+  const bob = Math.round(Math.sin(safeT * 3) * 0.8);
   shadow(ctx, rx + 9, ry + 21, 6, 2.2, 0.36);
   if (!ex) {
     outlineRect(ctx, rx + 3, ry + 4 + bob, 12, 12, CHAR.mettaton.boxGray, OUTLINE.dark);
@@ -341,28 +379,44 @@ export function drawMettaton(ctx: Ctx, x: number, y: number, t = 0, ex = true): 
   px(ctx, rx + 11, ry + 3 + bob, CHAR.mettaton.pink);
 }
 
-export function drawAsgore(ctx: Ctx, x: number, y: number, t = 0): void {
+export function drawAsgore(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  t = 0,
+  dir: Dir = 'down',
+  walkPhase = 0,
+): void {
   const rx = Math.round(x);
   const ry = Math.round(y);
-  const bob = Math.sin(t * 2) > 0.4 ? -1 : 0;
+  const safeT = Number.isFinite(t) ? t : 0;
+  const moving = Math.abs(walkPhase) > 0.02;
+  const bob = moving ? (Math.sin(walkPhase * 6) > 0.35 ? -1 : 0) : Math.sin(safeT * 2) > 0.4 ? -1 : 0;
   shadow(ctx, rx + 12, ry + 29, 10, 3, 0.4);
   // Wide regal purple cape
   outlineRect(ctx, rx + 2, ry + 10 + bob, 20, 18, CHAR.asgore.cape, OUTLINE.dark);
-  rect(ctx, rx + 6, ry + 10 + bob, 12, 16, CHAR.asgore.armor);
-  rect(ctx, rx + 10, ry + 12 + bob, 4, 4, CHAR.asgore.crown);
+  if (dir !== 'up') {
+    rect(ctx, rx + 6, ry + 10 + bob, 12, 16, CHAR.asgore.armor);
+    rect(ctx, rx + 10, ry + 12 + bob, 4, 4, CHAR.asgore.crown);
+  } else {
+    rect(ctx, rx + 4, ry + 12 + bob, 16, 14, CHAR.asgore.cape);
+  }
   // Mane, crown, horns
   outlinedEllipse(ctx, rx + 12, ry + 6 + bob, 8, 6.5, CHAR.asgore.mane, OUTLINE.dark);
-  outlinedEllipse(ctx, rx + 12, ry + 6 + bob, 5, 4.5, CHAR.asgore.fur, OUTLINE.dark);
+  outlinedEllipse(ctx, rx + 12, ry + 6 + bob, 5, 4.5, dir === 'up' ? CHAR.asgore.mane : CHAR.asgore.fur, OUTLINE.dark);
   rect(ctx, rx + 4, ry - 2 + bob, 3, 5, CHAR.asgore.horn);
   rect(ctx, rx + 17, ry - 2 + bob, 3, 5, CHAR.asgore.horn);
   rect(ctx, rx + 8, ry - 3 + bob, 8, 3, CHAR.asgore.crown);
-  const blink = (t + x * 0.08 + 0.4) % 5.1 > 4.98;
-  if (blink) {
-    rect(ctx, rx + 9, ry + 6 + bob, 2, 1, OUTLINE.dark);
-    rect(ctx, rx + 13, ry + 6 + bob, 2, 1, OUTLINE.dark);
-  } else {
-    rect(ctx, rx + 9, ry + 5 + bob, 2, 2, OUTLINE.dark);
-    rect(ctx, rx + 13, ry + 5 + bob, 2, 2, OUTLINE.dark);
+  if (dir !== 'up') {
+    const blink = (safeT + x * 0.08 + 0.4) % 5.1 > 4.98;
+    const eyeShift = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    if (blink) {
+      rect(ctx, rx + 9 + eyeShift, ry + 6 + bob, 2, 1, OUTLINE.dark);
+      rect(ctx, rx + 13 + eyeShift, ry + 6 + bob, 2, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, rx + 9 + eyeShift, ry + 5 + bob, 2, 2, OUTLINE.dark);
+      rect(ctx, rx + 13 + eyeShift, ry + 5 + bob, 2, 2, OUTLINE.dark);
+    }
   }
 }
 
@@ -398,24 +452,97 @@ export function drawFlowey(
   }
 }
 
-export function drawMonsterKid(ctx: Ctx, x: number, y: number, t = 0): void {
+/**
+ * Canonical Monster Kid overworld sprite.
+ * Preserves the 4th parameter as `t` (time/phase) for full backwards compatibility
+ * with the base game's `Rd(ctx, x, y, t)` and `drawSurpriseScene()`.
+ * Supports 4-direction silhouettes (`down`/`up`/`left`/`right`) and walk stride.
+ */
+export function drawMonsterKid(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  t = 0,
+  dir: Dir = 'down',
+  walkPhase = 0,
+): void {
   const rx = Math.round(x);
   const ry = Math.round(y);
-  const bounce = Math.abs(Math.sin(t * 6)) > 0.45 ? -1 : 0;
+  const safeT = Number.isFinite(t) ? t : 0;
+  const moving = Math.abs(walkPhase) > 0.02;
+  const step = moving
+    ? Math.sin(walkPhase * 8) > 0.25
+      ? 1
+      : Math.sin(walkPhase * 8) < -0.25
+        ? -1
+        : 0
+    : 0;
+  const bounce = moving
+    ? step !== 0
+      ? -1
+      : 0
+    : Math.abs(Math.sin(safeT * 6)) > 0.45
+      ? -1
+      : 0;
+
   shadow(ctx, rx + 8, ry + 15, 5, 1.8, 0.34);
-  rect(ctx, rx + 5, ry + 12, 2, 3, '#d9a429');
-  rect(ctx, rx + 9, ry + 12, 2, 3, '#d9a429');
+
+  // Tail behind body (flips with left/right facing)
+  if (dir === 'left') {
+    rect(ctx, rx + 11, ry + 10 + bounce, 4, 2, '#d9a429');
+    rect(ctx, rx + 14, ry + 9 + bounce, 2, 2, '#b8821d');
+  } else if (dir === 'right') {
+    rect(ctx, rx + 1, ry + 10 + bounce, 4, 2, '#d9a429');
+    rect(ctx, rx, ry + 9 + bounce, 2, 2, '#b8821d');
+  } else if (dir === 'up') {
+    rect(ctx, rx + 7, ry + 11 + bounce, 2, 3, '#b8821d');
+  } else {
+    rect(ctx, rx + 11, ry + 11 + bounce, 3, 2, '#d9a429');
+  }
+
+  // Animated legs/feet
+  const leftLegY = ry + 12 + (step === 1 ? -1 : 0);
+  const rightLegY = ry + 12 + (step === -1 ? -1 : 0);
+  if (dir === 'left' || dir === 'right') {
+    const f = dir === 'right' ? 1 : -1;
+    rect(ctx, rx + 6 + step * f, ry + 12, 2, 3, '#d9a429');
+    rect(ctx, rx + 8 - step * f, ry + 12, 2, 3, '#b8821d');
+  } else {
+    rect(ctx, rx + 5, leftLegY, 2, 3, '#d9a429');
+    rect(ctx, rx + 9, rightLegY, 2, 3, '#d9a429');
+  }
+
+  // Signature striped yellow-and-brown sweater (no arms — Monster Kid canon!)
   outlineRect(ctx, rx + 4, ry + 7 + bounce, 8, 6, '#e8c23e', OUTLINE.dark);
   rect(ctx, rx + 5, ry + 10 + bounce, 6, 1, '#9e6224');
-  // Tail
-  rect(ctx, rx + 11, ry + 11 + bounce, 3, 2, '#d9a429');
-  // Head & spikes
+
+  // Dino head & dorsal crest spikes
   outlinedEllipse(ctx, rx + 8, ry + 3 + bounce, 4.5, 4, '#f5d24e', OUTLINE.dark);
-  px(ctx, rx + 5, ry - 1 + bounce, '#d99e1e');
-  px(ctx, rx + 8, ry - 2 + bounce, '#d99e1e');
-  px(ctx, rx + 11, ry - 1 + bounce, '#d99e1e');
-  rect(ctx, rx + 5, ry + 3 + bounce, 2, 2, OUTLINE.dark);
-  rect(ctx, rx + 9, ry + 3 + bounce, 2, 2, OUTLINE.dark);
+  if (dir === 'left') {
+    px(ctx, rx + 10, ry - 1 + bounce, '#d99e1e');
+    px(ctx, rx + 12, ry + 1 + bounce, '#d99e1e');
+    px(ctx, rx + 12, ry + 3 + bounce, '#d99e1e');
+    // Snout facing left
+    rect(ctx, rx + 3, ry + 3 + bounce, 2, 2, '#f5d24e');
+    rect(ctx, rx + 5, ry + 3 + bounce, 2, 2, OUTLINE.dark);
+  } else if (dir === 'right') {
+    px(ctx, rx + 5, ry - 1 + bounce, '#d99e1e');
+    px(ctx, rx + 3, ry + 1 + bounce, '#d99e1e');
+    px(ctx, rx + 3, ry + 3 + bounce, '#d99e1e');
+    // Snout facing right
+    rect(ctx, rx + 11, ry + 3 + bounce, 2, 2, '#f5d24e');
+    rect(ctx, rx + 9, ry + 3 + bounce, 2, 2, OUTLINE.dark);
+  } else if (dir === 'up') {
+    rect(ctx, rx + 7, ry - 2 + bounce, 2, 2, '#d99e1e');
+    rect(ctx, rx + 7, ry + 1 + bounce, 2, 2, '#d99e1e');
+    rect(ctx, rx + 7, ry + 4 + bounce, 2, 2, '#d99e1e');
+  } else {
+    px(ctx, rx + 5, ry - 1 + bounce, '#d99e1e');
+    px(ctx, rx + 8, ry - 2 + bounce, '#d99e1e');
+    px(ctx, rx + 11, ry - 1 + bounce, '#d99e1e');
+    rect(ctx, rx + 5, ry + 3 + bounce, 2, 2, OUTLINE.dark);
+    rect(ctx, rx + 9, ry + 3 + bounce, 2, 2, OUTLINE.dark);
+  }
 }
 
 export function drawAnnoyingDog(ctx: Ctx, x: number, y: number, t = 0, sleeping = true): void {
@@ -601,7 +728,151 @@ export function drawBlackCat(
   }
 }
 
-/** Dispatcher for V4.2 `ls(ctx, key, cx, by, dir, walkStep, t)` */
+export function drawNapstablook(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  dir: Dir = 'down',
+  walkPhase = 0,
+  t = 0,
+): void {
+  const rx = Math.round(x);
+  const safeT = Number.isFinite(t) ? t : 0;
+  const ry = Math.round(y + Math.sin(safeT * 3 + walkPhase * 0.4) * 2);
+  shadow(ctx, rx + 8, Math.round(y) + 19, 5.5, 1.8, 0.22);
+  outlinedEllipse(ctx, rx + 8, ry + 6, 5.5, 5.5, '#f0f4ff', OUTLINE.dark);
+  rect(ctx, rx + 2, ry + 6, 12, 9, '#f0f4ff');
+  rect(ctx, rx + 2, ry + 6, 1, 9, OUTLINE.dark);
+  rect(ctx, rx + 13, ry + 6, 1, 9, OUTLINE.dark);
+  rect(ctx, rx + 2, ry + 14, 3, 3, '#d7e2f5');
+  rect(ctx, rx + 7, ry + 15, 3, 3, '#d7e2f5');
+  rect(ctx, rx + 11, ry + 14, 3, 3, '#d7e2f5');
+  if (dir !== 'up') {
+    const eyeOff = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    rect(ctx, rx + 5 + eyeOff, ry + 6, 2, 2, '#181828');
+    rect(ctx, rx + 9 + eyeOff, ry + 6, 2, 2, '#181828');
+    rect(ctx, rx + 6 + eyeOff, ry + 10, 4, 1, '#3a3a52');
+  }
+}
+
+export function drawMuffet(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  dir: Dir = 'down',
+  walkPhase = 0,
+  t = 0,
+): void {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const safeT = Number.isFinite(t) ? t : 0;
+  const moving = Math.abs(walkPhase) > 0.02;
+  const step = moving ? (Math.sin(walkPhase * 8) > 0.25 ? 1 : -1) : 0;
+  const bob = moving ? (step > 0 ? -1 : 0) : Math.sin(safeT * 2.6) > 0.45 ? -1 : 0;
+  shadow(ctx, rx + 8, ry + 20, 6, 2, 0.34);
+  rect(ctx, rx + 5, ry + 16 + (step === 1 ? -1 : 0), 2, 4, '#36164a');
+  rect(ctx, rx + 9, ry + 16 + (step === -1 ? -1 : 0), 2, 4, '#36164a');
+  outlineRect(ctx, rx + 3, ry + 8 + bob, 10, 9, '#d63f76', OUTLINE.dark);
+  rect(ctx, rx + 1, ry + 2 + bob, 3, 4, '#b85fe0');
+  rect(ctx, rx + 12, ry + 2 + bob, 3, 4, '#b85fe0');
+  outlinedEllipse(ctx, rx + 8, ry + 4 + bob, 5, 4, '#6e3a8c', OUTLINE.dark);
+  if (dir !== 'up') {
+    const eyeOff = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    rect(ctx, rx + 5 + eyeOff, ry + 4 + bob, 2, 2, OUTLINE.dark);
+    rect(ctx, rx + 9 + eyeOff, ry + 4 + bob, 2, 2, OUTLINE.dark);
+    px(ctx, rx + 7 + eyeOff, ry + 2 + bob, OUTLINE.dark);
+    px(ctx, rx + 9 + eyeOff, ry + 2 + bob, OUTLINE.dark);
+  }
+}
+
+export function drawFroggit(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  dir: Dir = 'down',
+  walkPhase = 0,
+  t = 0,
+): void {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const safeT = Number.isFinite(t) ? t : 0;
+  const hop = Math.abs(walkPhase) > 0.02
+    ? (Math.abs(Math.sin(walkPhase * 7)) > 0.45 ? -2 : 0)
+    : (Math.sin(safeT * 3) > 0.72 ? -1 : 0);
+  shadow(ctx, rx + 8, ry + 13, 6.5, 2, 0.34);
+  rect(ctx, rx + 1, ry + 9 + hop, 4, 3, '#cfd8d3');
+  rect(ctx, rx + 11, ry + 9 + hop, 4, 3, '#cfd8d3');
+  outlineRect(ctx, rx + 2, ry + 2 + hop, 12, 8, '#eef3f0', OUTLINE.dark);
+  rect(ctx, rx + 4, ry + hop, 3, 3, '#ffffff');
+  rect(ctx, rx + 9, ry + hop, 3, 3, '#ffffff');
+  if (dir !== 'up') {
+    const eyeOff = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    rect(ctx, rx + 5 + eyeOff, ry + 1 + hop, 1, 2, OUTLINE.dark);
+    rect(ctx, rx + 10 + eyeOff, ry + 1 + hop, 1, 2, OUTLINE.dark);
+    rect(ctx, rx + 5, ry + 6 + hop, 6, 1, '#5d6b66');
+  }
+}
+
+export function drawChara(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  dir: Dir = 'down',
+  walkPhase = 0,
+  _t = 0,
+): void {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const moving = Math.abs(walkPhase) > 0.02;
+  const step = moving ? (Math.sin(walkPhase * 8) > 0.25 ? 1 : Math.sin(walkPhase * 8) < -0.25 ? -1 : 0) : 0;
+  const bob = moving && step !== 0 ? -1 : 0;
+  shadow(ctx, rx + 8, ry + 20, 5.5, 2, 0.36);
+  rect(ctx, rx + 4, ry + 16 + (step === 1 ? -1 : 0), 3, 4, '#4a2f1e');
+  rect(ctx, rx + 9, ry + 16 + (step === -1 ? -1 : 0), 3, 4, '#4a2f1e');
+  outlineRect(ctx, rx + 3, ry + 8 + bob, 10, 8, '#2d7a46', OUTLINE.dark);
+  rect(ctx, rx + 4, ry + 11 + bob, 8, 2, '#e6d85c');
+  outlinedEllipse(ctx, rx + 8, ry + 4 + bob, 4.8, 4.2, dir === 'up' ? '#5c3824' : '#f0d4bc', OUTLINE.dark);
+  rect(ctx, rx + 2, ry + bob, 12, 3, '#5c3824');
+  if (dir === 'up') {
+    rect(ctx, rx + 3, ry + 2 + bob, 10, 5, '#5c3824');
+  } else {
+    const eyeOff = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    rect(ctx, rx + 5 + eyeOff, ry + 4 + bob, 2, 2, '#8b1e2d');
+    rect(ctx, rx + 9 + eyeOff, ry + 4 + bob, 2, 2, '#8b1e2d');
+    px(ctx, rx + 4 + eyeOff, ry + 6 + bob, '#e89ba8');
+    px(ctx, rx + 11 + eyeOff, ry + 6 + bob, '#e89ba8');
+  }
+}
+
+export function drawGaster(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  dir: Dir = 'down',
+  walkPhase = 0,
+  t = 0,
+): void {
+  const rx = Math.round(x);
+  const safeT = Number.isFinite(t) ? t : 0;
+  const ry = Math.round(y + Math.sin(safeT * 2.1 + walkPhase * 0.2) * 1.2);
+  shadow(ctx, rx + 8, Math.round(y) + 21, 6, 2, 0.42);
+  outlineRect(ctx, rx + 2, ry + 8, 12, 13, '#090910', '#030306');
+  rect(ctx, rx + 6, ry + 11, 4, 2, '#e8ecf5');
+  outlinedEllipse(ctx, rx + 8, ry + 4, 4.2, 4.6, '#f4f6fc', '#030306');
+  if (dir !== 'up') {
+    const eyeOff = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    rect(ctx, rx + 5 + eyeOff, ry + 3, 2, 3, '#05050a');
+    rect(ctx, rx + 9 + eyeOff, ry + 3, 2, 3, '#05050a');
+    rect(ctx, rx + 6 + eyeOff, ry + 1, 1, 2, '#05050a');
+    rect(ctx, rx + 9 + eyeOff, ry + 6, 1, 2, '#05050a');
+  }
+}
+
+/**
+ * Single canonical overworld character dispatcher used by both the base game (`ls`)
+ * and `STDirector` (`drawActiveActors` / `drawObjectWithFacing`).
+ * Covers every `ActorSprite` in `src/director/scenes.ts` plus static NPC sprite aliases.
+ */
 export function drawOverworldChar(
   ctx: Ctx,
   key: string,
@@ -622,28 +893,66 @@ export function drawOverworldChar(
       drawFlowey(ctx, cx - 8, by - 16, t, 'smug');
       return true;
     case 'blue':
+    case 'blue_npc':
       drawBlue(ctx, cx - 8, by - 18, dir, walkStep, t);
       return true;
     case 'zack':
+    case 'zack_npc':
       drawZack(ctx, cx - 8, by - 18, dir, walkStep, t);
       return true;
     case 'undyne':
-      drawUndyne(ctx, cx - 9, by - 20, t);
+    case 'undyne_npc':
+      drawUndyne(ctx, cx - 9, by - 20, t, dir, walkStep);
       return true;
     case 'alphys':
-      drawAlphys(ctx, cx - 9, by - 19, t);
+    case 'alphys_npc':
+      drawAlphys(ctx, cx - 9, by - 19, t, dir, walkStep);
       return true;
     case 'mettaton':
+    case 'mettaton_npc':
+    case 'mettaton_ex_npc':
       drawMettaton(ctx, cx - 9, by - 21, t, true);
       return true;
     case 'asgore':
-      drawAsgore(ctx, cx - 12, by - 29, t);
+    case 'asgore_npc':
+      drawAsgore(ctx, cx - 12, by - 29, t, dir, walkStep);
       return true;
     case 'mylady':
+    case 'mylady_npc':
+    case 'tpv53_mylady_npc':
       drawMyLady(ctx, cx - 8, by - 19, dir, walkStep, t);
       return true;
     case 'black_cat':
+    case 'tpv53_black_cat_npc':
       drawBlackCat(ctx, cx - 8, by - 15, dir, walkStep, t);
+      return true;
+    case 'kid':
+    case 'monster_kid':
+    case 'kid_monster_npc':
+    case 'tpv53_kid_npc':
+      drawMonsterKid(ctx, cx - 8, by - 16, t, dir, walkStep);
+      return true;
+    case 'annoying_dog':
+    case 'dog':
+      drawAnnoyingDog(ctx, cx, by - 7, t, false);
+      return true;
+    case 'napstablook':
+      drawNapstablook(ctx, cx - 8, by - 19, dir, walkStep, t);
+      return true;
+    case 'muffet':
+    case 'muffet_npc':
+      drawMuffet(ctx, cx - 8, by - 20, dir, walkStep, t);
+      return true;
+    case 'froggit':
+    case 'froggit_npc':
+      drawFroggit(ctx, cx - 8, by - 13, dir, walkStep, t);
+      return true;
+    case 'chara':
+      drawChara(ctx, cx - 8, by - 20, dir, walkStep, t);
+      return true;
+    case 'gaster':
+    case 'gaster_npc':
+      drawGaster(ctx, cx - 8, by - 21, dir, walkStep, t);
       return true;
     default:
       return false;

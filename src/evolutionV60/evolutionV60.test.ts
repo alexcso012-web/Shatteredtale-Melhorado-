@@ -188,6 +188,9 @@ test('Director suppresses duplicate static NPCs when a directed cutscene actor i
   dir.actors.push({
     id: 'toriel_scene',
     sprite: 'toriel',
+    characterId: 'toriel',
+    ownership: 'cutscene',
+    renderState: 'active',
     roomId: 'ruins_home',
     x: 139,
     y: 80,

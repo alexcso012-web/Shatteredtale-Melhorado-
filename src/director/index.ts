@@ -5,10 +5,12 @@
  * departure walks, room transition continuity, and NPC proximity turning.
  */
 import {
+  auditDirectorIntegrity,
   clearDirectorState,
   createDirectorState,
   drainWorldCues,
   endDirectedScene,
+  getCharacterOwner,
   handleRoomTransition,
   hasActiveActor,
   isDialogueLocked,
@@ -103,6 +105,8 @@ export interface STDirectorAPI {
     roomId?: string,
   ) => boolean;
   debugActors: () => ReturnType<typeof getActorDebugList>;
+  getCharacterOwner: (characterId: string, roomId?: string) => ReturnType<typeof getCharacterOwner>;
+  auditIntegrity: () => ReturnType<typeof auditDirectorIntegrity>;
   getAuditStats: () => {
     registeredScenes: number;
     liveOverworldScenes: number;
@@ -115,7 +119,7 @@ export interface STDirectorAPI {
 const state: DirectorState = createDirectorState();
 
 export const STDirector: STDirectorAPI = {
-  version: '6.2-realtime-cinematics',
+  version: '7.0.1-integrity',
   durations: SURPRISE_DURATIONS,
   getDuration(kind: string, fallback: number): number {
     return SURPRISE_DURATIONS[kind] ?? fallback;
@@ -192,6 +196,12 @@ export const STDirector: STDirectorAPI = {
   },
   debugActors() {
     return getActorDebugList(state);
+  },
+  getCharacterOwner(characterId, roomId) {
+    return getCharacterOwner(state, characterId, roomId);
+  },
+  auditIntegrity() {
+    return auditDirectorIntegrity(state);
   },
   getAuditStats() {
     const scenesByRegion: Record<string, number> = {};

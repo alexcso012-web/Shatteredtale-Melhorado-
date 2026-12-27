@@ -187,7 +187,35 @@ function drawFallbackChar(ctx: Ctx, sprite: string, cx: number, feetY: number, f
     r(ctx, x + 6, y + 12, 4, 2, '#e8ecf5');
     return;
   }
-  // Subtle directional marker fallback
+  if (sprite === 'kid' || sprite === 'monster_kid' || sprite === 'kid_monster_npc' || sprite === 'tpv53_kid_npc') {
+    const ky = y + 6;
+    const bounce = Math.abs(Math.sin(t * 6)) > 0.45 ? -1 : 0;
+    // Striped yellow sweater & dino head safety fallback (never a purple rectangle!)
+    r(ctx, x + 5, ky + 12, 2, 3, '#d9a429');
+    r(ctx, x + 9, ky + 12, 2, 3, '#d9a429');
+    r(ctx, x + 4, ky + 7 + bounce, 8, 6, '#e8c23e');
+    r(ctx, x + 4, ky + 10 + bounce, 8, 1, '#9e6224');
+    r(ctx, x + 4, ky + 1 + bounce, 8, 6, '#f5d24e');
+    r(ctx, x + (facing === 'right' ? 1 : 11), ky + 10 + bounce, 3, 2, '#d9a429');
+    r(ctx, x + 6, ky - 1 + bounce, 2, 2, '#d99e1e');
+    r(ctx, x + 9, ky - 1 + bounce, 2, 2, '#d99e1e');
+    if (facing !== 'up') {
+      const eyeOff = facing === 'left' ? -1 : facing === 'right' ? 1 : 0;
+      r(ctx, x + 5 + eyeOff, ky + 3 + bounce, 2, 2, '#110818');
+      r(ctx, x + 9 + eyeOff, ky + 3 + bounce, 2, 2, '#110818');
+    }
+    return;
+  }
+  if (sprite === 'annoying_dog' || sprite === 'dog') {
+    r(ctx, x + 2, y + 10, 12, 7, '#f6f7fb');
+    r(ctx, x + 2, y + 7, 3, 4, '#f6f7fb');
+    r(ctx, x + 11, y + 7, 3, 4, '#f6f7fb');
+    r(ctx, x + 5, y + 12, 1, 1, '#110818');
+    r(ctx, x + 10, y + 12, 1, 1, '#110818');
+    r(ctx, x + 7, y + 14, 2, 1, '#110818');
+    return;
+  }
+  // Subtle directional marker fallback (only reached for truly unknown sprite keys)
   r(ctx, x + 4, y + 4, 8, 12, facing === 'up' ? '#3a3458' : '#7b6fa8');
 }
 
@@ -1065,9 +1093,18 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
     ctx.restore();
   }
 
-  // Pass 2: Actors sorted subtly by Y so overlapping cast members layer naturally
-  const roomActors = state.actors.filter((a) => a.roomId === roomId).sort((a, b) => a.y - b.y);
+  // Pass 2: Actors sorted subtly by Y so overlapping cast members layer naturally.
+  // V7.0.1: Enforce single visual draw per characterId unless `allowDuplicate` is set.
+  const roomActors = state.actors
+    .filter((a) => a.roomId === roomId && !a.done && a.renderState !== 'released')
+    .sort((a, b) => a.y - b.y);
+  const drawnCharIds = new Set<string>();
   for (const a of roomActors) {
+    if (!a.allowDuplicate) {
+      const charKey = a.characterId || a.sprite;
+      if (drawnCharIds.has(charKey)) continue;
+      drawnCharIds.add(charKey);
+    }
     // Optional theatrical spotlight beam (Mettaton, Toriel rescue, dramatic entrances)
     if (a.spotlight && a.alpha > 0.1) {
       ctx.save();
@@ -1242,9 +1279,9 @@ export function hasActiveActorForObject(
   const charKey = NPC_SPRITE_TO_CHAR[obj.sprite];
   if (!charKey) return false;
   for (const a of state.actors) {
-    if (a.done) continue;
+    if (a.done || a.renderState === 'released') continue;
     if (roomId && a.roomId !== roomId) continue;
-    if (a.sprite === charKey) return true;
+    if (a.characterId === charKey || a.sprite === charKey) return true;
   }
   return false;
 }
@@ -1297,16 +1334,24 @@ export function drawObjectWithFacing(
     t,
   );
   if (!drawn) {
-    if (facing === 'down') return false;
     drawFallbackChar(ctx, charKey, obj.x + obj.w / 2, obj.y + obj.h + bob, facing, 0, t);
     return true;
   }
   return drawn;
 }
 
-export function getActorDebugList(state: DirectorState): Pick<ActorState, 'id' | 'x' | 'y' | 'facing' | 'roomId' | 'waypointIdx'>[] {
+export function getActorDebugList(
+  state: DirectorState,
+): Pick<
+  ActorState,
+  'id' | 'characterId' | 'sprite' | 'ownership' | 'renderState' | 'x' | 'y' | 'facing' | 'roomId' | 'waypointIdx'
+>[] {
   return state.actors.map((a) => ({
     id: a.id,
+    characterId: a.characterId,
+    sprite: a.sprite,
+    ownership: a.ownership,
+    renderState: a.renderState,
     x: Math.round(a.x),
     y: Math.round(a.y),
     facing: a.facing,

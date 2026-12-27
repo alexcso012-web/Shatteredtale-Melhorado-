@@ -23,9 +23,9 @@ interface VisualsBridge {
   drawToriel?: (ctx: CanvasRenderingContext2D, x: number, y: number, dir?: string, walk?: number) => void;
   drawBlue?: (ctx: CanvasRenderingContext2D, x: number, y: number, dir?: string, walk?: number, t?: number) => void;
   drawZack?: (ctx: CanvasRenderingContext2D, x: number, y: number, dir?: string, walk?: number, t?: number) => void;
-  drawUndyne?: (ctx: CanvasRenderingContext2D, x: number, y: number, dir?: string, walk?: number, t?: number) => void;
-  drawAlphys?: (ctx: CanvasRenderingContext2D, x: number, y: number, dir?: string, walk?: number, t?: number) => void;
-  drawAsgore?: (ctx: CanvasRenderingContext2D, x: number, y: number, dir?: string, walk?: number, t?: number) => void;
+  drawUndyne?: (ctx: CanvasRenderingContext2D, x: number, y: number, t?: number, dir?: string, walk?: number) => void;
+  drawAlphys?: (ctx: CanvasRenderingContext2D, x: number, y: number, t?: number, dir?: string, walk?: number) => void;
+  drawAsgore?: (ctx: CanvasRenderingContext2D, x: number, y: number, t?: number, dir?: string, walk?: number) => void;
   drawFlowey?: (ctx: CanvasRenderingContext2D, x: number, y: number, t?: number) => void;
 }
 
@@ -260,7 +260,7 @@ export function renderDynamicMenuScene(
   // 4. Cast composition — evolves naturally as characters are spared / befriended!
   // Center-back anchor: Asgore & Asriel (True Pacifist finale!)
   if (u.asgore) {
-    if (v?.drawAsgore) v.drawAsgore(ctx, 184, 164, 'down', 0, t);
+    if (v?.drawAsgore) v.drawAsgore(ctx, 184, 164, t, 'down', 0);
     else drawFallbackChar(ctx, 184, 164, '#6e249c', '#fff6dc', t, 1.1);
   }
   if (u.asriel) {
@@ -299,11 +299,11 @@ export function renderDynamicMenuScene(
 
   // Upper-right & mid-right friends: Undyne, Alphys, Muffet, Mettaton EX
   if (u.undyne) {
-    if (v?.drawUndyne) v.drawUndyne(ctx, 258, 170, 'down', 0, t);
+    if (v?.drawUndyne) v.drawUndyne(ctx, 258, 170, t, 'down', 0);
     else drawFallbackChar(ctx, 258, 170, '#2a5bd7', '#35d1e8', t, 3.1);
   }
   if (u.alphys) {
-    if (v?.drawAlphys) v.drawAlphys(ctx, 198, 181, 'down', 0, t);
+    if (v?.drawAlphys) v.drawAlphys(ctx, 198, 181, t, 'down', 0);
     else drawFallbackChar(ctx, 198, 181, '#f5f2f7', '#ffe04d', t, 3.7);
   }
   if (u.muffet) {

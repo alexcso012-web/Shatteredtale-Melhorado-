@@ -6,6 +6,19 @@
 
 export type Dir = 'down' | 'up' | 'left' | 'right';
 
+export type ActorOwnership = 'director' | 'npc' | 'follower' | 'cutscene';
+
+export type ActorRenderState = 'active' | 'exiting' | 'fading' | 'released';
+
+export interface CharacterInstanceRecord {
+  characterId: string;
+  actorId: string;
+  sourceEventId: string;
+  roomId: string;
+  ownership: ActorOwnership;
+  renderState: ActorRenderState;
+}
+
 export type EmoteKind =
   | '!'
   | '?'
@@ -113,6 +126,11 @@ export interface Waypoint {
 export interface SpawnActorOpts {
   id: string;
   sprite: ActorSprite;
+  /** V7.0.1: Canonical character identity used to prevent duplicate instances per room */
+  characterId?: string;
+  ownership?: ActorOwnership;
+  /** V7.0.1: Explicit opt-in for intentional crowd/echo duplicates using the same sprite */
+  allowDuplicate?: boolean;
   roomId: string;
   x: number;
   y: number;
@@ -139,6 +157,11 @@ export interface SpawnActorOpts {
 export interface ActorState {
   id: string;
   sprite: ActorSprite;
+  /** V7.0.1: Canonical identity, ownership and lifecycle state */
+  characterId: string;
+  ownership: ActorOwnership;
+  renderState: ActorRenderState;
+  allowDuplicate?: boolean;
   roomId: string;
   x: number;
   y: number;
@@ -347,6 +370,8 @@ export interface DirectorState {
   actionLockTimer: number;
   /** V6.2: One-shot world cues consumed by the base game loop */
   pendingWorldCues: string[];
+  /** V7.0.1: Single-source-of-truth active character ownership registry */
+  characterOwners: Record<string, CharacterInstanceRecord>;
   stats: DirectorStats;
 }
 

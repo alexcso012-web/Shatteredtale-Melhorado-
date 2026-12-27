@@ -2268,20 +2268,20 @@ async function main() {
     'v70 render battle graze sparks overlay',
   );
 
-  // 29f. Re-roll Echo Value on full startNewGame reset & reset dialogue pause cleanly
+  // 29f. Re-roll Echo Value on full startNewGame reset & clear STDirector cleanly (V7.0.1)
   html = replaceOnce(
     html,
     `window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.reset(),window.__ST_EVO_V60__.onRoomChange("",this.roomId,w.ctx,w.muted,w.sfxVolume,this.rooms[this.roomId]?.name)),`,
-    `window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.reset(),window.__ST_EVO_V60__.onRoomChange("",this.roomId,w.ctx,w.muted,w.sfxVolume,this.rooms[this.roomId]?.name)),window.__ST_EVO_V70__&&(window.__ST_EVO_V70__.onFullReset(),window.__ST_EVO_V70__.onRoomChange(this.roomId,z(this.flags))),`,
-    'v70 echo value reroll & opening room whisper check on startNewGame',
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll(),window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.reset(),window.__ST_EVO_V60__.onRoomChange("",this.roomId,w.ctx,w.muted,w.sfxVolume,this.rooms[this.roomId]?.name)),window.__ST_EVO_V70__&&(window.__ST_EVO_V70__.onFullReset(),window.__ST_EVO_V70__.onRoomChange(this.roomId,z(this.flags))),`,
+    'v701 clear STDirector + v70 echo value reroll on startNewGame',
   );
 
   fs.writeFileSync(OUT_HTML, html, 'utf8');
-  // Preserve prior versioned deliverables (V5.2–V6.2) untouched! Write new V7.0 standalone HTML.
-  const V70_HTML = path.join(ROOT, 'shatteredtale-refined V7.0.html');
-  fs.writeFileSync(V70_HTML, html, 'utf8');
+  // Preserve prior versioned deliverables (V5.2–V7.0) untouched! Write new V7.0.1 standalone HTML.
+  const V701_HTML = path.join(ROOT, 'shatteredtale-refined V7.0.1.html');
+  fs.writeFileSync(V701_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V70_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB; evoV70 ${(evoV70Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V701_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB; evoV70 ${(evoV70Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 
