@@ -9,7 +9,9 @@ import {
   createDirectorState,
   endDirectedScene,
   handleRoomTransition,
+  hasActiveActor,
   onDialogueLineAdvance,
+  registerLiveAnchor,
   registerRoomNpcAnchors,
   startTorielBasementExit,
   SURPRISE_DURATIONS,
@@ -25,7 +27,7 @@ import {
   getActorDebugList,
 } from './renderer';
 import { DIRECTED_SCENE_LIST } from './scenes';
-import type { DirectorState, EmoteKind, SurpriseKind } from './types';
+import type { ActorSprite, DirectorState, EmoteKind, SurpriseKind } from './types';
 
 export interface STDirectorAPI {
   version: string;
@@ -73,6 +75,8 @@ export interface STDirectorAPI {
     roomId: string,
     objects: ReadonlyArray<{ x: number; y: number; w: number; h: number; sprite: string }>,
   ) => void;
+  registerLiveAnchor: (roomId: string, sprite: ActorSprite, x: number, y: number) => void;
+  hasActiveActor: (sprite: string, roomId?: string) => boolean;
   drawObjectWithFacing: (
     ctx: CanvasRenderingContext2D,
     obj: { id: string; x: number; y: number; w: number; h: number; sprite: string; solid?: boolean },
@@ -93,7 +97,7 @@ export interface STDirectorAPI {
 const state: DirectorState = createDirectorState();
 
 export const STDirector: STDirectorAPI = {
-  version: '6.0-scene-director',
+  version: '6.1-scene-director',
   durations: SURPRISE_DURATIONS,
   getDuration(kind: string, fallback: number): number {
     return SURPRISE_DURATIONS[kind] ?? fallback;
@@ -140,6 +144,12 @@ export const STDirector: STDirectorAPI = {
   },
   registerRoomNpcs(roomId, objects): void {
     registerRoomNpcAnchors(state, roomId, objects);
+  },
+  registerLiveAnchor(roomId, sprite, x, y): void {
+    registerLiveAnchor(state, roomId, sprite, x, y);
+  },
+  hasActiveActor(sprite, roomId): boolean {
+    return hasActiveActor(state, sprite, roomId);
   },
   drawObjectWithFacing(ctx, obj, playerX, playerY, t, roomId): boolean {
     return drawObjectWithFacing(ctx, state, obj, playerX, playerY, t, roomId);

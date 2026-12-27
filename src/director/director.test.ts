@@ -163,17 +163,25 @@ test('V5.7 Toriel pillar reveal peeks, steps closer, waves, and cleans up cleanl
   assert.equal(state.actors.length, 0, 'expected zero leftover actors after scene end');
 });
 
-test('V5.7 Flowey emerges from soil and sinks underground on dialogue beat', () => {
+test('V6.1 Flowey hands off smoothly in ruins_end_flowey and emerges from soil in waterfall_garbage_shore', () => {
   const state = createDirectorState();
   triggerDirectedScene(state, 'flowey_chapter_epilogue', 'ruins_end_flowey', 140, 110);
-  assert.equal(state.actors[0].motion, 'emerge');
-  for (let i = 0; i < 20; i++) updateDirector(state, 0.05);
-  assert.ok(state.actors[0].clipRatio > 0.85);
+  assert.equal(state.actors[0].motion, 'walk');
+  assert.ok(state.actors[0].clipRatio > 0.95, 'expected standing Flowey to avoid double soil-emerge clipping');
+
+  onDialogueLineAdvance(state, 'flowey_chapter_epilogue', 1, 'Flowey', '* Hmph...', 'ruins_end_flowey', 140, 110);
+  assert.equal(state.actors[0].motion, 'hop');
 
   onDialogueLineAdvance(state, 'flowey_chapter_epilogue', 2, 'Flowey', '* Até logo...', 'ruins_end_flowey', 140, 110);
   assert.equal(state.actors[0].motion, 'sink');
   for (let i = 0; i < 45; i++) updateDirector(state, 0.05);
   assert.equal(state.actors.length, 0, 'expected Flowey to sink out completely');
+
+  const shoreState = createDirectorState();
+  triggerDirectedScene(shoreState, 'flowey_waterfall_shore', 'waterfall_garbage_shore', 120, 100);
+  assert.equal(shoreState.actors[0].motion, 'emerge');
+  for (let i = 0; i < 20; i++) updateDirector(shoreState, 0.05);
+  assert.ok(shoreState.actors[0].clipRatio > 0.85, 'expected Flowey to emerge from soil on shore');
 });
 
 test('V5.7 Mettaton entrance uses theatrical spotlight beam and finishes cleanly', () => {

@@ -7,14 +7,13 @@
 import {
   classifyRegion,
   createRegionParticles,
-  drawInteractPrompt,
   drawRegionParticles,
   drawRegionPlaque,
   drawStepPuffs,
-  REGION_META,
+  resolveLocation,
   spawnStepPuff,
   tickAtmosphere,
-  triggerRegionPlaque,
+  triggerLocationPlaque,
 } from './atmosphere';
 import {
   playAmbiencePulse,
@@ -38,6 +37,7 @@ function createInitialState(): EvoV60State {
   return {
     currentRegion: 'ruins',
     currentRoom: '',
+    currentGroupKey: '',
     stepAccum: 0,
     stepAlt: false,
     ambienceTimer: 0,
@@ -65,6 +65,7 @@ const state: EvoV60State = createInitialState();
 export interface STEvolutionV60API {
   version: string;
   classifyRegion: (roomId: string) => RegionId;
+  resolveLocation: typeof resolveLocation;
   reset: () => void;
   onRoomChange: (
     fromRoom: string,
@@ -72,6 +73,7 @@ export interface STEvolutionV60API {
     ctx: AudioContext | null | undefined,
     muted: boolean,
     sfxVolume: number,
+    roomName?: string,
   ) => void;
   onPlayerStep: (
     roomId: string,
@@ -89,6 +91,7 @@ export interface STEvolutionV60API {
     ctx: AudioContext | null | undefined,
     muted: boolean,
     musicVolume: number,
+    suppressAmbience?: boolean,
   ) => void;
   renderWorldOverlay: (
     ctx: CanvasRenderingContext2D,
@@ -123,28 +126,30 @@ export interface STEvolutionV60API {
 }
 
 export const STEvolutionV60: STEvolutionV60API = {
-  version: '6.0-evolution',
+  version: '6.1-evolution',
   classifyRegion,
+  resolveLocation,
 
   reset(): void {
     const fresh = createInitialState();
     Object.assign(state, fresh);
   },
 
-  onRoomChange(fromRoom, toRoom, audioCtx, muted, sfxVolume): void {
+  onRoomChange(fromRoom, toRoom, audioCtx, muted, sfxVolume, roomName): void {
     if (!toRoom) return;
-    const prevRegion = fromRoom ? classifyRegion(fromRoom) : state.currentRegion;
-    const nextRegion = classifyRegion(toRoom);
+    const prevGroup = state.currentGroupKey;
+    const loc = resolveLocation(toRoom, roomName);
     state.currentRoom = toRoom;
-    state.currentRegion = nextRegion;
+    state.currentRegion = loc.region;
+    state.currentGroupKey = loc.groupKey;
     state.stepPuffs = [];
     state.stepAccum = 0;
 
     if (fromRoom && fromRoom !== toRoom) {
-      playDoorSfx(audioCtx, muted, sfxVolume, REGION_META[nextRegion].doorMaterial);
+      playDoorSfx(audioCtx, muted, sfxVolume, loc.doorMaterial);
     }
-    if (!fromRoom || prevRegion !== nextRegion) {
-      triggerRegionPlaque(state, nextRegion);
+    if (!fromRoom || prevGroup !== loc.groupKey) {
+      triggerLocationPlaque(state, loc);
     }
   },
 
@@ -160,10 +165,10 @@ export const STEvolutionV60: STEvolutionV60API = {
     }
   },
 
-  tickWorld(dt, roomId, mode, audioCtx, muted, musicVolume): void {
-    if (mode === 'paused' || mode === 'title' || mode === 'gameover') return;
+  tickWorld(dt, roomId, mode, audioCtx, muted, musicVolume, suppressAmbience = false): void {
+    if (mode === 'paused' || mode === 'title' || mode === 'gameover' || mode === 'chapter_end') return;
     tickAtmosphere(state, dt, roomId);
-    if (mode === 'overworld') {
+    if (mode === 'overworld' && !suppressAmbience) {
       const region = classifyRegion(roomId);
       state.ambienceTimer += Math.max(0, Math.min(0.05, dt));
       if (state.ambienceTimer >= state.ambienceCooldown) {
@@ -174,13 +179,12 @@ export const STEvolutionV60: STEvolutionV60API = {
     }
   },
 
-  renderWorldOverlay(ctx, roomId, camX, camY, isGenocide, nearestInteract, mode, t): void {
+  renderWorldOverlay(ctx, roomId, camX, camY, isGenocide): void {
+    // V6.1 Root-Cause Fix (Bug A): Do NOT draw a second [Z] interact prompt here!
+    // The canonical interaction prompt is already rendered once by base `np()` -> `STVisuals.drawInteractPrompt`.
     const region = classifyRegion(roomId);
     drawStepPuffs(ctx, state, camX, camY);
     drawRegionParticles(ctx, state, region, isGenocide);
-    if (mode === 'overworld' && nearestInteract) {
-      drawInteractPrompt(ctx, nearestInteract.x - camX, nearestInteract.y - camY, t);
-    }
     drawRegionPlaque(ctx, state);
   },
 

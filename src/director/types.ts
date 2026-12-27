@@ -84,6 +84,10 @@ export interface Waypoint {
   silhouette?: number;
   targetAlpha?: number;
   wave?: boolean;
+  /** V6.1: Follow another active actor dynamically during real-time cutscenes */
+  followActorId?: string;
+  followOffsetX?: number;
+  followOffsetY?: number;
 }
 
 export interface SpawnActorOpts {

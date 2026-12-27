@@ -140,7 +140,7 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
     eventId: 'flowey_chapter_epilogue',
     region: 'ruins',
     rooms: ['ruins_end_flowey'],
-    note: 'Flowey emerge da terra com sorriso travesso e afunda de volta no solo',
+    note: 'Flowey continua suavemente da posição real em (152,100), salta na fala e afunda no solo no final',
     actors: [
       {
         id: 'flowey_epilogue',
@@ -148,13 +148,11 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
         offsetX: 0,
         offsetY: -28,
         facing: 'down',
-        motion: 'emerge',
-        initialEmote: '!',
-        initialEmoteDuration: 0.7,
+        motion: 'walk',
         maxAge: 14,
         holdOnEnd: true,
         waypoints: [
-          { x: 0, y: -26, speed: 18, pause: 1.0, face: 'down', motion: 'emerge', relToPlayer: true },
+          { x: 152, y: 100, speed: 24, pause: 0.35, face: 'down' },
         ],
       },
     ],
@@ -259,7 +257,7 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
   tpv53_event_mylady_cat: {
     eventId: 'tpv53_event_mylady_cat',
     region: 'snowdin',
-    rooms: ['snowdin_town', 'mylady_living'],
+    rooms: ['snowdin_secret_glade', 'mylady_living', 'snowdin_town'],
     note: 'My Lady acena sorrindo sob a auréola dourada enquanto a Gata Preta salta ao lado',
     actors: [
       {

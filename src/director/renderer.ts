@@ -126,25 +126,30 @@ function drawFallbackChar(ctx: Ctx, sprite: string, cx: number, feetY: number, f
     return;
   }
   if (sprite === 'mylady') {
-    // Golden halo above head
-    r(ctx, x + 3, y - 4, 10, 2, '#ffe44d');
-    r(ctx, x + 5, y - 5, 6, 1, '#fff5a6');
-    r(ctx, x + 3, y, 10, 9, '#f2d9b6');
-    r(ctx, x + 2, y, 12, 3, '#3c2552');
-    r(ctx, x + 5, y + 4, 2, 2, '#2c173d');
-    r(ctx, x + 9, y + 4, 2, 2, '#2c173d');
-    r(ctx, x + 2, y + 9, 12, 12, '#623b91');
-    r(ctx, x + 5, y + 9, 6, 10, '#fff2c2');
+    const haloY = y - 3 + Math.round(Math.sin(t * 2.6) * 0.7);
+    // Golden halo matching canonical CHAR.mylady
+    r(ctx, x + 3, haloY, 10, 2, '#ffe875');
+    r(ctx, x + 5, haloY - 1, 6, 1, '#fffbe0');
+    r(ctx, x + 3, y, 10, 8, '#f7d8c2');
+    r(ctx, x + 2, y, 12, 3, '#45285e');
+    r(ctx, x + 2, y + 2, 2, 6, '#45285e');
+    r(ctx, x + 12, y + 2, 2, 6, '#45285e');
+    r(ctx, x + 5, y + 4, 2, 2, '#110818');
+    r(ctx, x + 9, y + 4, 2, 2, '#110818');
+    r(ctx, x + 2, y + 9, 12, 10, '#a83c72');
+    r(ctx, x + 6, y + 9, 4, 8, '#f5d2e4');
+    r(ctx, x + 4, y + 12, 8, 1, '#f7d254');
     return;
   }
   if (sprite === 'black_cat') {
     const by = y + 9;
-    r(ctx, x + 3, by, 10, 8, '#171121');
-    r(ctx, x + 3, by - 2, 2, 3, '#171121');
-    r(ctx, x + 11, by - 2, 2, 3, '#171121');
-    r(ctx, x + 5, by + 2, 2, 2, '#ffe44d');
-    r(ctx, x + 9, by + 2, 2, 2, '#ffe44d');
-    r(ctx, x + 12, by + 4 + Math.round(Math.sin(t * 5)), 3, 2, '#271c36');
+    r(ctx, x + 3, by, 10, 8, '#181424');
+    r(ctx, x + 3, by + 4, 10, 2, '#d93d5a');
+    r(ctx, x + 3, by - 2, 2, 3, '#181424');
+    r(ctx, x + 11, by - 2, 2, 3, '#181424');
+    r(ctx, x + 5, by + 2, 2, 2, '#ffd94a');
+    r(ctx, x + 9, by + 2, 2, 2, '#ffd94a');
+    r(ctx, x + 12, by + 4 + Math.round(Math.sin(t * 5)), 3, 2, '#1d1629');
     r(ctx, x + 4, by + 8, 2, 4, '#110818');
     r(ctx, x + 10, by + 8, 2, 4, '#110818');
     return;
@@ -709,7 +714,7 @@ export function drawSurpriseScene(
         }
         const torT = easeOutCubic(clamp01((p - 0.42) / 0.36));
         const torX = Math.round(lerp(36, 160, torT));
-        vis.drawToriel(ctx, torX, 102, 'right', torT < 0.98 ? torT * 14 : 0);
+        vis.drawToriel(ctx, torX, 102, 'right', torT < 0.98 ? torT * 14 : 0, t);
         vis.drawAlphys(ctx, 44, 103, t);
         vis.drawUndyne(ctx, 68, 101, t);
         vis.drawBlue(ctx, 90, 103, 'right', 0, t);
@@ -887,7 +892,7 @@ export function drawTorielRescueScene(ctx: Ctx, progress: number, t: number): bo
     const torT = easeOutCubic(clamp01((p - 0.34) / 0.58));
     const torX = Math.round(lerp(316, 188, torT));
     drawSoftGlow(ctx, torX + 9, 98, 22, `rgba(255, 200, 110, ${0.28 * torT})`);
-    vis.drawToriel(ctx, torX, 82, 'left', torT < 0.96 ? torT * 16 : 0);
+    vis.drawToriel(ctx, torX, 82, 'left', torT < 0.96 ? torT * 16 : 0, t);
     if (p > 0.8) {
       drawEmoteBubble(ctx, torX + 9, 78, 'heart', p - 0.8, t);
     }

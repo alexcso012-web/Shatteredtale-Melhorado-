@@ -5,6 +5,7 @@
  * V4.2 (now without the generic plastic bevel!) for minor remaining props.
  */
 import { CHAR, OUTLINE } from './palette';
+import { drawMyLady } from './overworldSprites';
 import {
   Ctx,
   drawSparkle,
@@ -184,16 +185,7 @@ export function drawObject(ctx: Ctx, obj: GameObj, t: number): boolean {
     }
 
     case 'mylady_npc': {
-      const bob = Math.round(Math.sin(t * 2.5) * 0.6);
-      shadow(ctx, rx + 8, ry + 18, 6, 2, 0.34);
-      // Halo!
-      outlinedEllipse(ctx, rx + 8, ry - 2 + bob, 4.5, 1.5, '#ffe875', '#b88414');
-      outlineRect(ctx, rx + 4, ry + 8 + bob, 8, 10, CHAR.mylady.dress, OUTLINE.dark);
-      rect(ctx, rx + 7, ry + 9 + bob, 2, 7, '#f5d2e4');
-      outlinedEllipse(ctx, rx + 8, ry + 4 + bob, 4.5, 4.2, CHAR.mylady.skin, OUTLINE.dark);
-      rect(ctx, rx + 4, ry + bob, 8, 3, CHAR.mylady.hair);
-      px(ctx, rx + 6, ry + 4 + bob, OUTLINE.dark);
-      px(ctx, rx + 10, ry + 4 + bob, OUTLINE.dark);
+      drawMyLady(ctx, rx + w / 2 - 8, ry + h - 19, 'down', 0, t);
       return true;
     }
 

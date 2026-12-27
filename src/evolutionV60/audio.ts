@@ -51,7 +51,12 @@ export function getFootstepParams(region: RegionId, alt: boolean, jitter = 0): F
     case 'core':
       return { freq: 230 * altMul * j, endFreq: 120 * j, dur: 0.042, gain: 0.024, type: 'triangle', noiseGain: 0.014, filterFreq: 2600 };
     case 'home':
+    case 'mylady_house':
       return { freq: 132 * altMul * j, endFreq: 84 * j, dur: 0.046, gain: 0.024, type: 'triangle', noiseGain: 0.01, filterFreq: 780 };
+    case 'vila_fds':
+      return { freq: 152 * altMul * j, endFreq: 92 * j, dur: 0.05, gain: 0.02, type: 'triangle', noiseGain: 0.022, filterFreq: 1320 };
+    case 'gaster_limbo':
+      return { freq: 118 * altMul * j, endFreq: 68 * j, dur: 0.064, gain: 0.016, type: 'sine', noiseGain: 0.01, filterFreq: 900 };
     case 'judgement':
     case 'new_home':
       return { freq: 195 * altMul * j, endFreq: 110 * j, dur: 0.052, gain: 0.022, type: 'sine', noiseGain: 0.012, filterFreq: 1400 };

@@ -32,7 +32,7 @@ export default function App() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'shatteredtale-refined V6.0.html';
+      a.download = 'shatteredtale-refined V6.1.html';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -49,7 +49,7 @@ export default function App() {
       <iframe
         ref={iframeRef}
         src={src}
-        title="Shatteredtale V6.0 — Edição Evoluída"
+        title="Shatteredtale V6.1 — Edição Auditada e Evoluída"
         className="block h-full w-full border-0"
         allow="autoplay; fullscreen"
       />
@@ -58,11 +58,11 @@ export default function App() {
           type="button"
           onClick={handleDownloadV58}
           disabled={downloading}
-          title="Baixar shatteredtale-refined V6.0.html completo"
+          title="Baixar shatteredtale-refined V6.1.html completo"
           className="flex items-center gap-1.5 rounded-md border border-[#5f3b86]/70 bg-[#140b21]/85 px-2.5 py-1.5 text-[11px] font-medium text-[#e9ddff] opacity-75 shadow-lg backdrop-blur-sm transition hover:border-[#9e71d4] hover:opacity-100 focus:outline-none focus-visible:opacity-100 disabled:opacity-40"
         >
           <Download className="h-3.5 w-3.5" />
-          <span>{downloading ? 'Preparando...' : 'Baixar V6.0.html'}</span>
+          <span>{downloading ? 'Preparando...' : 'Baixar V6.1.html'}</span>
         </button>
         {downloadError && (
           <span className="rounded bg-[#3b0f1b]/95 px-2 py-0.5 text-[10px] text-[#ffd4de] shadow">

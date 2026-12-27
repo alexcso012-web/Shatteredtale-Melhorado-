@@ -3,7 +3,7 @@
  * Undertale-style Region Arrival Plaque, and subtle [Z] interactable prompt.
  * Purely visual — zero collision, trigger, or gameplay state changes.
  */
-import type { AmbienceParticle, EvoV60State, RegionId, RegionMeta, StepPuff } from './types';
+import type { AmbienceParticle, EvoV60State, RegionId, RegionMeta, ResolvedLocation, StepPuff } from './types';
 
 export const REGION_META: Readonly<Record<RegionId, RegionMeta>> = {
   ruins: {
@@ -27,6 +27,28 @@ export const REGION_META: Readonly<Record<RegionId, RegionMeta>> = {
     stepColor: '#f0cfa0',
     particleColor: '#ffd485',
     particleAlt: '#ff8a4c',
+  },
+  vila_fds: {
+    id: 'vila_fds',
+    label: 'VILA FDS',
+    subtitle: 'Bairro acolhedor escondido entre ruínas',
+    accent: '#8de6a2',
+    bg: 'rgba(14, 28, 22, 0.90)',
+    doorMaterial: 'wood',
+    stepColor: '#c4e8c4',
+    particleColor: '#9ef2b4',
+    particleAlt: '#ffe9a6',
+  },
+  mylady_house: {
+    id: 'mylady_house',
+    label: 'CASA DE MY LADY',
+    subtitle: 'Acolhimento suave e luz dourada',
+    accent: '#f7b2d9',
+    bg: 'rgba(34, 16, 30, 0.90)',
+    doorMaterial: 'wood',
+    stepColor: '#f5d2e4',
+    particleColor: '#ffe875',
+    particleAlt: '#f7b2d9',
   },
   snowdin: {
     id: 'snowdin',
@@ -105,6 +127,17 @@ export const REGION_META: Readonly<Record<RegionId, RegionMeta>> = {
     particleColor: '#88e09a',
     particleAlt: '#d4f5dc',
   },
+  gaster_limbo: {
+    id: 'gaster_limbo',
+    label: '???',
+    subtitle: 'Limbo do código',
+    accent: '#c48aff',
+    bg: 'rgba(8, 6, 14, 0.94)',
+    doorMaterial: 'void',
+    stepColor: '#d0b8f0',
+    particleColor: '#a65be8',
+    particleAlt: '#f0e8ff',
+  },
   surface: {
     id: 'surface',
     label: 'SUPERFÍCIE',
@@ -132,17 +165,230 @@ export const REGION_META: Readonly<Record<RegionId, RegionMeta>> = {
 export function classifyRegion(roomId: string): RegionId {
   if (!roomId) return 'unknown';
   const r = roomId.toLowerCase();
+  if (r.startsWith('gaster_')) return 'gaster_limbo';
   if (r.startsWith('true_lab_')) return 'truelab';
   if (r.includes('judgement') || r.includes('last_corridor')) return 'judgement';
   if (r.includes('surface') || r.includes('overlook')) return 'surface';
   if (r.startsWith('new_home') || r.includes('throne_room') || r.includes('barrier_room')) return 'new_home';
+  if (r === 'vila_fds' || r.startsWith('vila_house_')) return 'vila_fds';
+  if (r.startsWith('mylady_')) return 'mylady_house';
   if (r.startsWith('toriel_home') || r.includes('home_kitchen') || r.includes('home_living') || r.includes('home_hall') || r.includes('frisk_room') || r.includes('toriel_room')) return 'home';
-  if (r.startsWith('snowdin_') || r === 'vila_fds' || r.includes('grillby')) return 'snowdin';
+  if (r.startsWith('snowdin_') || r.includes('grillby')) return 'snowdin';
   if (r.startsWith('waterfall_')) return 'waterfall';
-  if (r.startsWith('hotland_')) return 'hotland';
+  if (r.startsWith('hotland_') || r.startsWith('mtt_resort_')) return 'hotland';
   if (r.startsWith('core_')) return 'core';
   if (r.startsWith('ruins_') || r.includes('flower_bed')) return 'ruins';
   return 'unknown';
+}
+
+/**
+ * V6.1 Root-Cause Fix for Wrong Location Names:
+ * Resolves exact display label, subtitle, and deduplication `groupKey` from
+ * `roomId` + real `roomName` so locations like "Vila FDS", "Casa de My Lady",
+ * "Grillby's", "Além do Portão", "Clareira Oculta", and "Vila da Temmie"
+ * NEVER display the wrong parent region name (like "SNOWDIN").
+ */
+export function resolveLocation(roomId: string, roomName?: string): ResolvedLocation {
+  const r = (roomId || '').toLowerCase();
+  const region = classifyRegion(r);
+  const meta = REGION_META[region];
+
+  if (r === 'vila_fds' || r.startsWith('vila_house_')) {
+    const sub = roomName && roomName.includes('—') ? roomName.split('—')[1].trim() : meta.subtitle;
+    return {
+      groupKey: 'vila_fds',
+      region: 'vila_fds',
+      label: 'VILA FDS',
+      subtitle: sub || meta.subtitle,
+      accent: meta.accent,
+      bg: meta.bg,
+      doorMaterial: 'wood',
+    };
+  }
+  if (r.startsWith('mylady_')) {
+    return {
+      groupKey: 'mylady_house',
+      region: 'mylady_house',
+      label: 'CASA DE MY LADY',
+      subtitle: meta.subtitle,
+      accent: meta.accent,
+      bg: meta.bg,
+      doorMaterial: 'wood',
+    };
+  }
+  if (r === 'gaster_limbo') {
+    return {
+      groupKey: 'gaster_limbo',
+      region: 'gaster_limbo',
+      label: 'LIMBO DO CÓDIGO',
+      subtitle: '???',
+      accent: meta.accent,
+      bg: meta.bg,
+      doorMaterial: 'void',
+    };
+  }
+  if (r === 'ruins_end_flowey') {
+    return {
+      groupKey: 'ruins_end_flowey',
+      region: 'ruins',
+      label: 'ALÉM DO PORTÃO',
+      subtitle: 'Uma flor espera à frente',
+      accent: meta.accent,
+      bg: meta.bg,
+      doorMaterial: 'stone',
+    };
+  }
+  if (r === 'ruins_tree_courtyard') {
+    return {
+      groupKey: 'ruins_tree_courtyard',
+      region: 'ruins',
+      label: 'PÁTIO DA TORIEL',
+      subtitle: 'Árvore antiga sob as ruínas',
+      accent: meta.accent,
+      bg: meta.bg,
+      doorMaterial: 'stone',
+    };
+  }
+  if (r === 'snowdin_secret_glade') {
+    return {
+      groupKey: 'snowdin_secret_glade',
+      region: 'snowdin',
+      label: 'CLAREIRA OCULTA',
+      subtitle: 'Snowdin — Recanto silencioso',
+      accent: meta.accent,
+      bg: meta.bg,
+      doorMaterial: 'snow',
+    };
+  }
+  if (r === 'snowdin_brothers_house') {
+    return {
+      groupKey: 'snowdin_brothers_house',
+      region: 'snowdin',
+      label: 'CASA DE BLUE & ZACK',
+      subtitle: 'Meia-noite quente na neve',
+      accent: '#9ee2ff',
+      bg: 'rgba(18, 26, 46, 0.90)',
+      doorMaterial: 'wood',
+    };
+  }
+  if (r === 'snowdin_grillbys') {
+    return {
+      groupKey: 'snowdin_grillbys',
+      region: 'snowdin',
+      label: "GRILLBY'S",
+      subtitle: 'Calor e conversa tranquila',
+      accent: '#ffad52',
+      bg: 'rgba(38, 18, 12, 0.92)',
+      doorMaterial: 'wood',
+    };
+  }
+  if (r === 'snowdin_library' || r === 'snowdin_shop' || r === 'snowdin_inn') {
+    const labelMap: Record<string, string> = {
+      snowdin_library: 'BIBLIOTECA',
+      snowdin_shop: 'LOJA DE SNOWDIN',
+      snowdin_inn: 'POUSADA NEVADO',
+    };
+    return {
+      groupKey: r,
+      region: 'snowdin',
+      label: labelMap[r],
+      subtitle: 'Snowdin',
+      accent: meta.accent,
+      bg: meta.bg,
+      doorMaterial: 'wood',
+    };
+  }
+  if (r === 'waterfall_temmie_village') {
+    return {
+      groupKey: 'waterfall_temmie_village',
+      region: 'waterfall',
+      label: 'VILA DA TEMMIE',
+      subtitle: 'hOI!! bem-vindo!',
+      accent: '#a8e6ff',
+      bg: meta.bg,
+      doorMaterial: 'water',
+    };
+  }
+  if (r.startsWith('waterfall_undyne_')) {
+    return {
+      groupKey: 'waterfall_undyne_house',
+      region: 'waterfall',
+      label: 'CASA DE UNDYNE',
+      subtitle: 'Cheiro de treino e macarrão',
+      accent: '#ff6e5e',
+      bg: 'rgba(16, 22, 42, 0.90)',
+      doorMaterial: 'wood',
+    };
+  }
+  if (r === 'waterfall_napsta_house' || r === 'waterfall_blook_acres') {
+    return {
+      groupKey: 'waterfall_blook',
+      region: 'waterfall',
+      label: r === 'waterfall_napsta_house' ? 'CASA DO NAPSTABLOOK' : 'BLOOK ACRES',
+      subtitle: 'Waterfall',
+      accent: '#a8d4ff',
+      bg: meta.bg,
+      doorMaterial: 'wood',
+    };
+  }
+  if (r === 'hotland_lab' || r === 'hotland_lab_annex') {
+    return {
+      groupKey: 'hotland_lab',
+      region: 'hotland',
+      label: 'LABORATÓRIO DA ALPHYS',
+      subtitle: 'Monitores e café frio',
+      accent: '#ffd86b',
+      bg: 'rgba(18, 24, 34, 0.92)',
+      doorMaterial: 'metal',
+    };
+  }
+  if (r === 'hotland_art_club') {
+    return {
+      groupKey: 'hotland_art_club',
+      region: 'hotland',
+      label: 'CLUBE DE ARTE',
+      subtitle: 'Hotland',
+      accent: '#ff96d1',
+      bg: meta.bg,
+      doorMaterial: 'metal',
+    };
+  }
+  if (r.startsWith('mtt_resort_')) {
+    return {
+      groupKey: 'mtt_resort',
+      region: 'hotland',
+      label: 'MTT RESORT',
+      subtitle: 'Mármore, neon e glamour',
+      accent: '#ff66c4',
+      bg: 'rgba(34, 14, 36, 0.92)',
+      doorMaterial: 'glass',
+    };
+  }
+
+  // Default: use canonical region metadata, but if roomId is unknown and roomName exists, display roomName cleanly
+  if (region === 'unknown' && roomName) {
+    const clean = roomName.split('—')[0].trim().toUpperCase().slice(0, 24);
+    const sub = roomName.includes('—') ? roomName.split('—')[1].trim().slice(0, 32) : '';
+    return {
+      groupKey: clean || r,
+      region,
+      label: clean || meta.label,
+      subtitle: sub,
+      accent: meta.accent,
+      bg: meta.bg,
+      doorMaterial: meta.doorMaterial,
+    };
+  }
+
+  return {
+    groupKey: region,
+    region,
+    label: meta.label,
+    subtitle: meta.subtitle,
+    accent: meta.accent,
+    bg: meta.bg,
+    doorMaterial: meta.doorMaterial,
+  };
 }
 
 export function createRegionParticles(region: RegionId, count = 18): AmbienceParticle[] {
@@ -186,11 +432,21 @@ export function createRegionParticles(region: RegionId, count = 18): AmbiencePar
       vy = -4 + (i % 2) * 2;
       size = i % 4 === 0 ? 2 : 1;
       alpha = 0.34;
-    } else if (region === 'home') {
+    } else if (region === 'home' || region === 'mylady_house') {
       vx = Math.sin(i) * 2;
       vy = -7 - (i % 3);
       size = 1;
       alpha = 0.3;
+    } else if (region === 'vila_fds') {
+      vx = 4 + (i % 3);
+      vy = -3 + (i % 2) * 2;
+      size = i % 5 === 0 ? 2 : 1;
+      alpha = 0.3;
+    } else if (region === 'gaster_limbo') {
+      vx = (i % 2 === 0 ? 1 : -1) * (1 + (i % 2));
+      vy = (i % 2 === 0 ? -2 : 2);
+      size = 1;
+      alpha = 0.2;
     } else {
       vx = 2 + (seed - 0.5) * 4;
       vy = -3 - (i % 3);
@@ -221,6 +477,20 @@ export function spawnStepPuff(state: EvoV60State, x: number, y: number, region: 
   if (state.stepPuffs.length > 28) {
     state.stepPuffs.splice(0, state.stepPuffs.length - 28);
   }
+}
+
+export function triggerLocationPlaque(state: EvoV60State, loc: ResolvedLocation): boolean {
+  if (loc.region === 'unknown' && !loc.label) return false;
+  state.plaque = {
+    regionId: loc.region,
+    label: loc.label,
+    subtitle: loc.subtitle,
+    accent: loc.accent,
+    bg: loc.bg,
+    timer: 0,
+    duration: 2.35,
+  };
+  return true;
 }
 
 export function triggerRegionPlaque(state: EvoV60State, region: RegionId): boolean {

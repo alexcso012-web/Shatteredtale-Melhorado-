@@ -7,6 +7,8 @@
 export type RegionId =
   | 'ruins'
   | 'home'
+  | 'vila_fds'
+  | 'mylady_house'
   | 'snowdin'
   | 'waterfall'
   | 'hotland'
@@ -14,8 +16,19 @@ export type RegionId =
   | 'new_home'
   | 'judgement'
   | 'truelab'
+  | 'gaster_limbo'
   | 'surface'
   | 'unknown';
+
+export interface ResolvedLocation {
+  groupKey: string;
+  region: RegionId;
+  label: string;
+  subtitle: string;
+  accent: string;
+  bg: string;
+  doorMaterial: DoorMaterial;
+}
 
 export type DoorMaterial = 'stone' | 'wood' | 'snow' | 'water' | 'metal' | 'glass' | 'void';
 
@@ -100,6 +113,7 @@ export interface ArenaMoodParticle {
 export interface EvoV60State {
   currentRegion: RegionId;
   currentRoom: string;
+  currentGroupKey: string;
   stepAccum: number;
   stepAlt: boolean;
   ambienceTimer: number;

@@ -117,49 +117,47 @@ export function drawCustomObject(
   if (obj.sprite === 'tpv53_mylady_npc') {
     const x = Math.round(obj.x);
     const y = Math.round(obj.y);
-    const bob = Math.sin(totalTime * 2.8) * 1.1;
+    const w = obj.w ?? 20;
+    const h = obj.h ?? 22;
+    const vis = typeof window !== 'undefined'
+      ? (window as unknown as { __ST_VISUALS__?: { drawMyLady?: (c: CanvasRenderingContext2D, ox: number, oy: number, dir?: string, wp?: number, t?: number) => void } }).__ST_VISUALS__
+      : undefined;
+    if (vis && typeof vis.drawMyLady === 'function') {
+      vis.drawMyLady(ctx, x + w / 2 - 8, y + h - 19, 'down', 0, totalTime);
+      return true;
+    }
+    const bob = Math.sin(totalTime * 2.4) > 0.55 ? -1 : 0;
     ctx.save();
-    // Soft shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
     ctx.beginPath();
-    ctx.ellipse(x + 12, y + 22, 8, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 8, y + 19, 6, 2.2, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Warm golden halo glow
-    const haloGrad = ctx.createRadialGradient(x + 12, y + 1 + bob, 1, x + 12, y + 1 + bob, 12);
-    haloGrad.addColorStop(0, 'rgba(255,224,102,0.85)');
-    haloGrad.addColorStop(1, 'rgba(255,224,102,0)');
-    ctx.fillStyle = haloGrad;
+    // Canonical golden halo
+    ctx.strokeStyle = '#b88414';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(x + 12, y + 1 + bob, 12, 0, Math.PI * 2);
+    ctx.ellipse(x + 8, y - 2 + bob, 4.8, 1.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffe875';
     ctx.fill();
-    // Coat / sweater
-    ctx.fillStyle = '#a83c5e';
-    ctx.fillRect(x + 6, y + 11 + bob, 12, 9);
-    // Warm cream scarf
-    ctx.fillStyle = '#f5e1c0';
-    ctx.fillRect(x + 5, y + 10 + bob, 14, 3);
-    // Head
-    ctx.fillStyle = '#ffe0c2';
-    ctx.fillRect(x + 7, y + 3 + bob, 10, 8);
-    // Hair
-    ctx.fillStyle = '#3b2421';
-    ctx.fillRect(x + 6, y + 2 + bob, 12, 3);
-    ctx.fillRect(x + 6, y + 4 + bob, 2, 6);
-    ctx.fillRect(x + 16, y + 4 + bob, 2, 6);
-    // Gentle eyes
-    ctx.fillStyle = '#241414';
-    ctx.fillRect(x + 9, y + 6 + bob, 2, 2);
-    ctx.fillRect(x + 13, y + 6 + bob, 2, 2);
-    // Boots
-    ctx.fillStyle = '#2b1b1d';
-    ctx.fillRect(x + 7, y + 20, 4, 3);
-    ctx.fillRect(x + 13, y + 20, 4, 3);
-    // Golden halo ring
-    ctx.strokeStyle = '#ffe46b';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(x + 12, y - 1 + bob, 6, 2, 0, 0, Math.PI * 2);
     ctx.stroke();
+    // Canonical rose-berry dress + cream panel + golden sash
+    ctx.fillStyle = '#a83c72';
+    ctx.fillRect(x + 3, y + 8 + bob, 10, 9);
+    ctx.fillStyle = '#f5d2e4';
+    ctx.fillRect(x + 6, y + 8 + bob, 4, 7);
+    ctx.fillStyle = '#f7d254';
+    ctx.fillRect(x + 4, y + 11 + bob, 8, 1);
+    // Warm skin & plum hair
+    ctx.fillStyle = '#f7d8c2';
+    ctx.fillRect(x + 4, y + 1 + bob, 8, 7);
+    ctx.fillStyle = '#45285e';
+    ctx.fillRect(x + 3, y + bob, 10, 3);
+    ctx.fillRect(x + 2, y + 2 + bob, 2, 7);
+    ctx.fillRect(x + 12, y + 2 + bob, 2, 7);
+    // Gentle eyes
+    ctx.fillStyle = '#110818';
+    ctx.fillRect(x + 5, y + 4 + bob, 2, 2);
+    ctx.fillRect(x + 9, y + 4 + bob, 2, 2);
     ctx.restore();
     return true;
   }
@@ -167,36 +165,39 @@ export function drawCustomObject(
   if (obj.sprite === 'tpv53_black_cat_npc') {
     const x = Math.round(obj.x);
     const y = Math.round(obj.y);
-    const tail = Math.sin(totalTime * 4.2) * 3;
+    const w = obj.w ?? 18;
+    const h = obj.h ?? 16;
+    const vis = typeof window !== 'undefined'
+      ? (window as unknown as { __ST_VISUALS__?: { drawBlackCat?: (c: CanvasRenderingContext2D, ox: number, oy: number, dir?: string, wp?: number, t?: number) => void } }).__ST_VISUALS__
+      : undefined;
+    if (vis && typeof vis.drawBlackCat === 'function') {
+      vis.drawBlackCat(ctx, x + w / 2 - 8, y + h - 15, 'down', 0, totalTime);
+      return true;
+    }
+    const tail = Math.sin(totalTime * 4.2) * 2;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.34)';
     ctx.beginPath();
-    ctx.ellipse(x + 9, y + 14, 7, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 8, y + 15, 5.5, 2, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Tail
-    ctx.strokeStyle = '#151520';
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#181424';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(x + 13, y + 11);
-    ctx.quadraticCurveTo(x + 18, y + 7 + tail, x + 15, y + 2 + tail * 0.6);
+    ctx.moveTo(x + 12, y + 10);
+    ctx.quadraticCurveTo(x + 17, y + 6 + tail, x + 14, y + 2 + tail * 0.5);
     ctx.stroke();
-    // Body
-    ctx.fillStyle = '#11111a';
-    ctx.fillRect(x + 4, y + 7, 10, 7);
-    // Red stolen scarf ribbon
-    ctx.fillStyle = '#e0485e';
-    ctx.fillRect(x + 4, y + 7, 9, 2);
-    // Head
-    ctx.fillStyle = '#11111a';
-    ctx.fillRect(x + 4, y + 2, 9, 6);
-    // Ears
-    ctx.fillRect(x + 4, y, 2, 3);
+    ctx.fillStyle = '#181424';
+    ctx.fillRect(x + 3, y + 7, 10, 6);
+    ctx.fillStyle = '#d93d5a';
+    ctx.fillRect(x + 3, y + 7, 10, 2);
+    ctx.fillStyle = '#1b1629';
+    ctx.fillRect(x + 4, y + 2, 8, 5);
+    ctx.fillRect(x + 3, y, 2, 3);
     ctx.fillRect(x + 11, y, 2, 3);
-    // Bright golden eyes (slow blink!)
     const blink = Math.sin(totalTime * 1.1) > 0.94;
-    ctx.fillStyle = blink ? '#3b3348' : '#ffd94a';
-    ctx.fillRect(x + 6, y + 4, 2, blink ? 1 : 2);
-    ctx.fillRect(x + 10, y + 4, 2, blink ? 1 : 2);
+    ctx.fillStyle = blink ? '#5e5070' : '#ffd94a';
+    ctx.fillRect(x + 5, y + 4, 2, blink ? 1 : 2);
+    ctx.fillRect(x + 9, y + 4, 2, blink ? 1 : 2);
     ctx.restore();
     return true;
   }

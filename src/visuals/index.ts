@@ -15,10 +15,12 @@ import {
   drawAlphys,
   drawAnnoyingDog,
   drawAsgore,
+  drawBlackCat,
   drawBlue,
   drawFlowey,
   drawFrisk,
   drawMonsterKid,
+  drawMyLady,
   drawOverworldChar,
   drawToriel,
   drawUndyne,
@@ -51,6 +53,8 @@ export interface STVisualsAPI {
   drawFlowey: typeof drawFlowey;
   drawMonsterKid: typeof drawMonsterKid;
   drawAnnoyingDog: typeof drawAnnoyingDog;
+  drawMyLady: typeof drawMyLady;
+  drawBlackCat: typeof drawBlackCat;
   drawObject: (ctx: CanvasRenderingContext2D, obj: GameObj, t: number) => boolean;
   drawPortrait: typeof drawPortrait;
   drawBattleEnemy: typeof drawBattleEnemy;
@@ -69,8 +73,8 @@ export const STVisuals: STVisualsAPI = {
   drawOverworldChar,
   drawFrisk: (ctx, x, y, dir: Dir = 'down', walkPhase = 0) =>
     drawFrisk(ctx, x, y, dir, walkPhase),
-  drawToriel: (ctx, x, y, dir: Dir = 'down', walkPhase = 0) =>
-    drawToriel(ctx, x, y, dir, walkPhase),
+  drawToriel: (ctx, x, y, dir: Dir = 'down', walkPhase = 0, t = 0) =>
+    drawToriel(ctx, x, y, dir, walkPhase, t),
   drawBlue: (ctx, x, y, dir: Dir = 'down', walkPhase = 0, t = 0) =>
     drawBlue(ctx, x, y, dir, walkPhase, t),
   drawZack: (ctx, x, y, dir: Dir = 'down', walkPhase = 0, t = 0) =>
@@ -81,6 +85,8 @@ export const STVisuals: STVisualsAPI = {
   drawFlowey,
   drawMonsterKid,
   drawAnnoyingDog,
+  drawMyLady,
+  drawBlackCat,
   drawObject,
   drawPortrait,
   drawBattleEnemy,

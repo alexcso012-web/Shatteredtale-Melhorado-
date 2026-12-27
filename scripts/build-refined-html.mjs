@@ -255,7 +255,7 @@ async function main() {
   html = replaceOnce(
     html,
     `Shatteredtale V3.6 \\xB7 Atos 1\\u20135 (Hotland & CORE Finalizados)`,
-    `Shatteredtale V6.0 \\xB7 Atos 1\\u20135 \\xB7 Edi\\xE7\\xE3o Evolu\\xEDda`,
+    `Shatteredtale V6.1 \\xB7 Atos 1\\u20135 \\xB7 Edi\\xE7\\xE3o Auditada e Evolu\\xEDda`,
     'title subtitle',
   );
 
@@ -346,7 +346,7 @@ async function main() {
   html = replaceOnce(
     html,
     `function ho(a,e,t,o,n,r=!1){`,
-    `function ho(a,e,t,o,n,r=!1){if(window.__ST_VISUALS__){window.__ST_VISUALS__.drawToriel(a,e,t,o,n);return}`,
+    `function ho(a,e,t,o,n,r=!1,_t=0){if(window.__ST_VISUALS__){window.__ST_VISUALS__.drawToriel(a,e,t,o,n,_t);return}`,
     'function ho',
   );
 
@@ -443,7 +443,7 @@ async function main() {
   html = replaceOnce(
     html,
     `update(e){if(this.totalTime+=e,`,
-    `update(e){if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
+    `update(e){if(window.__ST_DIRECTOR__&&this.mode!=="title"&&this.mode!=="gameover"&&this.mode!=="chapter_end"&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
     'director tick',
   );
 
@@ -1186,8 +1186,8 @@ async function main() {
   // 14j. Update loop tick for omega_hijack (transitions straight into continuous battle when monologue ends!)
   html = replaceOnce(
     html,
-    `update(e){if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
-    `update(e){if(this.mode==="omega_hijack"&&this.omegaHijack&&window.__ST_OMEGA_FLOWEY__){this.totalTime+=e;let _ax=this.getMoveAxis(),_sfx=window.__ST_OMEGA_FLOWEY__.tickHijack(this.omegaHijack,e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});if(_sfx&&_sfx.length)for(let _sf of _sfx)w.playOmegaSfx&&w.playOmegaSfx(_sf);if(this.omegaHijack.startBattleNow){this.omegaHijack=null,this.startBattle("omega_flowey_boss","omega_flowey_complete")}return}if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
+    `update(e){if(window.__ST_DIRECTOR__&&this.mode!=="title"&&this.mode!=="gameover"&&this.mode!=="chapter_end"&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
+    `update(e){if(this.mode==="omega_hijack"&&this.omegaHijack&&window.__ST_OMEGA_FLOWEY__){this.totalTime+=e;let _ax=this.getMoveAxis(),_sfx=window.__ST_OMEGA_FLOWEY__.tickHijack(this.omegaHijack,e,{axisX:_ax.x,axisY:_ax.y,confirmPressed:this.consumePress("confirm"),cancelPressed:this.consumePress("cancel"),leftPressed:this.consumePress("left"),rightPressed:this.consumePress("right"),upPressed:this.consumePress("up"),downPressed:this.consumePress("down")});if(_sfx&&_sfx.length)for(let _sf of _sfx)w.playOmegaSfx&&w.playOmegaSfx(_sf);if(this.omegaHijack.startBattleNow){this.omegaHijack=null,this.startBattle("omega_flowey_boss","omega_flowey_complete")}return}if(window.__ST_DIRECTOR__&&this.mode!=="title"&&this.mode!=="gameover"&&this.mode!=="chapter_end"&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
     'omega flowey hijack update tick',
   );
 
@@ -1388,8 +1388,8 @@ async function main() {
   // 17c. Tick Monster Kid bridge animation gently outside battle
   html = replaceOnce(
     html,
-    `if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
-    `if(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.tick(e),window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.tick(e),this.totalTime+=e,`,
+    `if(window.__ST_DIRECTOR__&&this.mode!=="title"&&this.mode!=="gameover"&&this.mode!=="chapter_end"&&window.__ST_DIRECTOR__.tick(e),this.totalTime+=e,`,
+    `if(window.__ST_DIRECTOR__&&this.mode!=="title"&&this.mode!=="gameover"&&this.mode!=="chapter_end"&&window.__ST_DIRECTOR__.tick(e),window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.tick(e),this.totalTime+=e,`,
     'world expansion Monster Kid bridge animation tick in update()',
   );
 
@@ -1953,8 +1953,8 @@ async function main() {
   html = replaceOnce(
     html,
     '<title>Shatteredtale V5.8 — Edição Auditada e Refinada</title>',
-    '<title>Shatteredtale V6.0 — Edição Evoluída</title>',
-    'v60 standalone HTML title',
+    '<title>Shatteredtale V6.1 — Edição Auditada e Evoluída</title>',
+    'v61 standalone HTML title',
   );
 
   // 26. V6.0 — Holistic Evolution: Duplicate Actor Fix, Anchor Continuity, Procedural Audio Foley,
@@ -1978,7 +1978,7 @@ async function main() {
   html = replaceOnce(
     html,
     `window.__ST_V53__&&(window.__ST_V53__.tickFx(e),window.__ST_V53__.syncHorrorAudio(this.mode==="title"||this.mode==="gameover"||this.mode==="chapter_end"?"":this.roomId,w.muted,!!this.flags.trueLabPowerRestored)),`,
-    `window.__ST_V53__&&(window.__ST_V53__.tickFx(e),window.__ST_V53__.syncHorrorAudio(this.mode==="title"||this.mode==="gameover"||this.mode==="chapter_end"?"":this.roomId,w.muted,!!this.flags.trueLabPowerRestored)),window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.tickWorld(e,this.roomId,this.mode,w.ctx,w.muted,w.musicVolume),this.mode==="battle"&&this.battle?window.__ST_EVO_V60__.tickBattle(e,this.battle.enemyId,z(this.flags)==="genocide",this.stats.hp,this.battle.enemyHp,this.battle.blueSoul?this.battle.blueSoul.x:this.battle.soulX,this.battle.blueSoul?this.battle.blueSoul.y:this.battle.soulY,w.ctx,w.muted,w.sfxVolume):window.__ST_EVO_V60__.onBattleExit()),`,
+    `window.__ST_V53__&&(window.__ST_V53__.tickFx(e),window.__ST_V53__.syncHorrorAudio(this.mode==="title"||this.mode==="gameover"||this.mode==="chapter_end"?"":this.roomId,w.muted,!!this.flags.trueLabPowerRestored)),window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.tickWorld(e,this.roomId,this.mode,w.ctx,w.muted,w.musicVolume,!!(this.roomId.startsWith("true_lab_")&&!this.flags.trueLabPowerRestored)),this.mode==="battle"&&this.battle?window.__ST_EVO_V60__.tickBattle(e,this.battle.enemyId,z(this.flags)==="genocide",this.stats.hp,this.battle.enemyHp,this.battle.blueSoul?this.battle.blueSoul.x:this.battle.soulX,this.battle.blueSoul?this.battle.blueSoul.y:this.battle.soulY,w.ctx,w.muted,w.sfxVolume):window.__ST_EVO_V60__.onBattleExit()),`,
     'v60 tickWorld & tickBattle in update()',
   );
 
@@ -1994,22 +1994,23 @@ async function main() {
   html = replaceOnce(
     html,
     `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onRoomChange(_prevRm,e,t,o),`,
-    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onRoomChange(_prevRm,e,t,o),window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onRoomChange(_prevRm,e,w.ctx,w.muted,w.sfxVolume),`,
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onRoomChange(_prevRm,e,t,o),window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onRoomChange(_prevRm,e,w.ctx,w.muted,w.sfxVolume,this.rooms[e]?.name),`,
     'v60 door SFX & region arrival plaque on transition',
   );
   html = replaceOnce(
     html,
     `this.flags=Qa(),window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),`,
-    `this.flags=Qa(),window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.reset(),window.__ST_EVO_V60__.onRoomChange("",this.roomId,w.ctx,w.muted,w.sfxVolume)),window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),`,
+    `this.flags=Qa(),window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.reset(),window.__ST_EVO_V60__.onRoomChange("",this.roomId,w.ctx,w.muted,w.sfxVolume,this.rooms[this.roomId]?.name)),window.__ST_CHARM__&&window.__ST_CHARM__.resetVisits(),`,
     'v60 reset & opening plaque on startNewGame',
   );
 
-  // 26e. Render regional ambient particles, step puffs, subtle [Z] interact prompt & region plaque in screen space
+  // 26e. Render regional ambient particles, step puffs & accurate location plaque in screen space
+  //      V6.1 Bug A Fix: Pass null for nearestInteract so ONLY base `np()` draws the single canonical [Z] prompt!
   html = replaceOnce(
     html,
     `window.__ST_V53__&&window.__ST_V53__.renderScreenFx(e,this.roomId,this.flags,this.totalTime,Math.round(this.playerX+8-r),Math.round(this.playerY+8-s)),`,
-    `window.__ST_V53__&&window.__ST_V53__.renderScreenFx(e,this.roomId,this.flags,this.totalTime,Math.round(this.playerX+8-r),Math.round(this.playerY+8-s)),window.__ST_EVO_V60__&&(()=>{let _ni=null;if(this.mode==="overworld"&&!this.storyEncounter){let _px=this.playerX+8,_py=this.playerY+10,_best=28;for(let _o of t.objects){if(!Hu(_o,this.flags)||!_o.onInteractId)continue;let _ox=_o.x+_o.w/2,_oy=_o.y+_o.h/2,_d=Math.hypot(_ox-_px,_oy-_py);if(_d<_best){_best=_d,_ni={x:_ox,y:_o.y}}}}window.__ST_EVO_V60__.renderWorldOverlay(e,this.roomId,r,s,z(this.flags)==="genocide",_ni,this.mode,this.totalTime)})(),`,
-    'v60 overworld atmosphere, step puffs, [Z] prompt & region plaque',
+    `window.__ST_V53__&&window.__ST_V53__.renderScreenFx(e,this.roomId,this.flags,this.totalTime,Math.round(this.playerX+8-r),Math.round(this.playerY+8-s)),window.__ST_EVO_V60__&&window.__ST_EVO_V60__.renderWorldOverlay(e,this.roomId,r,s,z(this.flags)==="genocide",null,this.mode,this.totalTime),`,
+    'v61 overworld atmosphere, step puffs & accurate location plaque (no duplicate Z prompt)',
   );
 
   // 26f. Purely visual battle mood particles (behind arena) & floating damage/heal/miss + slash sparks (on top)
@@ -2046,12 +2047,63 @@ async function main() {
     'v60 reset on loadFromSave',
   );
 
+  // 27. V6.1 — Complete Audit & Critical Bug Fixes:
+  //     (A) Eliminated duplicate [Z] prompt (above in 26e)
+  //     (B) Fixed wrong location name (e.g. Vila FDS != SNOWDIN) via resolveLocation(roomId, roomName)
+  //     (C) Unified canonical My Lady & Black Cat sprites across STVisuals, props, V5.3 & Director
+  //     (D) Room-gated directed scenes, gated tick to active gameplay, cleaned scene state on battle/cutscene/end
+  //     (E) Eliminated ALL duplicate Floweys (ruins_end_flowey & ruins_flowey) + follower/walk duplicates
+  //     (ZERO changes to Blue Genocide battle, 26 rounds, Turn 16 break, False Mercy or V5.9 dialogues!)
+
+  // 27a. Fix TWO/THREE FLOWEYS in ruins_end_flowey & ruins_flowey
+  html = replaceOnce(
+    html,
+    `(this.roomId==="ruins_end_flowey"||this.roomId==="ruins_flowey"&&this.mode==="dialogue"&&this.activeDialogueEventId==="flowey_after_tutorial_rescue"&&!this.floweyPostBattleHidden&&!this.flags.torielMet)&&Qi(e,152,100,this.totalTime,this.roomId==="ruins_end_flowey"?"hesitant":"wicked")`,
+    `((this.roomId==="ruins_end_flowey"&&!this.flags.ruinsCompleted&&!t.objects.some(_o=>Hu(_o,this.flags)&&_o.sprite==="flowey"))||this.roomId==="ruins_flowey"&&this.mode==="dialogue"&&this.activeDialogueEventId==="flowey_after_tutorial_rescue"&&!this.floweyPostBattleHidden&&!this.flags.torielMet)&&!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.hasActiveActor&&window.__ST_DIRECTOR__.hasActiveActor("flowey",this.roomId))&&(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.registerLiveAnchor&&window.__ST_DIRECTOR__.registerLiveAnchor(this.roomId,"flowey",152,100),Qi(e,152,100,this.totalTime,this.roomId==="ruins_end_flowey"?"hesitant":"wicked"))`,
+    'v61 fix duplicate Flowey in ruins_end_flowey & ruins_flowey',
+  );
+
+  // 27b. Register live anchors & suppress duplicate Toriel follower, Monster Kid follower & Blue Hotland walk
+  //      while also forwarding this.totalTime to Toriel for natural idle blinks!
+  html = replaceOnce(
+    html,
+    `t.hasTorielFollower&&this.torielY<this.playerY?(ho(e,this.torielX,this.torielY,this.torielFacing,this.torielWalkPhase,!0),Aa(e,this.playerX,this.playerY,this.facing,this.walkPhase)):t.hasKidFollower&&this.flags.kidFollowerActive&&this.kidY<this.playerY?(Rd(e,this.kidX,this.kidY,this.kidWalkPhase),Aa(e,this.playerX,this.playerY,this.facing,this.walkPhase)):(Aa(e,this.playerX,this.playerY,this.facing,this.walkPhase),t.hasTorielFollower&&ho(e,this.torielX,this.torielY,this.torielFacing,this.torielWalkPhase,!0),t.hasKidFollower&&this.flags.kidFollowerActive&&Rd(e,this.kidX,this.kidY,this.kidWalkPhase))`,
+    `t.hasTorielFollower&&window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.registerLiveAnchor&&window.__ST_DIRECTOR__.registerLiveAnchor(this.roomId,"toriel",this.torielX,this.torielY),t.hasKidFollower&&this.flags.kidFollowerActive&&window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.registerLiveAnchor&&window.__ST_DIRECTOR__.registerLiveAnchor(this.roomId,"kid",this.kidX,this.kidY),t.hasTorielFollower&&this.torielY<this.playerY?(!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.hasActiveActor&&window.__ST_DIRECTOR__.hasActiveActor("toriel",this.roomId))&&ho(e,this.torielX,this.torielY,this.torielFacing,this.torielWalkPhase,!0,this.totalTime),Aa(e,this.playerX,this.playerY,this.facing,this.walkPhase)):t.hasKidFollower&&this.flags.kidFollowerActive&&this.kidY<this.playerY?(!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.hasActiveActor&&window.__ST_DIRECTOR__.hasActiveActor("kid",this.roomId))&&Rd(e,this.kidX,this.kidY,this.kidWalkPhase),Aa(e,this.playerX,this.playerY,this.facing,this.walkPhase)):(Aa(e,this.playerX,this.playerY,this.facing,this.walkPhase),t.hasTorielFollower&&!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.hasActiveActor&&window.__ST_DIRECTOR__.hasActiveActor("toriel",this.roomId))&&ho(e,this.torielX,this.torielY,this.torielFacing,this.torielWalkPhase,!0,this.totalTime),t.hasKidFollower&&this.flags.kidFollowerActive&&!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.hasActiveActor&&window.__ST_DIRECTOR__.hasActiveActor("kid",this.roomId))&&Rd(e,this.kidX,this.kidY,this.kidWalkPhase))`,
+    'v61 suppress duplicate Toriel & Monster Kid followers and forward t to Toriel',
+  );
+  html = replaceOnce(
+    html,
+    `sp(e,l.blueX+8,l.blueY+18,l.facing,l.phase,this.totalTime);`,
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.registerLiveAnchor&&window.__ST_DIRECTOR__.registerLiveAnchor(this.roomId,"blue",l.blueX,l.blueY),!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.hasActiveActor&&window.__ST_DIRECTOR__.hasActiveActor("blue",this.roomId))&&sp(e,l.blueX+8,l.blueY+18,l.facing,l.phase,this.totalTime);`,
+    'v61 suppress duplicate Blue Hotland walk sprite',
+  );
+
+  // 27c. Cleanly stop lingering scene actors when entering battles, cutscenes, or closing dialogue
+  html = replaceOnce(
+    html,
+    `this.pendingEncounterEnemy=null,this.startBattle(o)`,
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onSceneEnd(),this.pendingEncounterEnemy=null,this.startBattle(o)`,
+    'v61 clear directed actors on battle start',
+  );
+  html = replaceOnce(
+    html,
+    `startCutscene(e,t){`,
+    `startCutscene(e,t){window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onSceneEnd();`,
+    'v61 clear directed actors on cutscene start',
+  );
+  html = replaceOnce(
+    html,
+    `if(!t){w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot();return}`,
+    `if(!t){window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onSceneEnd(),w.clearSceneTrack("dialogue"),this.mode="overworld",this.emitSnapshot();return}`,
+    'v61 clear directed actors when dialogue queue ends',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
-  // Preserve prior versioned deliverables (V5.2–V5.9) untouched! Write new V6.0 standalone HTML.
-  const V60_HTML = path.join(ROOT, 'shatteredtale-refined V6.0.html');
-  fs.writeFileSync(V60_HTML, html, 'utf8');
+  // Preserve prior versioned deliverables (V5.2–V6.0) untouched! Write new V6.1 standalone HTML.
+  const V61_HTML = path.join(ROOT, 'shatteredtale-refined V6.1.html');
+  fs.writeFileSync(V61_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V60_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV60 ${(evoV60Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V61_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 

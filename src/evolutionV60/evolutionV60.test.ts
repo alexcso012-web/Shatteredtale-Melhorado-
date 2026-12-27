@@ -6,13 +6,18 @@ import assert from 'node:assert/strict';
 import {
   createDirectorState,
   handleRoomTransition,
+  hasActiveActor,
+  registerLiveAnchor,
   registerRoomNpcAnchors,
   triggerDirectedScene,
+  updateDirector,
 } from '../director/choreography';
 import { drawObjectWithFacing, hasActiveActorForObject } from '../director/renderer';
+import { STVisuals } from '../visuals';
 import {
   classifyRegion,
   createRegionParticles,
+  resolveLocation,
   spawnStepPuff,
   tickAtmosphere,
   triggerRegionPlaque,
@@ -41,15 +46,33 @@ test('classifies every Shatteredtale region accurately', () => {
   assert.equal(classifyRegion('ruins_entrance'), 'ruins');
   assert.equal(classifyRegion('toriel_home_living'), 'home');
   assert.equal(classifyRegion('snowdin_town'), 'snowdin');
-  assert.equal(classifyRegion('vila_fds'), 'snowdin');
+  assert.equal(classifyRegion('vila_fds'), 'vila_fds');
+  assert.equal(classifyRegion('vila_house_froggit'), 'vila_fds');
+  assert.equal(classifyRegion('mylady_living'), 'mylady_house');
+  assert.equal(classifyRegion('gaster_limbo'), 'gaster_limbo');
   assert.equal(classifyRegion('waterfall_quiet_bridge'), 'waterfall');
   assert.equal(classifyRegion('hotland_lab'), 'hotland');
+  assert.equal(classifyRegion('mtt_resort_lobby'), 'hotland');
   assert.equal(classifyRegion('core_elevator'), 'core');
   assert.equal(classifyRegion('new_home_hall'), 'new_home');
   assert.equal(classifyRegion('judgement_hall'), 'judgement');
   assert.equal(classifyRegion('true_lab_power'), 'truelab');
   assert.equal(classifyRegion('surface_overlook'), 'surface');
   assert.equal(classifyRegion(''), 'unknown');
+});
+
+test('V6.1 Bug B: resolves accurate location names (Vila FDS, My Lady, Grillby, Gate, Secret Glade)', () => {
+  assert.equal(resolveLocation('vila_fds', 'Vila FDS').label, 'VILA FDS');
+  assert.notEqual(resolveLocation('vila_fds', 'Vila FDS').label, 'SNOWDIN');
+  assert.equal(resolveLocation('mylady_living').label, 'CASA DE MY LADY');
+  assert.equal(resolveLocation('mylady_living').groupKey, resolveLocation('mylady_kitchen').groupKey);
+  assert.equal(resolveLocation('snowdin_secret_glade').label, 'CLAREIRA OCULTA');
+  assert.equal(resolveLocation('snowdin_grillbys').label, "GRILLBY'S");
+  assert.equal(resolveLocation('ruins_end_flowey').label, 'ALÉM DO PORTÃO');
+  assert.equal(resolveLocation('waterfall_temmie_village').label, 'VILA DA TEMMIE');
+  assert.equal(resolveLocation('hotland_lab').label, 'LABORATÓRIO DA ALPHYS');
+  assert.equal(resolveLocation('mtt_resort_lobby').label, 'MTT RESORT');
+  assert.equal(resolveLocation('gaster_limbo').label, 'LIMBO DO CÓDIGO');
 });
 
 test('generates bounded regional ambience particles for every region', () => {
@@ -77,6 +100,7 @@ function makeTestState(region: EvoV60State['currentRegion'], room: string): EvoV
   return {
     currentRegion: region,
     currentRoom: room,
+    currentGroupKey: region,
     stepAccum: 0,
     stepAlt: false,
     ambienceTimer: 0,
@@ -148,7 +172,7 @@ test('STEvolutionV60 reset and room-change guards work safely', () => {
   STEvolutionV60.tickBattle(0.016, 'blue_boss', true, 92, 1, 160, 146, null, false, 1);
   STEvolutionV60.spawnMissFloat(160, 48);
   STEvolutionV60.onBattleExit();
-  assert.equal(STEvolutionV60.version, '6.0-evolution');
+  assert.equal(STEvolutionV60.version, '6.1-evolution');
 });
 
 test('Director suppresses duplicate static NPCs when a directed cutscene actor is active', () => {
@@ -230,6 +254,56 @@ test('Director hands off cutscene actor starting coordinate to standing NPC anch
     }
   }
   assert.ok(true);
+});
+
+test('V6.1 Bug C: STVisuals exposes unified drawMyLady and drawBlackCat sprites', () => {
+  assert.equal(typeof STVisuals.drawMyLady, 'function');
+  assert.equal(typeof STVisuals.drawBlackCat, 'function');
+  const calls: string[] = [];
+  const mockCtx = {
+    fillStyle: '',
+    globalAlpha: 1,
+    save() { calls.push('save'); },
+    restore() { calls.push('restore'); },
+    fillRect() {},
+    beginPath() {},
+    ellipse() {},
+    fill() {},
+  } as unknown as CanvasRenderingContext2D;
+  assert.equal(STVisuals.drawOverworldChar(mockCtx, 'mylady', 100, 100, 'down', 0, 1.2), true);
+  assert.equal(STVisuals.drawOverworldChar(mockCtx, 'black_cat', 120, 100, 'left', 1.5, 1.2), true);
+  assert.ok(calls.length > 0);
+});
+
+test('V6.1 Bug D & E: room gating, live Flowey anchor handoff (no double emerge), and timed motion reset', () => {
+  const dir = createDirectorState();
+  // Room gating: flowey_chapter_epilogue MUST NOT trigger outside ruins_end_flowey
+  assert.equal(triggerDirectedScene(dir, 'flowey_chapter_epilogue', 'snowdin_town', 100, 100), false);
+  assert.equal(dir.actors.length, 0);
+
+  // Register live Flowey anchor in ruins_end_flowey at (152, 100)
+  registerLiveAnchor(dir, 'ruins_end_flowey', 'flowey', 152, 100);
+  assert.equal(hasActiveActor(dir, 'flowey', 'ruins_end_flowey'), false);
+
+  assert.equal(triggerDirectedScene(dir, 'flowey_chapter_epilogue', 'ruins_end_flowey', 152, 128), true);
+  assert.equal(hasActiveActor(dir, 'flowey', 'ruins_end_flowey'), true);
+  const fl = dir.actors[0];
+  assert.equal(fl.x, 152);
+  assert.equal(fl.y, 100);
+  assert.equal(fl.motion, 'walk');
+
+  // Timed wave clears cleanly back to walk once waveTimer expires
+  fl.motion = 'wave';
+  fl.waveTimer = 0.05;
+  updateDirector(dir, 0.05);
+  updateDirector(dir, 0.05);
+  assert.equal(fl.waveTimer, 0);
+  assert.equal(fl.motion, 'walk');
+
+  // V6.1: tpv53_event_mylady_cat works inside snowdin_secret_glade
+  assert.equal(triggerDirectedScene(dir, 'tpv53_event_mylady_cat', 'snowdin_secret_glade', 120, 100), true);
+  assert.equal(hasActiveActor(dir, 'mylady', 'snowdin_secret_glade'), true);
+  assert.equal(hasActiveActor(dir, 'black_cat', 'snowdin_secret_glade'), true);
 });
 
 console.log(`All ${passed} evolutionV60 tests passed.`);

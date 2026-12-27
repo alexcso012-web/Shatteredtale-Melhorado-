@@ -301,6 +301,42 @@ export function registerRoomNpcAnchors(
   state.roomNpcAnchors[roomId] = map;
 }
 
+/**
+ * V6.1: Registers a live non-`t.objects` NPC position (e.g. Toriel/Kid follower,
+ * Flowey tutorial/epilogue, Blue Hotland walk) so directed scenes hand off smoothly.
+ */
+export function registerLiveAnchor(
+  state: DirectorState,
+  roomId: string,
+  sprite: ActorSprite,
+  x: number,
+  y: number,
+): void {
+  if (!roomId || !sprite) return;
+  if (!state.roomNpcAnchors[roomId]) {
+    state.roomNpcAnchors[roomId] = {};
+  }
+  state.roomNpcAnchors[roomId][sprite] = { x, y };
+}
+
+/**
+ * V6.1: Returns true when an active (non-finished) directed actor for `sprite` is
+ * currently running in `roomId`, allowing static & hardcoded draws to suppress duplicates.
+ */
+export function hasActiveActor(
+  state: DirectorState,
+  sprite: string,
+  roomId?: string,
+): boolean {
+  if (!sprite) return false;
+  for (const a of state.actors) {
+    if (a.done) continue;
+    if (roomId && a.roomId !== roomId) continue;
+    if (a.sprite === sprite) return true;
+  }
+  return false;
+}
+
 export function spawnActor(state: DirectorState, opts: SpawnActorOpts): ActorState {
   // Replace any prior actor with the same id so repeated events never stack
   state.actors = state.actors.filter((a) => a.id !== opts.id);
@@ -472,6 +508,11 @@ export function triggerDirectedScene(
   const def = DIRECTED_SCENES[eventId];
   if (!def) return false;
 
+  // V6.1: Enforce room allowlist so scenes never trigger in unrelated rooms
+  if (def.rooms && def.rooms.length > 0 && !def.rooms.includes(roomId)) {
+    return false;
+  }
+
   // Guard against spawning killed characters in post-kill routes if flags explicitly record it
   if (flags && def.requireAlive) {
     for (const req of def.requireAlive) {
@@ -485,20 +526,27 @@ export function triggerDirectedScene(
   const roomAnchors = state.roomNpcAnchors[roomId];
   for (const spec of def.actors) {
     const anchor = roomAnchors ? roomAnchors[spec.sprite] : undefined;
+    const usedAnchor = Boolean(anchor && spec.absX === undefined && spec.absY === undefined);
     const startX =
       spec.absX !== undefined
         ? spec.absX
-        : anchor && spec.waypoints.length > 0
+        : anchor
           ? anchor.x
           : playerX + spec.offsetX;
     const startY =
       spec.absY !== undefined
         ? spec.absY
-        : anchor && spec.waypoints.length > 0
+        : anchor
           ? anchor.y
           : playerY + spec.offsetY;
+    // V6.1: If the NPC is already standing visibly in the room, do not replay
+    // emerge/peek clipping from below/behind — smoothly continue from their real spot!
+    const effectiveMotion: ActorMotionStyle | undefined =
+      usedAnchor && (spec.motion === 'emerge' || spec.motion === 'peek') ? 'walk' : spec.motion;
     const waypoints = spec.waypoints.map((wp) => ({
       ...wp,
+      motion:
+        usedAnchor && (wp.motion === 'emerge' || wp.motion === 'peek') ? 'walk' : wp.motion,
       x: wp.relToPlayer ? playerX + wp.x : wp.x,
       y: wp.relToPlayer ? playerY + wp.y : wp.y,
     }));
@@ -513,8 +561,8 @@ export function triggerDirectedScene(
       maxAge: spec.maxAge ?? 12,
       initialEmote: spec.initialEmote,
       initialEmoteDuration: spec.initialEmoteDuration,
-      motion: spec.motion,
-      silhouette: spec.silhouette,
+      motion: effectiveMotion,
+      silhouette: usedAnchor ? 0 : spec.silhouette,
       alpha: spec.alpha,
       spotlight: spec.spotlight,
       holdOnEnd: spec.holdOnEnd,
@@ -682,10 +730,12 @@ export function onDialogueLineAdvance(
   }
 
   // 3. Smart fallback cue for action-describing dialogue lines!
-  if (text) {
+  //    V6.1: Only trigger when a matching actor or explicit character speaker is active
+  //    so generic narrator lines never pop stray emotes above Frisk at the wrong moment.
+  if (text && (speakerActor || (spSprite && state.actors.some((a) => a.roomId === roomId)))) {
     const cue = parseActionCueFromText(text);
     if (cue) {
-      const target = speakerActor ?? state.actors.find((a) => a.roomId === roomId);
+      const target = speakerActor ?? state.actors.find((a) => a.roomId === roomId && a.sprite === spSprite);
       if (target) {
         if (cue.emote) {
           target.emote = cue.emote;
@@ -711,12 +761,6 @@ export function onDialogueLineAdvance(
           target.clipRatio = 1;
           target.targetSilhouette = 0;
         }
-        state.stats.actionFallbackCues += 1;
-      } else if (cue.emote) {
-        // Even with no spawned actor, pop a subtle transient emote above the nearby spot
-        const emX = playerX + 8;
-        const emY = playerY - 12;
-        triggerEmote(state, `line_${eventId}_${lineIdx}`, cue.emote, emX, emY, 0.85);
         state.stats.actionFallbackCues += 1;
       }
     }
@@ -818,33 +862,51 @@ export function stepMotionStyle(actor: ActorState, safeDt: number, ambientClock:
     actor.silhouette = clamp01(actor.silhouette + dir * safeDt * 2.2);
   }
 
-  // Hop arc
+  // Hop arc (V6.1: return timed 'hop' motion back to 'walk' when finished)
   if (actor.hopTimer > 0) {
     actor.hopTimer = Math.max(0, actor.hopTimer - safeDt);
     const p = 1 - actor.hopTimer / Math.max(0.05, actor.hopDuration);
     actor.hopY = computeHopOffset(p, actor.hopHeight || 8);
+    if (actor.hopTimer === 0 && actor.motion === 'hop') {
+      actor.motion = 'walk';
+    }
   } else if (actor.motion === 'float') {
     actor.hopY = Math.sin(ambientClock * 2.6 + actor.age * 1.4) * 3.5;
   } else {
     actor.hopY = 0;
+    if (actor.motion === 'hop') actor.motion = 'walk';
   }
 
-  // Shake / recoil
+  // Shake / recoil (V6.1: reset 'recoil' back to 'walk' when finished)
   if (actor.shakeTimer > 0) {
     actor.shakeTimer = Math.max(0, actor.shakeTimer - safeDt);
-    if (actor.shakeTimer === 0) actor.shakeAmp = 0;
+    if (actor.shakeTimer === 0) {
+      actor.shakeAmp = 0;
+      if (actor.motion === 'recoil') actor.motion = 'walk';
+    }
+  } else if (actor.motion === 'recoil') {
+    actor.motion = 'walk';
   }
 
-  // Wave hand timer
+  // Wave hand timer (V6.1: never leave 'wave' stuck on after waveTimer expires)
   if (actor.waveTimer > 0) {
     actor.waveTimer = Math.max(0, actor.waveTimer - safeDt);
+    if (actor.waveTimer === 0 && actor.motion === 'wave') {
+      actor.motion = 'walk';
+    }
+  } else if (actor.motion === 'wave') {
+    actor.motion = 'walk';
   }
 
-  // Emerge / peek reveal
+  // Emerge / peek reveal (V6.1: clear back to 'walk' once fully revealed)
   if (actor.motion === 'emerge' || actor.motion === 'peek') {
     actor.emergeProgress = clamp01(actor.emergeProgress + safeDt * 1.8);
     actor.clipRatio = lerp(actor.motion === 'peek' ? 0.52 : 0.25, 1, easeOutCubic(actor.emergeProgress));
     actor.sinkProgress = 1 - actor.emergeProgress;
+    if (actor.emergeProgress >= 1) {
+      actor.clipRatio = 1;
+      actor.motion = 'walk';
+    }
   } else if (actor.motion === 'sink') {
     actor.sinkProgress = clamp01(actor.sinkProgress + safeDt * 1.7);
     actor.clipRatio = Math.max(0.08, 1 - actor.sinkProgress);
@@ -919,8 +981,20 @@ export function updateDirector(
       continue;
     }
 
-    if (wp.motion) actor.motion = wp.motion;
-    const { arrived } = stepActorToward(actor, wp.x, wp.y, wp.speed ?? 48, safeDt, bounds);
+    if (wp.motion) {
+      actor.motion = wp.motion;
+      if (wp.motion === 'wave' && actor.waveTimer <= 0) actor.waveTimer = 0.9;
+    }
+    let tx = wp.x;
+    let ty = wp.y;
+    if (wp.followActorId) {
+      const lead = state.actors.find((o) => o.id === wp.followActorId && !o.done);
+      if (lead) {
+        tx = lead.x + (wp.followOffsetX ?? 0);
+        ty = lead.y + (wp.followOffsetY ?? 0);
+      }
+    }
+    const { arrived } = stepActorToward(actor, tx, ty, wp.speed ?? 48, safeDt, bounds);
     if (arrived) {
       actor.walkPhase = 0;
       if (wp.face) actor.facing = wp.face;
@@ -943,6 +1017,7 @@ export function updateDirector(
       }
       if (wp.wave) {
         actor.waveTimer = 0.9;
+        actor.motion = 'wave';
       }
       actor.pauseTimer = wp.pause ?? 0;
       actor.waypointIdx += 1;

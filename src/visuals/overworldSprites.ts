@@ -443,6 +443,164 @@ export function drawAnnoyingDog(ctx: Ctx, x: number, y: number, t = 0, sleeping 
   px(ctx, rx, ry + 3 + breath, OUTLINE.dark);
 }
 
+/**
+ * Canonical My Lady overworld sprite matching CHAR.mylady & portraits.ts:
+ * plum hair (#45285e/#7b4da3), rose-berry dress (#a83c72) with cream center panel,
+ * warm skin (#f7d8c2), golden halo (#ffe875/#b88414), 4-direction facing,
+ * gentle eye blinks, grounded shadow, and clean walk stride.
+ */
+export function drawMyLady(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  dir: Dir = 'down',
+  walkPhase = 0,
+  t = 0,
+): void {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const moving = Math.abs(walkPhase) > 0.02;
+  const step = moving ? (Math.sin(walkPhase * 7) > 0.3 ? 1 : Math.sin(walkPhase * 7) < -0.3 ? -1 : 0) : 0;
+  const bob = moving ? (step !== 0 ? -1 : 0) : Math.sin(t * 2.4) > 0.55 ? -1 : 0;
+  const haloFloat = Math.round(Math.sin(t * 2.6 + x * 0.07) * 0.7);
+
+  shadow(ctx, rx + 8, ry + 19, 6, 2.2, 0.35);
+
+  // Subtle floating golden halo glow & ring
+  ctx.save();
+  ctx.globalAlpha = 0.24 + 0.1 * Math.sin(t * 3.1);
+  ellipsePx(ctx, rx + 8, ry - 3 + bob + haloFloat, 7.5, 3, CHAR.mylady.halo);
+  ctx.restore();
+  outlinedEllipse(ctx, rx + 8, ry - 3 + bob + haloFloat, 4.8, 1.5, CHAR.mylady.halo, '#b88414');
+  ellipsePx(ctx, rx + 8, ry - 3 + bob + haloFloat, 2.8, 0.8, '#fffbe0');
+
+  // Boots / feet peeking beneath dress
+  rect(ctx, rx + 5, ry + 17 + (step === 1 ? -1 : 0), 3, 2, '#32182d');
+  rect(ctx, rx + 9, ry + 17 + (step === -1 ? -1 : 0), 3, 2, '#32182d');
+
+  // Flowing rose-berry dress with cream panel and golden sash trim
+  outlineRect(ctx, rx + 3, ry + 8 + bob, 10, 9, CHAR.mylady.dress, OUTLINE.dark);
+  rect(ctx, rx + 2, ry + 13 + bob, 12, 4, CHAR.mylady.dress);
+  rect(ctx, rx + 2, ry + 16 + bob, 12, 1, OUTLINE.dark);
+  rect(ctx, rx + 3, ry + 15 + bob, 10, 1, CHAR.mylady.dressShade);
+  if (dir !== 'up') {
+    rect(ctx, rx + 6, ry + 8 + bob, 4, 7, '#f5d2e4');
+    rect(ctx, rx + 4, ry + 11 + bob, 8, 1, CHAR.mylady.gold);
+  } else {
+    rect(ctx, rx + 4, ry + 10 + bob, 8, 5, CHAR.mylady.dressShade);
+    rect(ctx, rx + 4, ry + 11 + bob, 8, 1, '#c9a332');
+  }
+
+  // Sleeves & hands
+  rect(ctx, rx + 2, ry + 9 + bob + (step === -1 ? 1 : 0), 2, 4, OUTLINE.dark);
+  rect(ctx, rx + 3, ry + 9 + bob + (step === -1 ? 1 : 0), 1, 3, CHAR.mylady.dressShade);
+  px(ctx, rx + 3, ry + 12 + bob + (step === -1 ? 1 : 0), CHAR.mylady.skin);
+  rect(ctx, rx + 12, ry + 9 + bob + (step === 1 ? 1 : 0), 2, 4, OUTLINE.dark);
+  rect(ctx, rx + 12, ry + 9 + bob + (step === 1 ? 1 : 0), 1, 3, CHAR.mylady.dressShade);
+  px(ctx, rx + 12, ry + 12 + bob + (step === 1 ? 1 : 0), CHAR.mylady.skin);
+
+  // Head & flowing plum hair
+  outlinedEllipse(
+    ctx,
+    rx + 8,
+    ry + 4 + bob,
+    4.6,
+    4.1,
+    dir === 'up' ? CHAR.mylady.hair : CHAR.mylady.skin,
+    OUTLINE.dark,
+  );
+  if (dir === 'up') {
+    rect(ctx, rx + 3, ry + bob, 10, 8, CHAR.mylady.hair);
+    rect(ctx, rx + 4, ry + 1 + bob, 6, 2, CHAR.mylady.hairHi);
+    rect(ctx, rx + 4, ry + 7 + bob, 8, 2, CHAR.mylady.hair);
+  } else if (dir === 'left' || dir === 'right') {
+    const r = dir === 'right';
+    rect(ctx, rx + 3, ry + bob, 10, 3, CHAR.mylady.hair);
+    rect(ctx, rx + (r ? 3 : 9), ry + 2 + bob, 4, 7, CHAR.mylady.hair);
+    rect(ctx, rx + 5, ry + 1 + bob, 4, 1, CHAR.mylady.hairHi);
+    const blink = (t + x * 0.12 + 0.9) % 4.4 > 4.28;
+    if (blink) {
+      rect(ctx, rx + (r ? 9 : 5), ry + 4 + bob, 2, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, rx + (r ? 9 : 5), ry + 3 + bob, 2, 2, OUTLINE.dark);
+    }
+    px(ctx, rx + (r ? 10 : 5), ry + 5 + bob, '#e89ba8');
+  } else {
+    rect(ctx, rx + 3, ry + bob, 10, 3, CHAR.mylady.hair);
+    rect(ctx, rx + 2, ry + 2 + bob, 2, 7, CHAR.mylady.hair);
+    rect(ctx, rx + 12, ry + 2 + bob, 2, 7, CHAR.mylady.hair);
+    rect(ctx, rx + 5, ry + 1 + bob, 5, 1, CHAR.mylady.hairHi);
+    const blink = (t + x * 0.12 + 0.9) % 4.4 > 4.28;
+    if (blink) {
+      rect(ctx, rx + 5, ry + 4 + bob, 2, 1, OUTLINE.dark);
+      rect(ctx, rx + 9, ry + 4 + bob, 2, 1, OUTLINE.dark);
+    } else {
+      rect(ctx, rx + 5, ry + 3 + bob, 2, 2, OUTLINE.dark);
+      rect(ctx, rx + 9, ry + 3 + bob, 2, 2, OUTLINE.dark);
+    }
+    px(ctx, rx + 5, ry + 5 + bob, '#e89ba8');
+    px(ctx, rx + 10, ry + 5 + bob, '#e89ba8');
+  }
+}
+
+/**
+ * Canonical Black Cat overworld sprite ("A Gata Preta") with sleek fur,
+ * crimson scarf ribbon, wagging tail, golden eyes, slow blink & walk bob.
+ */
+export function drawBlackCat(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  dir: Dir = 'down',
+  walkPhase = 0,
+  t = 0,
+): void {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const moving = Math.abs(walkPhase) > 0.02;
+  const step = moving ? (Math.sin(walkPhase * 9) > 0.25 ? 1 : -1) : 0;
+  const bob = moving && step > 0 ? -1 : 0;
+  const tailWag = Math.round(Math.sin(t * (moving ? 9.5 : 4.2)) * 1.6);
+
+  shadow(ctx, rx + 8, ry + 15, 5.5, 2, 0.36);
+
+  // Expressive curled tail
+  const tailX = dir === 'left' ? rx + 12 : rx + 1;
+  rect(ctx, tailX, ry + 8 + bob + tailWag, 3, 2, '#1d1629');
+  rect(ctx, tailX + (dir === 'left' ? 1 : 0), ry + 5 + bob + Math.round(tailWag * 0.6), 2, 4, '#110c19');
+
+  // Paws
+  rect(ctx, rx + 4, ry + 13 + (step === 1 ? -1 : 0), 2, 2, '#110c19');
+  rect(ctx, rx + 10, ry + 13 + (step === -1 ? -1 : 0), 2, 2, '#110c19');
+
+  // Body & crimson scarf ribbon
+  outlineRect(ctx, rx + 3, ry + 7 + bob, 10, 6, '#181424', '#09060e');
+  rect(ctx, rx + 3, ry + 7 + bob, 10, 2, '#d93d5a');
+  px(ctx, rx + 7, ry + 9 + bob, '#ffe066');
+
+  // Head & pointed ears
+  rect(ctx, rx + 3, ry + bob, 3, 4, '#09060e');
+  px(ctx, rx + 4, ry + 1 + bob, '#a85a78');
+  rect(ctx, rx + 10, ry + bob, 3, 4, '#09060e');
+  px(ctx, rx + 11, ry + 1 + bob, '#a85a78');
+  outlinedEllipse(ctx, rx + 8, ry + 4 + bob, 4.5, 3.5, '#1b1629', '#09060e');
+
+  // Slow-blinking bright golden eyes
+  if (dir !== 'up') {
+    const blink = (t + x * 0.08 + 1.4) % 4.1 > 3.96;
+    const eyeOff = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    if (blink) {
+      rect(ctx, rx + 5 + eyeOff, ry + 4 + bob, 2, 1, '#5e5070');
+      rect(ctx, rx + 9 + eyeOff, ry + 4 + bob, 2, 1, '#5e5070');
+    } else {
+      rect(ctx, rx + 5 + eyeOff, ry + 3 + bob, 2, 2, '#ffd94a');
+      rect(ctx, rx + 9 + eyeOff, ry + 3 + bob, 2, 2, '#ffd94a');
+      px(ctx, rx + 6 + eyeOff, ry + 4 + bob, '#110818');
+      px(ctx, rx + 10 + eyeOff, ry + 4 + bob, '#110818');
+    }
+  }
+}
+
 /** Dispatcher for V4.2 `ls(ctx, key, cx, by, dir, walkStep, t)` */
 export function drawOverworldChar(
   ctx: Ctx,
@@ -480,6 +638,12 @@ export function drawOverworldChar(
       return true;
     case 'asgore':
       drawAsgore(ctx, cx - 12, by - 29, t);
+      return true;
+    case 'mylady':
+      drawMyLady(ctx, cx - 8, by - 19, dir, walkStep, t);
+      return true;
+    case 'black_cat':
+      drawBlackCat(ctx, cx - 8, by - 15, dir, walkStep, t);
       return true;
     default:
       return false;
