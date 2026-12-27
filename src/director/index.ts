@@ -1,15 +1,18 @@
 /**
- * Shatteredtale V5.7 — Character Movement & Scene Director entrypoint.
- * Attaches `window.__ST_DIRECTOR__` to orchestrate theatrical entrances, exits,
- * silhouette reveals, per-line dialogue reactions, room transition continuity,
- * Toriel's rescue/basement farewell walk, and NPC proximity turning.
+ * Shatteredtale V6.2 — Real-Time Overworld Cutscene & Scene Director entrypoint.
+ * Attaches `window.__ST_DIRECTOR__` to orchestrate live overworld character acting,
+ * walking, speaking/listening sync, handshakes, ballistic jumps, bridge rescues,
+ * departure walks, room transition continuity, and NPC proximity turning.
  */
 import {
   clearDirectorState,
   createDirectorState,
+  drainWorldCues,
   endDirectedScene,
   handleRoomTransition,
   hasActiveActor,
+  isDialogueLocked,
+  isNpcSuppressed,
   onDialogueLineAdvance,
   registerLiveAnchor,
   registerRoomNpcAnchors,
@@ -18,16 +21,18 @@ import {
   triggerDirectedScene,
   triggerEmote,
   updateDirector,
+  usesLiveOverworld,
 } from './choreography';
 import {
   drawActiveActors,
   drawObjectWithFacing,
+  drawPlayerActionOverlay,
   drawSurpriseScene,
   drawTorielRescueScene,
   getActorDebugList,
 } from './renderer';
 import { DIRECTED_SCENE_LIST } from './scenes';
-import type { ActorSprite, DirectorState, EmoteKind, SurpriseKind } from './types';
+import type { ActorSprite, Dir, DirectorState, EmoteKind, SurpriseKind } from './types';
 
 export interface STDirectorAPI {
   version: string;
@@ -55,6 +60,18 @@ export interface STDirectorAPI {
   onSceneEnd: (eventId?: string) => void;
   onRoomChange: (fromRoom: string, toRoom: string, playerX: number, playerY: number) => void;
   clearAll: () => void;
+  usesLiveOverworld: (eventId: string) => boolean;
+  isNpcSuppressed: (npcId: string) => boolean;
+  isDialogueLocked: () => boolean;
+  drainWorldCues: () => string[];
+  getPlayerFacingOverride: () => Dir | null;
+  drawPlayerActionOverlay: (
+    ctx: CanvasRenderingContext2D,
+    playerX: number,
+    playerY: number,
+    facing: Dir,
+    t: number,
+  ) => void;
   drawSurpriseScene: (
     ctx: CanvasRenderingContext2D,
     kind: SurpriseKind,
@@ -88,6 +105,7 @@ export interface STDirectorAPI {
   debugActors: () => ReturnType<typeof getActorDebugList>;
   getAuditStats: () => {
     registeredScenes: number;
+    liveOverworldScenes: number;
     scenesByRegion: Record<string, number>;
     activeActors: number;
     stats: DirectorState['stats'];
@@ -97,7 +115,7 @@ export interface STDirectorAPI {
 const state: DirectorState = createDirectorState();
 
 export const STDirector: STDirectorAPI = {
-  version: '6.1-scene-director',
+  version: '6.2-realtime-cinematics',
   durations: SURPRISE_DURATIONS,
   getDuration(kind: string, fallback: number): number {
     return SURPRISE_DURATIONS[kind] ?? fallback;
@@ -125,6 +143,24 @@ export const STDirector: STDirectorAPI = {
   },
   clearAll(): void {
     clearDirectorState(state);
+  },
+  usesLiveOverworld(eventId): boolean {
+    return usesLiveOverworld(eventId);
+  },
+  isNpcSuppressed(npcId): boolean {
+    return isNpcSuppressed(state, npcId);
+  },
+  isDialogueLocked(): boolean {
+    return isDialogueLocked(state);
+  },
+  drainWorldCues(): string[] {
+    return drainWorldCues(state);
+  },
+  getPlayerFacingOverride(): Dir | null {
+    return state.playerFacingOverride;
+  },
+  drawPlayerActionOverlay(ctx, playerX, playerY, facing, t): void {
+    drawPlayerActionOverlay(ctx, state, playerX, playerY, facing, t);
   },
   drawSurpriseScene(ctx, kind, remaining, t, isGenocide = false): boolean {
     const dur = SURPRISE_DURATIONS[kind] ?? 1.25;
@@ -159,11 +195,14 @@ export const STDirector: STDirectorAPI = {
   },
   getAuditStats() {
     const scenesByRegion: Record<string, number> = {};
+    let liveOverworldScenes = 0;
     for (const s of DIRECTED_SCENE_LIST) {
       scenesByRegion[s.region] = (scenesByRegion[s.region] ?? 0) + 1;
+      if (s.liveOverworld) liveOverworldScenes += 1;
     }
     return {
       registeredScenes: DIRECTED_SCENE_LIST.length,
+      liveOverworldScenes,
       scenesByRegion,
       activeActors: state.actors.length,
       stats: { ...state.stats },

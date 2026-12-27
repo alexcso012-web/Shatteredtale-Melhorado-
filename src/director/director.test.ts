@@ -7,8 +7,11 @@ import {
   computeFacingToward,
   computeHopOffset,
   createDirectorState,
+  drainWorldCues,
   endDirectedScene,
   handleRoomTransition,
+  isDialogueLocked,
+  isNpcSuppressed,
   onDialogueLineAdvance,
   parseActionCueFromText,
   scheduleRoomTransfer,
@@ -18,6 +21,7 @@ import {
   triggerDirectedScene,
   triggerEmote,
   updateDirector,
+  usesLiveOverworld,
 } from './choreography';
 import { DIRECTED_SCENES, DIRECTED_SCENE_LIST } from './scenes';
 
@@ -250,7 +254,140 @@ test('V5.7 every registered scene completes cleanly under maxAge safety timeout 
   for (const scene of DIRECTED_SCENE_LIST) {
     triggerDirectedScene(state, scene.eventId, scene.rooms?.[0] ?? 'ruins_start', 150, 110);
     endDirectedScene(state, scene.eventId);
-    for (let i = 0; i < 360; i++) updateDirector(state, 0.05);
+    for (let i = 0; i < 420; i++) updateDirector(state, 0.05);
     assert.equal(state.actors.length, 0, `scene ${scene.eventId} left hanging actor(s)`);
+    assert.equal(isDialogueLocked(state), false, `scene ${scene.eventId} left beat lock stuck`);
   }
+});
+
+test('V6.2 Blue first encounter uses live overworld, leaves footprints, shakes hands, listens to Chara, and settles cleanly', () => {
+  assert.equal(usesLiveOverworld('blue_first_encounter'), true);
+  const state = createDirectorState();
+  const ok = triggerDirectedScene(state, 'blue_first_encounter', 'snowdin_forest_entry', 244, 98);
+  assert.equal(ok, true);
+  assert.equal(isNpcSuppressed(state, 'blue_entry_npc'), true);
+
+  const blue = state.actors[0];
+  assert.equal(blue.sprite, 'blue');
+  assert.ok(blue.x > 290, 'expected Blue to enter from the right snowy trail');
+
+  onDialogueLineAdvance(state, 'blue_first_encounter', 0, undefined, '* Passos calmos...', 'snowdin_forest_entry', 244, 98);
+  for (let i = 0; i < 30; i++) updateDirector(state, 0.05);
+  assert.ok(blue.x <= 272, 'expected Blue to walk left toward Frisk');
+  assert.ok(blue.trailFootprints.length > 0, 'expected Blue to leave snow footprints');
+
+  // Line 2: actual physical handshake with Frisk
+  onDialogueLineAdvance(state, 'blue_first_encounter', 2, 'Blue Natsuki', '* sou o blue.', 'snowdin_forest_entry', 244, 98);
+  assert.equal(blue.motion, 'handshake');
+  assert.equal(blue.handshakePartner, 'player');
+  assert.equal(state.playerPose, 'handshake');
+  assert.equal(blue.speaking, true);
+  assert.equal(isDialogueLocked(state), true);
+
+  // Beat lock clears deterministically (never softlocks)
+  for (let i = 0; i < 20; i++) updateDirector(state, 0.05);
+  assert.equal(isDialogueLocked(state), false);
+
+  // Line 6: Chara speaks -> Blue must switch to listening
+  onDialogueLineAdvance(state, 'blue_first_encounter', 6, 'Chara', '* Um garoto-monstro...', 'snowdin_forest_entry', 244, 98);
+  assert.equal(blue.speaking, false, 'expected Blue to listen quietly while Chara speaks');
+
+  endDirectedScene(state, 'blue_first_encounter');
+  for (let i = 0; i < 120; i++) updateDirector(state, 0.05);
+  assert.equal(state.actors.length, 0);
+  assert.equal(state.stats.handshakesPerformed, 1);
+});
+
+test('V6.2 Blue & Zack bridge scene runs live, alternates speaking/listening, stays visible on lines 6-7, and walks away east', () => {
+  assert.equal(usesLiveOverworld('brothers_bridge_cutscene'), true);
+  const state = createDirectorState();
+  const ok = triggerDirectedScene(state, 'brothers_bridge_cutscene', 'snowdin_bridge_path', 228, 92);
+  assert.equal(ok, true);
+  assert.equal(isNpcSuppressed(state, 'blue_bridge_npc'), true);
+  assert.equal(isNpcSuppressed(state, 'zack_bridge_npc'), true);
+  assert.equal(state.actors.length, 2);
+
+  // Zack speaks on line 0 -> Blue listens
+  onDialogueLineAdvance(state, 'brothers_bridge_cutscene', 0, 'Zack', '* PARE AÍ, HUMANA!', 'snowdin_bridge_path', 228, 92);
+  const blue = state.actors.find((a) => a.sprite === 'blue')!;
+  const zack = state.actors.find((a) => a.sprite === 'zack')!;
+  assert.equal(zack.speaking, true);
+  assert.equal(blue.speaking, false);
+
+  // Blue speaks on line 7 -> BOTH still visible (no disappearance after mark_bridge_brothers_met!)
+  onDialogueLineAdvance(state, 'brothers_bridge_cutscene', 7, 'Blue Natsuki', '* ...fazer o quê.', 'snowdin_bridge_path', 228, 92);
+  assert.equal(state.actors.length, 2);
+  assert.equal(blue.speaking, true);
+  assert.equal(zack.speaking, false);
+
+  const zackBeforeExit = zack.x;
+  const blueBeforeExit = blue.x;
+  endDirectedScene(state, 'brothers_bridge_cutscene');
+  assert.equal(blue.exiting, true);
+  assert.equal(zack.exiting, true);
+  for (let i = 0; i < 20; i++) updateDirector(state, 0.05);
+  assert.ok(zack.x > zackBeforeExit, 'expected Zack to visibly walk east off the bridge');
+  assert.ok(blue.x > blueBeforeExit, 'expected Blue to visibly walk east off the bridge');
+
+  for (let i = 0; i < 160; i++) updateDirector(state, 0.05);
+  assert.equal(state.actors.length, 0);
+  assert.equal(state.stats.departuresCompleted, 2);
+});
+
+test('V6.2 Monster Kid bridge sequence waits until Line 2 to slip, supports live save/lunge jumps, and omits Undyne on Genocide', () => {
+  assert.equal(usesLiveOverworld('kid_cliff_event'), true);
+  const state = createDirectorState();
+  triggerDirectedScene(state, 'kid_cliff_event', 'waterfall_quiet_bridge', 300, 102);
+  assert.equal(state.actors.length, 2);
+  const kid = state.actors.find((a) => a.sprite === 'kid')!;
+
+  // Line 0: Kid must be SAFE on bridge (NO premature slip!)
+  onDialogueLineAdvance(state, 'kid_cliff_event', 0, 'Kid Monster', '* Ei! Olha lá na frente, é a Undyne!!', 'waterfall_quiet_bridge', 300, 102);
+  assert.notEqual(kid.motion, 'slip');
+  assert.notEqual(kid.motion, 'hang');
+  assert.equal(drainWorldCues(state).length, 0);
+
+  // Line 1: Kid walks eagerly toward edge, Undyne warns (still NO slip!)
+  onDialogueLineAdvance(state, 'kid_cliff_event', 1, 'Undyne', '* WHOA, GAROTO!', 'waterfall_quiet_bridge', 300, 102);
+  assert.equal(drainWorldCues(state).length, 0);
+
+  // Line 2: EXACT narrative slip moment!
+  onDialogueLineAdvance(state, 'kid_cliff_event', 2, 'Kid Monster', '* AAAH! EU ESCORREGUEI!', 'waterfall_quiet_bridge', 300, 102);
+  assert.equal(kid.motion, 'slip');
+  assert.deepEqual(drainWorldCues(state), ['kid_slip']);
+  assert.equal(isDialogueLocked(state), true);
+
+  // Line 3: hanging over abyss while Frisk reaches
+  onDialogueLineAdvance(state, 'kid_cliff_event', 3, undefined, '* Kid Monster está pendurado...', 'waterfall_quiet_bridge', 300, 102);
+  assert.equal(kid.motion, 'hang');
+  assert.equal(state.playerPose, 'reach');
+
+  // Ignored followup: Undyne performs real ballistic jump rescue!
+  const ignState = createDirectorState();
+  triggerDirectedScene(ignState, 'kid_cliff_ignored_followup', 'waterfall_quiet_bridge', 300, 102);
+  onDialogueLineAdvance(ignState, 'kid_cliff_ignored_followup', 0, undefined, '* Undyne salta pela ponte!', 'waterfall_quiet_bridge', 300, 102);
+  assert.deepEqual(drainWorldCues(ignState), ['kid_undyne_lunge']);
+  assert.equal(ignState.playerPose, 'step_back');
+  assert.ok(ignState.stats.jumpsPerformed >= 2, 'expected ballistic jump for both Undyne and rescued Kid');
+
+  // Genocide route: Undyne is NOT spawned on empty bridge
+  const genState = createDirectorState();
+  triggerDirectedScene(genState, 'kid_cliff_event', 'waterfall_quiet_bridge', 300, 102, { genocideActive: true });
+  assert.equal(genState.actors.length, 1);
+  assert.equal(genState.actors[0].sprite, 'kid');
+});
+
+test('V6.2 scene directory has 40+ scenes covering major triggers and clears suppression on room transition', () => {
+  assert.ok(DIRECTED_SCENE_LIST.length >= 40, `expected >=40 scenes, got ${DIRECTED_SCENE_LIST.length}`);
+  assert.ok(DIRECTED_SCENES.blue_first_encounter.liveOverworld);
+  assert.ok(DIRECTED_SCENES.brothers_bridge_cutscene.liveOverworld);
+  assert.ok(DIRECTED_SCENES.kid_cliff_event.liveOverworld);
+  assert.ok(DIRECTED_SCENES.undyne_tall_grass_ambush.liveOverworld);
+
+  const state = createDirectorState();
+  triggerDirectedScene(state, 'brothers_bridge_cutscene', 'snowdin_bridge_path', 228, 92);
+  assert.equal(isNpcSuppressed(state, 'blue_bridge_npc'), true);
+  handleRoomTransition(state, 'snowdin_bridge_path', 'snowdin_doggo_post', 28, 112);
+  assert.equal(isNpcSuppressed(state, 'blue_bridge_npc'), false);
+  assert.equal(state.actors.length, 0);
 });

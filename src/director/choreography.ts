@@ -1,7 +1,8 @@
 /**
- * Pure, deterministic choreography & character movement math for Shatteredtale V5.7.
- * Zero DOM/Canvas imports so every sequence, motion curve, dialogue cue, room handoff,
- * and safety bound can be unit-tested with `node:test`.
+ * Pure, deterministic choreography & character movement math for Shatteredtale V6.2.
+ * Zero DOM/Canvas imports so every sequence, motion curve, dialogue cue, handshake,
+ * ballistic jump, real-time departure, room handoff, and safety bound can be unit-tested
+ * with `node:test`.
  */
 import { DIRECTED_SCENES } from './scenes';
 import type {
@@ -14,6 +15,7 @@ import type {
   DirectorState,
   EmoteKind,
   ParsedActionCue,
+  PlayerPose,
   RoomTransitionPlan,
   SceneBeat,
   SilhouetteSample,
@@ -233,14 +235,25 @@ export function createDirectorState(): DirectorState {
     pendingTransfers: [],
     triggeredLineKeys: {},
     activeEventId: '',
+    activeRoomId: '',
     activeSpeaker: '',
     activeLineIdx: -1,
     ambientClock: 0,
+    playerFacingOverride: null,
+    playerPose: 'idle',
+    playerPoseTimer: 0,
+    playerEmote: null,
+    suppressNpcIds: {},
+    actionLockTimer: 0,
+    pendingWorldCues: [],
     stats: {
       scenesTriggered: 0,
       lineCuesTriggered: 0,
       actionFallbackCues: 0,
       roomTransfersCompleted: 0,
+      handshakesPerformed: 0,
+      departuresCompleted: 0,
+      jumpsPerformed: 0,
     },
     roomNpcAnchors: {},
   };
@@ -254,8 +267,16 @@ export function clearDirectorState(state: DirectorState): void {
   state.pendingTransfers = [];
   state.triggeredLineKeys = {};
   state.activeEventId = '';
+  state.activeRoomId = '';
   state.activeSpeaker = '';
   state.activeLineIdx = -1;
+  state.playerFacingOverride = null;
+  state.playerPose = 'idle';
+  state.playerPoseTimer = 0;
+  state.playerEmote = null;
+  state.suppressNpcIds = {};
+  state.actionLockTimer = 0;
+  state.pendingWorldCues = [];
 }
 
 const STATIC_NPC_TO_CHAR: Readonly<Record<string, ActorSprite>> = {
@@ -289,7 +310,7 @@ export function registerRoomNpcAnchors(
   objects: ReadonlyArray<{ x: number; y: number; w: number; h: number; sprite: string }>,
 ): void {
   if (!roomId) return;
-  const map: Record<string, { x: number; y: number }> = {};
+  const map: Record<string, { x: number; y: number }> = state.roomNpcAnchors[roomId] ?? {};
   for (const obj of objects) {
     const charKey = STATIC_NPC_TO_CHAR[obj.sprite];
     if (!charKey) continue;
@@ -320,7 +341,7 @@ export function registerLiveAnchor(
 }
 
 /**
- * V6.1: Returns true when an active (non-finished) directed actor for `sprite` is
+ * V6.1/V6.2: Returns true when an active (non-finished) directed actor for `sprite` is
  * currently running in `roomId`, allowing static & hardcoded draws to suppress duplicates.
  */
 export function hasActiveActor(
@@ -335,6 +356,36 @@ export function hasActiveActor(
     if (a.sprite === sprite) return true;
   }
   return false;
+}
+
+/**
+ * V6.2: Returns true when an event is staged directly inside the real overworld
+ * (so the base game should suppress disconnected full-screen surprise overlays).
+ */
+export function usesLiveOverworld(eventId: string): boolean {
+  const def = DIRECTED_SCENES[eventId];
+  return Boolean(def?.liveOverworld);
+}
+
+/**
+ * V6.2: Returns true while a directed scene has an explicit NPC ID suppressed.
+ */
+export function isNpcSuppressed(state: DirectorState, npcId: string): boolean {
+  return Boolean(state.suppressNpcIds[npcId]);
+}
+
+/**
+ * V6.2: Consumes pending one-shot world cues (e.g. 'kid_slip', 'kid_save', 'kid_undyne_lunge').
+ */
+export function drainWorldCues(state: DirectorState): string[] {
+  if (state.pendingWorldCues.length === 0) return [];
+  const copy = state.pendingWorldCues.slice();
+  state.pendingWorldCues = [];
+  return copy;
+}
+
+export function isDialogueLocked(state: DirectorState): boolean {
+  return state.actionLockTimer > 0.01;
 }
 
 export function spawnActor(state: DirectorState, opts: SpawnActorOpts): ActorState {
@@ -373,15 +424,33 @@ export function spawnActor(state: DirectorState, opts: SpawnActorOpts): ActorSta
     clipRatio: opts.clipRatio ?? (motion === 'peek' ? 0.45 : 1),
     scale: opts.scale ?? 1,
     waypoints: opts.waypoints,
+    exitWaypoints: opts.exitWaypoints ?? [],
+    exiting: false,
     waypointIdx: 0,
     pauseTimer: 0,
     emote: opts.initialEmote ?? null,
     emoteTimer: opts.initialEmote ? (opts.initialEmoteDuration ?? 0.9) : 0,
     emoteAge: 0,
     age: 0,
-    maxAge: opts.maxAge ?? 5.5,
+    maxAge: opts.maxAge ?? 12,
     done: false,
     fadingOut: false,
+    speaking: false,
+    speakPhase: 0,
+    actionTimer: 0,
+    handshakePartner: null,
+    handshakeTimer: 0,
+    handshakeDuration: 0,
+    jumpStartX: opts.x,
+    jumpStartY: opts.y,
+    jumpTargetX: opts.x,
+    jumpTargetY: opts.y,
+    jumpHeight: 0,
+    jumpTimer: 0,
+    jumpDuration: 0,
+    leaveFootprints: !!opts.leaveFootprints,
+    footprintAccum: 0,
+    trailFootprints: [],
     sourceEventId: opts.sourceEventId,
     transferToRoom: opts.transferToRoom,
     transferX: opts.transferX,
@@ -440,8 +509,7 @@ export function scheduleRoomTransfer(state: DirectorState, plan: RoomTransitionP
 
 /**
  * Extracts a safe, expressive visual cue from Portuguese action-describing dialogue lines
- * so the 323+ descriptive lines in Shatteredtale visibly animate characters instead of
- * leaving sprites frozen.
+ * so descriptive lines visibly animate characters instead of leaving sprites frozen.
  */
 export function parseActionCueFromText(text: string): ParsedActionCue | null {
   if (!text) return null;
@@ -489,9 +557,15 @@ export function parseActionCueFromText(text: string): ParsedActionCue | null {
   return null;
 }
 
+function isGenocideFlags(flags?: Record<string, unknown>): boolean {
+  if (!flags) return false;
+  return Boolean(flags.genocideActive || flags.route === 'genocide');
+}
+
 /**
  * Triggers a declarative choreographed scene matching `eventId` (if registered).
- * Always non-blocking, safe against repeated calls, and cleans up prior actors for the same event.
+ * Always non-blocking, safe against repeated calls, reuses standing NPC anchors,
+ * suppresses duplicate static NPCs, and cleans up prior actors for the same event.
  */
 export function triggerDirectedScene(
   state: DirectorState,
@@ -503,6 +577,7 @@ export function triggerDirectedScene(
 ): boolean {
   if (!eventId) return false;
   state.activeEventId = eventId;
+  state.activeRoomId = roomId;
   state.activeLineIdx = -1;
 
   const def = DIRECTED_SCENES[eventId];
@@ -513,6 +588,13 @@ export function triggerDirectedScene(
     return false;
   }
 
+  // V6.2: Skip launching first-time cutscene choreography on repeat talks
+  if (flags && def.skipIfFlag) {
+    for (const f of def.skipIfFlag) {
+      if (Number(flags[f] ?? 0) > 0 || flags[f] === true) return false;
+    }
+  }
+
   // Guard against spawning killed characters in post-kill routes if flags explicitly record it
   if (flags && def.requireAlive) {
     for (const req of def.requireAlive) {
@@ -520,11 +602,24 @@ export function triggerDirectedScene(
     }
   }
 
-  // Clear any prior actors spawned by the same eventId
+  // Clear any prior actors spawned by the same eventId (never duplicate!)
   state.actors = state.actors.filter((a) => a.sourceEventId !== eventId);
+  state.suppressNpcIds = {};
+  if (def.suppressNpcIds) {
+    for (const id of def.suppressNpcIds) {
+      state.suppressNpcIds[id] = true;
+    }
+  }
 
+  const genocide = isGenocideFlags(flags);
   const roomAnchors = state.roomNpcAnchors[roomId];
+
   for (const spec of def.actors) {
+    // V6.2: On genocide bridge in Waterfall, Undyne is NOT standing on the bridge below
+    if (eventId === 'kid_cliff_event' && genocide && spec.sprite === 'undyne') {
+      continue;
+    }
+
     const anchor = roomAnchors ? roomAnchors[spec.sprite] : undefined;
     const usedAnchor = Boolean(anchor && spec.absX === undefined && spec.absY === undefined);
     const startX =
@@ -532,17 +627,19 @@ export function triggerDirectedScene(
         ? spec.absX
         : anchor
           ? anchor.x
-          : playerX + spec.offsetX;
+          : playerX + (spec.offsetX ?? 0);
     const startY =
       spec.absY !== undefined
         ? spec.absY
         : anchor
           ? anchor.y
-          : playerY + spec.offsetY;
+          : playerY + (spec.offsetY ?? 0);
+
     // V6.1: If the NPC is already standing visibly in the room, do not replay
     // emerge/peek clipping from below/behind — smoothly continue from their real spot!
     const effectiveMotion: ActorMotionStyle | undefined =
       usedAnchor && (spec.motion === 'emerge' || spec.motion === 'peek') ? 'walk' : spec.motion;
+
     const waypoints = spec.waypoints.map((wp) => ({
       ...wp,
       motion:
@@ -550,6 +647,13 @@ export function triggerDirectedScene(
       x: wp.relToPlayer ? playerX + wp.x : wp.x,
       y: wp.relToPlayer ? playerY + wp.y : wp.y,
     }));
+
+    const exitWaypoints = (spec.exitWaypoints ?? []).map((wp) => ({
+      ...wp,
+      x: wp.relToPlayer ? playerX + wp.x : wp.x,
+      y: wp.relToPlayer ? playerY + wp.y : wp.y,
+    }));
+
     spawnActor(state, {
       id: spec.id,
       sprite: spec.sprite,
@@ -558,7 +662,8 @@ export function triggerDirectedScene(
       y: startY,
       facing: spec.facing,
       waypoints,
-      maxAge: spec.maxAge ?? 12,
+      exitWaypoints,
+      maxAge: spec.maxAge ?? 20,
       initialEmote: spec.initialEmote,
       initialEmoteDuration: spec.initialEmoteDuration,
       motion: effectiveMotion,
@@ -566,6 +671,7 @@ export function triggerDirectedScene(
       alpha: spec.alpha,
       spotlight: spec.spotlight,
       holdOnEnd: spec.holdOnEnd,
+      leaveFootprints: spec.leaveFootprints,
       sourceEventId: eventId,
       transferToRoom: spec.transferToRoom,
       transferX: spec.transferX,
@@ -577,6 +683,19 @@ export function triggerDirectedScene(
   return true;
 }
 
+function setPlayerPose(
+  state: DirectorState,
+  pose: PlayerPose,
+  duration = 1.0,
+  facing?: Dir,
+  emote?: EmoteKind,
+): void {
+  state.playerPose = pose;
+  state.playerPoseTimer = duration;
+  if (facing) state.playerFacingOverride = facing;
+  if (emote) state.playerEmote = { kind: emote, timer: Math.max(0.75, duration), age: 0 };
+}
+
 function applySceneBeat(
   state: DirectorState,
   beat: SceneBeat,
@@ -584,17 +703,29 @@ function applySceneBeat(
   playerX: number,
   playerY: number,
 ): void {
+  if (beat.playerFacing) state.playerFacingOverride = beat.playerFacing;
+  if (beat.playerPose) setPlayerPose(state, beat.playerPose, beat.duration ?? 1.05, beat.playerFacing, beat.playerEmote);
+  else if (beat.playerEmote) state.playerEmote = { kind: beat.playerEmote, timer: beat.duration ?? 0.9, age: 0 };
+  if (beat.lockDialogue && beat.lockDialogue > 0) {
+    state.actionLockTimer = Math.max(state.actionLockTimer, Math.min(1.4, beat.lockDialogue));
+  }
+  if (beat.worldCue) {
+    state.pendingWorldCues.push(beat.worldCue);
+  }
+
   const actor = beat.actorId
     ? state.actors.find((a) => a.id === beat.actorId)
     : state.actors.find((a) => a.roomId === roomId);
 
   if (beat.action === 'spawn' && beat.sprite) {
+    const sx = beat.relToPlayer ? playerX + (beat.x ?? 28) : (beat.x ?? playerX + 28);
+    const sy = beat.relToPlayer ? playerY + (beat.y ?? -8) : (beat.y ?? playerY - 8);
     spawnActor(state, {
       id: beat.actorId ?? `beat_${beat.lineIdx}_${beat.sprite}`,
       sprite: beat.sprite,
       roomId,
-      x: beat.x ?? playerX + 28,
-      y: beat.y ?? playerY - 8,
+      x: sx,
+      y: sy,
       facing: beat.face ?? 'left',
       motion: beat.motion ?? 'walk',
       initialEmote: beat.emote,
@@ -608,9 +739,12 @@ function applySceneBeat(
 
   if (beat.emote) {
     actor.emote = beat.emote;
-    actor.emoteTimer = beat.duration ?? 0.85;
+    actor.emoteTimer = beat.duration ?? 0.9;
     actor.emoteAge = 0;
   }
+
+  const tx = beat.x !== undefined ? (beat.relToPlayer ? playerX + beat.x : beat.x) : undefined;
+  const ty = beat.y !== undefined ? (beat.relToPlayer ? playerY + beat.y : beat.y) : undefined;
 
   switch (beat.action) {
     case 'hop':
@@ -631,6 +765,98 @@ function applySceneBeat(
     case 'wave':
       actor.waveTimer = beat.duration ?? 0.95;
       actor.motion = 'wave';
+      break;
+    case 'handshake': {
+      const partner = beat.targetActorId ?? 'player';
+      const dur = beat.duration ?? 1.45;
+      actor.motion = 'handshake';
+      actor.handshakePartner = partner;
+      actor.handshakeTimer = dur;
+      actor.handshakeDuration = dur;
+      actor.actionTimer = dur;
+      if (partner === 'player') {
+        actor.facing = computeFacingToward(actor.x, actor.y, playerX, playerY, actor.facing, 2);
+        const pFace = computeFacingToward(playerX, playerY, actor.x, actor.y, actor.facing === 'left' ? 'right' : 'left', 2);
+        setPlayerPose(state, 'handshake', dur, pFace);
+      } else {
+        const other = state.actors.find((o) => o.id === partner);
+        if (other) {
+          actor.facing = computeFacingToward(actor.x, actor.y, other.x, other.y, actor.facing, 2);
+          other.facing = computeFacingToward(other.x, other.y, actor.x, actor.y, other.facing, 2);
+          other.motion = 'handshake';
+          other.handshakePartner = actor.id;
+          other.handshakeTimer = dur;
+          other.handshakeDuration = dur;
+          other.actionTimer = dur;
+        }
+      }
+      state.stats.handshakesPerformed += 1;
+      break;
+    }
+    case 'point':
+      actor.motion = 'point';
+      actor.actionTimer = beat.duration ?? 1.1;
+      if (beat.face) actor.facing = beat.face;
+      break;
+    case 'reach':
+      actor.motion = 'reach';
+      actor.actionTimer = beat.duration ?? 1.2;
+      if (beat.face) actor.facing = beat.face;
+      break;
+    case 'slip':
+      actor.motion = 'slip';
+      actor.actionTimer = beat.duration ?? 0.85;
+      actor.shakeAmp = 2.8;
+      actor.shakeTimer = beat.duration ?? 0.75;
+      if (tx !== undefined && ty !== undefined) {
+        actor.waypoints = [{ x: tx, y: ty, speed: beat.speed ?? 62, face: beat.face ?? actor.facing, motion: 'hang' }];
+        actor.waypointIdx = 0;
+        actor.pauseTimer = 0;
+      }
+      break;
+    case 'hang':
+      actor.motion = 'hang';
+      actor.shakeAmp = 1.2;
+      actor.shakeTimer = 0.25;
+      if (tx !== undefined && ty !== undefined) {
+        actor.x = tx;
+        actor.y = ty;
+      }
+      break;
+    case 'jump': {
+      const dur = beat.duration ?? 0.56;
+      actor.motion = 'jump';
+      actor.jumpStartX = actor.x;
+      actor.jumpStartY = actor.y;
+      actor.jumpTargetX = tx ?? actor.x;
+      actor.jumpTargetY = ty ?? actor.y;
+      actor.jumpHeight = beat.hopHeight ?? 20;
+      actor.jumpTimer = dur;
+      actor.jumpDuration = dur;
+      actor.waypoints = [];
+      actor.waypointIdx = 0;
+      actor.pauseTimer = 0;
+      if (beat.face) actor.facing = beat.face;
+      else actor.facing = computeFacingToward(actor.x, actor.y, actor.jumpTargetX, actor.jumpTargetY, actor.facing, 2);
+      state.stats.jumpsPerformed += 1;
+      break;
+    }
+    case 'land':
+      actor.motion = 'land';
+      actor.actionTimer = beat.duration ?? 0.3;
+      actor.shakeAmp = 1.8;
+      actor.shakeTimer = 0.2;
+      break;
+    case 'speak':
+      actor.speaking = true;
+      actor.motion = 'speak';
+      break;
+    case 'idle':
+      actor.speaking = false;
+      actor.motion = 'listen';
+      actor.handshakeTimer = 0;
+      actor.handshakePartner = null;
+      actor.actionTimer = 0;
       break;
     case 'sink':
       actor.motion = 'sink';
@@ -657,9 +883,9 @@ function applySceneBeat(
       break;
     }
     case 'walk_to':
-      if (beat.x !== undefined && beat.y !== undefined) {
+      if (tx !== undefined && ty !== undefined) {
         actor.waypoints = [
-          { x: beat.x, y: beat.y, speed: beat.speed ?? 42, face: beat.face, motion: beat.motion },
+          { x: tx, y: ty, speed: beat.speed ?? 44, face: beat.face, motion: beat.motion ?? 'walk' },
         ];
         actor.waypointIdx = 0;
         actor.pauseTimer = 0;
@@ -668,9 +894,10 @@ function applySceneBeat(
     case 'exit':
       actor.fadingOut = true;
       actor.holdOnEnd = false;
-      if (beat.x !== undefined && beat.y !== undefined) {
+      actor.exiting = true;
+      if (tx !== undefined && ty !== undefined) {
         actor.waypoints = [
-          { x: beat.x, y: beat.y, speed: beat.speed ?? 48, face: beat.face, targetAlpha: 0 },
+          { x: tx, y: ty, speed: beat.speed ?? 52, face: beat.face, targetAlpha: 0 },
         ];
         actor.waypointIdx = 0;
         actor.pauseTimer = 0;
@@ -683,8 +910,8 @@ function applySceneBeat(
 
 /**
  * Called whenever dialogue starts or advances to a new line.
- * Fires declarative `SceneBeat`s, turns active actors toward whoever speaks,
- * and derives gentle visual cues from Portuguese action-describing lines.
+ * Synchronizes speaking vs. listening state across the cast, turns actors toward
+ * the active speaker, fires declarative `SceneBeat`s, and derives gentle fallback cues.
  */
 export function onDialogueLineAdvance(
   state: DirectorState,
@@ -697,46 +924,58 @@ export function onDialogueLineAdvance(
   playerY: number,
 ): void {
   state.activeEventId = eventId || state.activeEventId;
+  state.activeRoomId = roomId;
   state.activeLineIdx = lineIdx;
   state.activeSpeaker = speaker ?? '';
+
+  // 1. Update speaking vs. listening state EVERY line (even repeated lineIdx checks)
+  const spSprite = speakerToSprite(speaker);
+  const speakerActor = spSprite
+    ? state.actors.find((a) => a.roomId === roomId && a.sprite === spSprite && !a.done)
+    : undefined;
+
+  for (const a of state.actors) {
+    if (a.roomId !== roomId || a.done) continue;
+    a.speaking = Boolean(speakerActor && a.id === speakerActor.id);
+    if (!a.speaking) a.speakPhase = 0;
+  }
 
   const lineKey = `${eventId}:${lineIdx}:${roomId}`;
   if (state.triggeredLineKeys[lineKey]) return;
   state.triggeredLineKeys[lineKey] = true;
 
-  // 1. Declarative beats for this scene & lineIdx
-  const def = DIRECTED_SCENES[state.activeEventId];
-  if (def && def.beats) {
-    for (const beat of def.beats) {
-      if (beat.lineIdx === lineIdx) {
-        applySceneBeat(state, beat, roomId, playerX, playerY);
-        state.stats.lineCuesTriggered += 1;
-      }
-    }
-  }
-
   // 2. Turn active scene actors to face whoever is speaking (or Frisk)
-  const spSprite = speakerToSprite(speaker);
-  const speakerActor = spSprite
-    ? state.actors.find((a) => a.roomId === roomId && a.sprite === spSprite)
-    : undefined;
   for (const a of state.actors) {
-    if (a.roomId !== roomId || a.fadingOut) continue;
+    if (a.roomId !== roomId || a.fadingOut || a.exiting) continue;
     if (speakerActor && a.id !== speakerActor.id) {
       a.facing = computeFacingToward(a.x, a.y, speakerActor.x, speakerActor.y, a.facing, 6);
     } else if (speakerActor && a.id === speakerActor.id) {
       a.facing = computeFacingToward(a.x, a.y, playerX, playerY, a.facing, 6);
     }
   }
+  if (speakerActor && !speakerActor.fadingOut && state.actors.some((a) => a.roomId === roomId && a.sourceEventId === state.activeEventId)) {
+    state.playerFacingOverride = computeFacingToward(playerX, playerY, speakerActor.x, speakerActor.y, state.playerFacingOverride ?? 'right', 6);
+  }
 
-  // 3. Smart fallback cue for action-describing dialogue lines!
-  //    V6.1: Only trigger when a matching actor or explicit character speaker is active
-  //    so generic narrator lines never pop stray emotes above Frisk at the wrong moment.
-  if (text && (speakerActor || (spSprite && state.actors.some((a) => a.roomId === roomId)))) {
+  // 3. Declarative beats for this scene & lineIdx
+  const def = DIRECTED_SCENES[state.activeEventId];
+  let beatHandled = false;
+  if (def && def.beats) {
+    for (const beat of def.beats) {
+      if (beat.lineIdx === lineIdx) {
+        applySceneBeat(state, beat, roomId, playerX, playerY);
+        state.stats.lineCuesTriggered += 1;
+        beatHandled = true;
+      }
+    }
+  }
+
+  // 4. Smart fallback cue for action-describing dialogue lines when no declarative beat fired
+  if (!beatHandled && text && (speakerActor || (spSprite && state.actors.some((a) => a.roomId === roomId)))) {
     const cue = parseActionCueFromText(text);
     if (cue) {
       const target = speakerActor ?? state.actors.find((a) => a.roomId === roomId && a.sprite === spSprite);
-      if (target) {
+      if (target && target.motion !== 'hang' && target.motion !== 'slip' && target.motion !== 'jump' && target.motion !== 'handshake') {
         if (cue.emote) {
           target.emote = cue.emote;
           target.emoteTimer = 0.85;
@@ -768,18 +1007,45 @@ export function onDialogueLineAdvance(
 }
 
 /**
- * Called when dialogue ends so transient scene actors either perform their exit fade
- * or smoothly clear without ever hanging on screen.
+ * Called when dialogue ends.
+ * V6.2: If an actor defines `exitWaypoints`, it performs its visible real-time
+ * departure walk instead of vanishing instantaneously! Otherwise it fades cleanly.
  */
 export function endDirectedScene(state: DirectorState, eventId?: string): void {
   const targetEvent = eventId || state.activeEventId;
   for (const actor of state.actors) {
     if (!targetEvent || actor.sourceEventId === targetEvent) {
+      actor.speaking = false;
+      actor.speakPhase = 0;
       actor.holdOnEnd = false;
+      actor.handshakeTimer = 0;
+      actor.handshakePartner = null;
+
+      if (!actor.exiting && actor.exitWaypoints.length > 0 && actor.motion !== 'sink') {
+        actor.exiting = true;
+        actor.waypoints = actor.exitWaypoints.map((wp) => ({ ...wp }));
+        actor.waypointIdx = 0;
+        actor.pauseTimer = 0;
+        actor.fadingOut = false;
+        actor.alpha = Math.max(actor.alpha, 0.95);
+        actor.maxAge = Math.max(actor.maxAge, actor.age + 6.5);
+        state.stats.departuresCompleted += 1;
+        continue;
+      }
+
       if (actor.waypointIdx >= actor.waypoints.length) {
         actor.fadingOut = true;
       }
     }
+  }
+  state.playerFacingOverride = null;
+  state.playerPose = 'idle';
+  state.playerPoseTimer = 0;
+  state.playerEmote = null;
+  state.actionLockTimer = 0;
+  // Keep suppressed NPC IDs only while exiting actors remain active for this event
+  if (!state.actors.some((a) => !a.done && a.exiting)) {
+    state.suppressNpcIds = {};
   }
   state.activeEventId = '';
   state.activeSpeaker = '';
@@ -825,8 +1091,16 @@ export function handleRoomTransition(
   delete state.roomNpcAnchors[fromRoom];
   state.triggeredLineKeys = {};
   state.activeEventId = '';
+  state.activeRoomId = toRoom;
   state.activeSpeaker = '';
   state.activeLineIdx = -1;
+  state.playerFacingOverride = null;
+  state.playerPose = 'idle';
+  state.playerPoseTimer = 0;
+  state.playerEmote = null;
+  state.suppressNpcIds = {};
+  state.actionLockTimer = 0;
+  state.pendingWorldCues = [];
 
   // Drop expired transfers and spawn arrivals destined for `toRoom`
   const remaining: RoomTransitionPlan[] = [];
@@ -853,16 +1127,49 @@ export function handleRoomTransition(
 
 /**
  * Updates motion personality curves (`hop`, `wave`, `recoil`, `sink`, `emerge`,
- * `peek`, `pace`, `float`, `dash` dust timer, `silhouette` lerp).
+ * `peek`, `pace`, `float`, `handshake`, `point`, `reach`, `slip`, `hang`, `jump`, `land`).
  */
 export function stepMotionStyle(actor: ActorState, safeDt: number, ambientClock: number): void {
+  // Speaking cadence
+  if (actor.speaking && !actor.fadingOut && !actor.exiting) {
+    actor.speakPhase += safeDt * 12;
+  } else {
+    actor.speakPhase = 0;
+  }
+
   // Smooth silhouette interpolation
   if (Math.abs(actor.silhouette - actor.targetSilhouette) > 0.01) {
     const dir = actor.targetSilhouette > actor.silhouette ? 1 : -1;
     actor.silhouette = clamp01(actor.silhouette + dir * safeDt * 2.2);
   }
 
-  // Hop arc (V6.1: return timed 'hop' motion back to 'walk' when finished)
+  // Fade footprints smoothly
+  if (actor.trailFootprints.length > 0) {
+    for (const fp of actor.trailFootprints) {
+      fp.alpha = Math.max(0, fp.alpha - safeDt * 0.22);
+    }
+    actor.trailFootprints = actor.trailFootprints.filter((fp) => fp.alpha > 0.04);
+  }
+
+  // Ballistic Jump Arc (takes priority over hop/float)
+  if (actor.jumpTimer > 0) {
+    actor.jumpTimer = Math.max(0, actor.jumpTimer - safeDt);
+    const p = 1 - actor.jumpTimer / Math.max(0.05, actor.jumpDuration);
+    const ep = easeInOutQuad(p);
+    actor.x = lerp(actor.jumpStartX, actor.jumpTargetX, ep);
+    actor.y = lerp(actor.jumpStartY, actor.jumpTargetY, ep);
+    actor.hopY = computeHopOffset(p, actor.jumpHeight || 18);
+    if (actor.jumpTimer === 0) {
+      actor.hopY = 0;
+      actor.motion = 'land';
+      actor.actionTimer = 0.28;
+      actor.shakeAmp = 1.6;
+      actor.shakeTimer = 0.16;
+    }
+    return;
+  }
+
+  // Hop arc
   if (actor.hopTimer > 0) {
     actor.hopTimer = Math.max(0, actor.hopTimer - safeDt);
     const p = 1 - actor.hopTimer / Math.max(0.05, actor.hopDuration);
@@ -872,12 +1179,41 @@ export function stepMotionStyle(actor: ActorState, safeDt: number, ambientClock:
     }
   } else if (actor.motion === 'float') {
     actor.hopY = Math.sin(ambientClock * 2.6 + actor.age * 1.4) * 3.5;
+  } else if (actor.motion === 'hang') {
+    actor.hopY = Math.sin(ambientClock * 6.5) * 1.2;
+  } else if (actor.motion === 'slip') {
+    actor.hopY = Math.sin(ambientClock * 18) * 1.5;
   } else {
     actor.hopY = 0;
     if (actor.motion === 'hop') actor.motion = 'walk';
   }
 
-  // Shake / recoil (V6.1: reset 'recoil' back to 'walk' when finished)
+  // Handshake timer
+  if (actor.handshakeTimer > 0) {
+    actor.handshakeTimer = Math.max(0, actor.handshakeTimer - safeDt);
+    if (actor.handshakeTimer === 0) {
+      actor.handshakePartner = null;
+      if (actor.motion === 'handshake') actor.motion = 'walk';
+    }
+  } else if (actor.motion === 'handshake') {
+    actor.handshakePartner = null;
+    actor.motion = 'walk';
+  }
+
+  // Timed physical action gestures (`point`, `reach`, `land`, `slip`)
+  if (actor.actionTimer > 0) {
+    actor.actionTimer = Math.max(0, actor.actionTimer - safeDt);
+    if (actor.actionTimer === 0 && (actor.motion === 'point' || actor.motion === 'reach' || actor.motion === 'land')) {
+      actor.motion = 'walk';
+    }
+    if (actor.actionTimer === 0 && actor.motion === 'slip') {
+      actor.motion = 'hang';
+    }
+  } else if (actor.motion === 'land') {
+    actor.motion = 'walk';
+  }
+
+  // Shake / recoil
   if (actor.shakeTimer > 0) {
     actor.shakeTimer = Math.max(0, actor.shakeTimer - safeDt);
     if (actor.shakeTimer === 0) {
@@ -888,7 +1224,7 @@ export function stepMotionStyle(actor: ActorState, safeDt: number, ambientClock:
     actor.motion = 'walk';
   }
 
-  // Wave hand timer (V6.1: never leave 'wave' stuck on after waveTimer expires)
+  // Wave hand timer
   if (actor.waveTimer > 0) {
     actor.waveTimer = Math.max(0, actor.waveTimer - safeDt);
     if (actor.waveTimer === 0 && actor.motion === 'wave') {
@@ -898,7 +1234,7 @@ export function stepMotionStyle(actor: ActorState, safeDt: number, ambientClock:
     actor.motion = 'walk';
   }
 
-  // Emerge / peek reveal (V6.1: clear back to 'walk' once fully revealed)
+  // Emerge / peek reveal
   if (actor.motion === 'emerge' || actor.motion === 'peek') {
     actor.emergeProgress = clamp01(actor.emergeProgress + safeDt * 1.8);
     actor.clipRatio = lerp(actor.motion === 'peek' ? 0.52 : 0.25, 1, easeOutCubic(actor.emergeProgress));
@@ -921,16 +1257,31 @@ export function stepMotionStyle(actor: ActorState, safeDt: number, ambientClock:
 }
 
 /**
- * Advances all active non-blocking actors & transient emotes.
- * Includes a strict `maxAge` safety timeout so no actor can ever linger or soft-lock.
+ * Advances all active non-blocking actors, protagonist acting poses, beat lock timer,
+ * and transient emotes. Includes a strict `maxAge` safety timeout so no actor can linger.
  */
 export function updateDirector(
   state: DirectorState,
   dt: number,
-  bounds: Bounds = { minX: 8, minY: 8, maxX: 600, maxY: 440 },
+  bounds: Bounds = { minX: -28, minY: 8, maxX: 720, maxY: 440 },
 ): void {
   const safeDt = Math.max(0, Math.min(0.05, dt));
   state.ambientClock += safeDt;
+
+  if (state.actionLockTimer > 0) {
+    state.actionLockTimer = Math.max(0, state.actionLockTimer - safeDt);
+  }
+
+  if (state.playerPoseTimer > 0) {
+    state.playerPoseTimer = Math.max(0, state.playerPoseTimer - safeDt);
+    if (state.playerPoseTimer === 0) state.playerPose = 'idle';
+  }
+
+  if (state.playerEmote) {
+    state.playerEmote.age += safeDt;
+    state.playerEmote.timer = Math.max(0, state.playerEmote.timer - safeDt);
+    if (state.playerEmote.timer <= 0) state.playerEmote = null;
+  }
 
   for (const key of Object.keys(state.lastEmotes)) {
     const em = state.lastEmotes[key];
@@ -953,6 +1304,11 @@ export function updateDirector(
 
     stepMotionStyle(actor, safeDt, state.ambientClock);
 
+    // Ballistic jump owns position until landed
+    if (actor.jumpTimer > 0) {
+      continue;
+    }
+
     if (actor.age >= actor.maxAge) {
       actor.done = true;
       continue;
@@ -972,7 +1328,7 @@ export function updateDirector(
 
     const wp = actor.waypoints[actor.waypointIdx];
     if (!wp) {
-      if (actor.holdOnEnd && !actor.fadingOut) {
+      if (actor.holdOnEnd && !actor.fadingOut && !actor.exiting) {
         actor.walkPhase = 0;
         continue;
       }
@@ -985,6 +1341,8 @@ export function updateDirector(
       actor.motion = wp.motion;
       if (wp.motion === 'wave' && actor.waveTimer <= 0) actor.waveTimer = 0.9;
     }
+    if (wp.leaveFootprints) actor.leaveFootprints = true;
+
     let tx = wp.x;
     let ty = wp.y;
     if (wp.followActorId) {
@@ -994,7 +1352,16 @@ export function updateDirector(
         ty = lead.y + (wp.followOffsetY ?? 0);
       }
     }
-    const { arrived } = stepActorToward(actor, tx, ty, wp.speed ?? 48, safeDt, bounds);
+    const { arrived, moved } = stepActorToward(actor, tx, ty, wp.speed ?? 48, safeDt, bounds);
+    if (actor.leaveFootprints && moved > 0.1) {
+      actor.footprintAccum += moved;
+      if (actor.footprintAccum >= 11) {
+        actor.footprintAccum = 0;
+        const sideOffset = actor.trailFootprints.length % 2 === 0 ? 0 : 3;
+        actor.trailFootprints.push({ x: actor.x + 6, y: actor.y + 16 + sideOffset, alpha: 0.72 });
+        if (actor.trailFootprints.length > 10) actor.trailFootprints.shift();
+      }
+    }
     if (arrived) {
       actor.walkPhase = 0;
       if (wp.face) actor.facing = wp.face;
@@ -1019,6 +1386,12 @@ export function updateDirector(
         actor.waveTimer = 0.9;
         actor.motion = 'wave';
       }
+      if (wp.handshakePartner) {
+        actor.motion = 'handshake';
+        actor.handshakePartner = wp.handshakePartner;
+        actor.handshakeTimer = 1.2;
+        actor.handshakeDuration = 1.2;
+      }
       actor.pauseTimer = wp.pause ?? 0;
       actor.waypointIdx += 1;
       if (actor.waypointIdx >= actor.waypoints.length && actor.pauseTimer <= 0 && !actor.holdOnEnd) {
@@ -1028,4 +1401,9 @@ export function updateDirector(
   }
 
   state.actors = state.actors.filter((a) => !a.done);
+
+  // Release suppressed static NPC IDs once no actors remain for the active/exiting room
+  if (state.actors.length === 0 && Object.keys(state.suppressNpcIds).length > 0 && !state.activeEventId) {
+    state.suppressNpcIds = {};
+  }
 }

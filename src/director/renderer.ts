@@ -902,17 +902,172 @@ export function drawTorielRescueScene(ctx: Ctx, progress: number, t: number): bo
   return true;
 }
 
+function getSleeveColor(sprite: string): string {
+  switch (sprite) {
+    case 'blue':
+      return '#2a5ca8';
+    case 'zack':
+      return '#d9dde8';
+    case 'toriel':
+      return '#6d458a';
+    case 'undyne':
+      return '#3c4d70';
+    case 'alphys':
+      return '#eef2fa';
+    case 'asgore':
+      return '#7a3b7d';
+    case 'mettaton':
+      return '#ff55a3';
+    case 'mylady':
+      return '#a83c72';
+    default:
+      return '#2b589c';
+  }
+}
+
+function getHandColor(sprite: string): string {
+  switch (sprite) {
+    case 'toriel':
+    case 'asgore':
+      return '#fff6ee';
+    case 'undyne':
+      return '#48b8d6';
+    case 'alphys':
+      return '#f2d95c';
+    case 'kid':
+      return '#f5d24e';
+    case 'mettaton':
+      return '#fce4ec';
+    default:
+      return '#f4d1b5';
+  }
+}
+
 /**
- * Draws active non-blocking actors with full V5.7 motion effects:
- * spotlight beams, pillar peek clipping, soil emerge/sink masks, glitch flicker,
- * waving hands, nervous sweat beads, dash dust trails, recoil shake & emote bubbles.
+ * Draws a crisp directional extended arm for pointing, reaching, or handshaking.
+ */
+function drawExtendedArm(
+  ctx: Ctx,
+  baseX: number,
+  baseY: number,
+  dir: Dir,
+  length: number,
+  sleeve: string,
+  hand: string,
+  shakeY = 0,
+): void {
+  const sy = Math.round(baseY + shakeY);
+  const sx = Math.round(baseX);
+  if (dir === 'right') {
+    r(ctx, sx, sy - 1, length + 2, 4, '#110818');
+    r(ctx, sx, sy, Math.max(1, length - 2), 2, sleeve);
+    r(ctx, sx + Math.max(1, length - 2), sy, 3, 2, hand);
+  } else if (dir === 'left') {
+    r(ctx, sx - length - 2, sy - 1, length + 2, 4, '#110818');
+    r(ctx, sx - length + 1, sy, Math.max(1, length - 2), 2, sleeve);
+    r(ctx, sx - length - 1, sy, 3, 2, hand);
+  } else if (dir === 'up') {
+    r(ctx, sx - 1, sy - length - 2, 4, length + 2, '#110818');
+    r(ctx, sx, sy - length + 1, 2, Math.max(1, length - 2), sleeve);
+    r(ctx, sx, sy - length - 1, 2, 3, hand);
+  } else {
+    r(ctx, sx - 1, sy, 4, length + 2, '#110818');
+    r(ctx, sx, sy, 2, Math.max(1, length - 2), sleeve);
+    r(ctx, sx, sy + Math.max(1, length - 2), 2, 3, hand);
+  }
+}
+
+/**
+ * Draws an actual animated two-hand clasp directly on top of the overworld sprites
+ * between an actor and the player (or another actor).
+ */
+function drawHandshakeClasp(
+  ctx: Ctx,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  sleeveA: string,
+  handA: string,
+  t: number,
+  progress: number,
+): void {
+  const reach = easeOutCubic(Math.min(1, progress * 3.2));
+  const shakeY = progress > 0.16 && progress < 0.88 ? Math.round(Math.sin(t * 22) * 1.3) : 0;
+  const dir: Dir = bx >= ax ? 'right' : 'left';
+  const startX = dir === 'right' ? ax + 13 : ax + 5;
+  const targetX = dir === 'right' ? bx + 5 : bx + 13;
+  const midX = Math.round(lerp(startX, targetX, 0.5));
+  const armLen = Math.max(4, Math.min(14, Math.round(Math.abs(midX - startX) * reach + 3)));
+
+  drawExtendedArm(ctx, startX, ay + 12, dir, armLen, sleeveA, handA, shakeY);
+  // Subtle clasp highlight sparkle at peak handshake
+  if (reach > 0.8 && Math.sin(t * 16) > 0.25) {
+    const cx = Math.round(lerp(startX, midX, reach));
+    const cy = Math.round(ay + 12 + shakeY);
+    r(ctx, cx - 1, cy - 3, 2, 1, '#5ee6ff');
+    r(ctx, cx - 1, cy + 4, 2, 1, '#ffe44d');
+    r(ctx, cx, cy, 2, 2, '#fffdf7');
+  }
+}
+
+/**
+ * Draws protagonist (Frisk) real-time acting overlays directly on her overworld sprite
+ * during directed cutscenes (extended handshake hand, reaching out to catch Monster Kid,
+ * startled reaction emote) — ZERO duplicate Frisk!
+ */
+export function drawPlayerActionOverlay(
+  ctx: Ctx,
+  state: DirectorState,
+  playerX: number,
+  playerY: number,
+  facing: Dir,
+  t: number,
+): void {
+  const rx = Math.round(playerX);
+  const ry = Math.round(playerY);
+  const effFacing = state.playerFacingOverride ?? facing;
+
+  if (state.playerPose === 'handshake') {
+    const shakeY = Math.round(Math.sin(t * 22) * 1.3);
+    const sx = effFacing === 'left' ? rx + 4 : rx + 12;
+    drawExtendedArm(ctx, sx, ry + 11, effFacing, 8, '#3b5ec4', '#f5d4b6', shakeY);
+  } else if (state.playerPose === 'reach') {
+    const sx = effFacing === 'left' ? rx + 3 : rx + 13;
+    drawExtendedArm(ctx, sx, ry + 10, effFacing, 10, '#3b5ec4', '#f5d4b6', Math.round(Math.sin(t * 10) * 0.8));
+  } else if (state.playerPose === 'step_back') {
+    drawDustPuff(ctx, rx + 8, ry + 17, (t * 2.5) % 1, effFacing === 'right' ? -1 : 1, '#e6edf7');
+  }
+
+  if (state.playerEmote && state.playerEmote.timer > 0) {
+    drawEmoteBubble(ctx, rx + 8, ry - 2, state.playerEmote.kind, state.playerEmote.age, t);
+  }
+}
+
+/**
+ * Draws active non-blocking actors with full V6.2 real-time overworld acting:
+ * snow footprints, spotlight beams, pillar peek clipping, soil emerge/sink masks,
+ * speaking micro-bounce & talk cue, handshake clasp, point/reach arms, slip/hang
+ * danger physics, ballistic jump trails, landing dust, wave hands & emote bubbles.
  */
 export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string, t: number): void {
   const vis = getVisuals();
 
+  // Pass 1: Footprints on the real ground underneath characters
   for (const a of state.actors) {
-    if (a.roomId !== roomId) continue;
+    if (a.roomId !== roomId || a.trailFootprints.length === 0) continue;
+    ctx.save();
+    for (const fp of a.trailFootprints) {
+      ctx.globalAlpha = clamp01(fp.alpha * 0.72);
+      r(ctx, fp.x, fp.y, 4, 2, '#92acd1');
+      r(ctx, fp.x + 1, fp.y, 2, 1, '#708db8');
+    }
+    ctx.restore();
+  }
 
+  // Pass 2: Actors sorted subtly by Y so overlapping cast members layer naturally
+  const roomActors = state.actors.filter((a) => a.roomId === roomId).sort((a, b) => a.y - b.y);
+  for (const a of roomActors) {
     // Optional theatrical spotlight beam (Mettaton, Toriel rescue, dramatic entrances)
     if (a.spotlight && a.alpha > 0.1) {
       ctx.save();
@@ -935,18 +1090,51 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
       r(ctx, a.x + 3, a.y + 17, 12, 2, '#5e3c28');
     }
 
-    // Dash dust puffs
+    // Dash dust puffs & Undyne hero jump streak
     if (a.motion === 'dash' && a.walkPhase > 0.1 && a.alpha > 0.2) {
       const dustDir = a.facing === 'left' ? 1 : -1;
       drawDustPuff(ctx, a.x + 9, a.y + 20, (a.dustTimer * 3.5) % 1, dustDir, '#e6edf7');
     }
+    if (a.jumpTimer > 0 && a.alpha > 0.2) {
+      const trailColor = a.sprite === 'undyne' ? '#5ee6ff' : '#fff5c8';
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      r(ctx, a.x + 4 + (a.facing === 'left' ? 10 : -12), a.y + a.hopY + 10, 12, 3, trailColor);
+      ctx.restore();
+    }
+    if (a.motion === 'land' && a.actionTimer > 0.04) {
+      drawDustPuff(ctx, a.x + 9, a.y + 20, 1 - a.actionTimer / 0.3, 1, '#dcebf7');
+      drawDustPuff(ctx, a.x + 9, a.y + 20, 1 - a.actionTimer / 0.3, -1, '#dcebf7');
+    }
 
-    // Recoil / shake & glitch jitter offsets
+    // Bridge plank edge & slipping pebbles/splinters when Kid slips or hangs!
+    if ((a.motion === 'slip' || a.motion === 'hang') && a.alpha > 0.2) {
+      // Swaying pebbles dropping below Kid into the chasm
+      for (let i = 0; i < 3; i++) {
+        const py = Math.round(a.y + 16 + ((t * 48 + i * 19) % 36));
+        r(ctx, a.x + 3 + i * 5, py, 2, 2, i === 0 ? '#73513a' : '#85a3bd');
+      }
+      if (a.motion === 'hang') {
+        // Gripping hands holding the wet bridge plank ledge above!
+        r(ctx, a.x + 3, a.y + 2, 3, 3, '#110818');
+        r(ctx, a.x + 4, a.y + 2, 2, 2, getHandColor(a.sprite));
+        r(ctx, a.x + 12, a.y + 2, 3, 3, '#110818');
+        r(ctx, a.x + 12, a.y + 2, 2, 2, getHandColor(a.sprite));
+      }
+    }
+
+    // Recoil / shake, speaking bounce, slip wobble & glitch jitter offsets
     const shakeX = a.shakeTimer > 0 ? Math.round(Math.sin(t * 78) * a.shakeAmp) : 0;
+    const slipWobble = a.motion === 'slip' ? Math.round(Math.sin(t * 28) * 1.8) : 0;
+    const hangSway = a.motion === 'hang' ? Math.round(Math.sin(t * 6.5) * 1.6) : 0;
     const glitchX = a.motion === 'glitch' ? (Math.sin(t * 42) > 0.72 ? (Math.sin(t * 113) > 0 ? 3 : -3) : 0) : 0;
     const paceX = a.motion === 'pace' && a.walkPhase === 0 ? Math.round(Math.sin(t * 5.2) * 1.5) : 0;
-    const drawX = a.x + shakeX + glitchX + paceX;
-    const drawY = a.y + a.hopY;
+    const speakBob = a.speaking && !a.fadingOut && !a.exiting && a.walkPhase === 0 && a.hopTimer === 0 && a.jumpTimer === 0
+      ? (Math.sin(a.speakPhase) > 0.45 ? -1 : 0)
+      : 0;
+
+    const drawX = a.x + shakeX + slipWobble + hangSway + glitchX + paceX;
+    const drawY = a.y + a.hopY + speakBob;
 
     const drawChar = (c: Ctx, ox: number, oy: number) => {
       let drawn = false;
@@ -978,17 +1166,53 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
     drawSpriteWithSilhouette(ctx, drawChar, drawX, drawY, a.silhouette, glitchAlpha);
     ctx.restore();
 
+    // Subtle speaking mouth/talk indicator synced strictly to the active speaker!
+    if (a.speaking && !a.fadingOut && !a.exiting && a.alpha > 0.4 && a.silhouette < 0.5 && a.facing !== 'up') {
+      const mouthOpen = Math.sin(a.speakPhase) > 0.15;
+      if (mouthOpen) {
+        const mx = a.facing === 'left' ? Math.round(drawX + 6) : a.facing === 'right' ? Math.round(drawX + 10) : Math.round(drawX + 8);
+        const my = Math.round(drawY + 8);
+        r(ctx, mx, my, 2, 1, '#110818');
+      }
+      // Subtle floating double-tick speaking accent near side of head (never bulky)
+      const tickX = a.facing === 'left' ? Math.round(drawX - 2) : Math.round(drawX + 18);
+      if (Math.sin(a.speakPhase * 0.7) > 0) {
+        r(ctx, tickX, Math.round(drawY + 2), 2, 1, '#fff7cf');
+        r(ctx, tickX, Math.round(drawY + 5), 1, 1, '#fff7cf');
+      }
+    }
+
+    // Physical handshake clasp overlay
+    if (a.motion === 'handshake' && a.handshakeTimer > 0 && a.alpha > 0.25) {
+      const p = 1 - a.handshakeTimer / Math.max(0.1, a.handshakeDuration);
+      const other = a.handshakePartner && a.handshakePartner !== 'player'
+        ? state.actors.find((o) => o.id === a.handshakePartner)
+        : undefined;
+      const targetX = other ? other.x : a.facing === 'left' ? drawX - 18 : drawX + 18;
+      const targetY = other ? other.y : drawY;
+      drawHandshakeClasp(ctx, drawX, drawY, targetX, targetY, getSleeveColor(a.sprite), getHandColor(a.sprite), t, p);
+    }
+
+    // Extended pointing or reaching arm gesture
+    if ((a.motion === 'point' || a.motion === 'reach') && a.alpha > 0.25) {
+      const sx = a.facing === 'left' ? drawX + 4 : a.facing === 'right' ? drawX + 14 : drawX + 9;
+      const sy = drawY + (a.motion === 'point' ? 10 : 12);
+      const len = a.motion === 'point' ? 8 : 10;
+      const bob = Math.round(Math.sin(t * 11) * 0.8);
+      drawExtendedArm(ctx, sx, sy, a.facing, len, getSleeveColor(a.sprite), getHandColor(a.sprite), bob);
+    }
+
     // Raised waving hand micro-gesture
     if (a.waveTimer > 0 && a.alpha > 0.25) {
       const wy = Math.round(drawY + 6 + Math.sin(t * 16) * 1.5);
       const wx = a.facing === 'left' ? Math.round(drawX - 1) : Math.round(drawX + 16);
       r(ctx, wx - 1, wy - 1, 4, 4, '#110818');
-      r(ctx, wx, wy, 2, 2, '#f5d4b6');
+      r(ctx, wx, wy, 2, 2, getHandColor(a.sprite));
     }
 
-    // Nervous sweat bead during pacing
-    if (a.motion === 'pace' && !a.emote && a.alpha > 0.3) {
-      const sd = Math.round((t * 4) % 3);
+    // Nervous sweat bead during pacing or hanging
+    if ((a.motion === 'pace' || a.motion === 'hang') && !a.emote && a.alpha > 0.3) {
+      const sd = Math.round((t * 5) % 4);
       r(ctx, Math.round(drawX + 14), Math.round(drawY + 1 + sd), 2, 3, '#58c9ff');
     }
 
@@ -1006,13 +1230,15 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
 
 /**
  * Returns true when an active (non-finished) directed cutscene actor in the same room
- * already represents the given static NPC object, preventing duplicate character rendering.
+ * already represents the given static NPC object, OR when explicitly suppressed by the
+ * active live scene, preventing duplicate character rendering underneath cutscenes.
  */
 export function hasActiveActorForObject(
   state: DirectorState,
-  obj: { sprite: string },
+  obj: { id?: string; sprite: string },
   roomId?: string,
 ): boolean {
+  if (obj.id && state.suppressNpcIds[obj.id]) return true;
   const charKey = NPC_SPRITE_TO_CHAR[obj.sprite];
   if (!charKey) return false;
   for (const a of state.actors) {
@@ -1038,8 +1264,8 @@ export function drawObjectWithFacing(
   t: number,
   roomId?: string,
 ): boolean {
-  // V6.0 Root-Cause Duplicate Fix: never draw a static NPC copy while a directed
-  // cutscene actor for the exact same character is active in this room!
+  // V6.0/V6.2 Root-Cause Duplicate Fix: never draw a static NPC copy while a directed
+  // cutscene actor for the exact same character (or suppressed ID) is active!
   if (hasActiveActorForObject(state, obj, roomId)) return true;
 
   const vis = getVisuals();

@@ -28,6 +28,7 @@ const V55_ENTRY = path.join(ROOT, 'src/asrielFinaleV55/index.ts');
 const V56_ENTRY = path.join(ROOT, 'src/epilogueV56/index.ts');
 const BLUE_V59_ENTRY = path.join(ROOT, 'src/blueGenocideV59/index.ts');
 const EVO_V60_ENTRY = path.join(ROOT, 'src/evolutionV60/index.ts');
+const EVO_V70_ENTRY = path.join(ROOT, 'src/evolutionV70/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -51,7 +52,7 @@ async function main() {
   }
 
   // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline, Chara & world expansion engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result, v55Result, v56Result, blueV59Result, evoV60Result] = await Promise.all([
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result, v55Result, v56Result, blueV59Result, evoV60Result, evoV70Result] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -214,6 +215,15 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [EVO_V70_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -233,6 +243,7 @@ async function main() {
   const v56Bundle = v56Result.outputFiles[0].text;
   const blueV59Bundle = blueV59Result.outputFiles[0].text;
   const evoV60Bundle = evoV60Result.outputFiles[0].text;
+  const evoV70Bundle = evoV70Result.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -255,7 +266,7 @@ async function main() {
   html = replaceOnce(
     html,
     `Shatteredtale V3.6 \\xB7 Atos 1\\u20135 (Hotland & CORE Finalizados)`,
-    `Shatteredtale V6.1 \\xB7 Atos 1\\u20135 \\xB7 Edi\\xE7\\xE3o Auditada e Evolu\\xEDda`,
+    `Shatteredtale V7.0 \\xB7 Atos 1\\u20135 \\xB7 Evolu\\xE7\\xE3o Profunda`,
     'title subtitle',
   );
 
@@ -290,9 +301,10 @@ async function main() {
   const safeV56 = v56Bundle.replace(/<\/script>/gi, '<\\/script>');
   const safeBlueV59 = blueV59Bundle.replace(/<\/script>/gi, '<\\/script>');
   const safeEvoV60 = evoV60Bundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeEvoV70 = evoV70Bundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n<script id="st-v55-engine">${safeV55}</script>\n<script id="st-v56-engine">${safeV56}</script>\n<script id="st-blue-v59-engine">${safeBlueV59}</script>\n<script id="st-evolution-v60-engine">${safeEvoV60}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n<script id="st-v55-engine">${safeV55}</script>\n<script id="st-v56-engine">${safeV56}</script>\n<script id="st-blue-v59-engine">${safeBlueV59}</script>\n<script id="st-evolution-v60-engine">${safeEvoV60}</script>\n<script id="st-evolution-v70-engine">${safeEvoV70}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1953,7 +1965,7 @@ async function main() {
   html = replaceOnce(
     html,
     '<title>Shatteredtale V5.8 — Edição Auditada e Refinada</title>',
-    '<title>Shatteredtale V6.1 — Edição Auditada e Evoluída</title>',
+    '<title>Shatteredtale V7.0 — Evolução Profunda</title>',
     'v61 standalone HTML title',
   );
 
@@ -2098,12 +2110,178 @@ async function main() {
     'v61 clear directed actors when dialogue queue ends',
   );
 
+  // 28. V6.2 — Real-Time Overworld Cinematics:
+  //     (1) Live Overworld scenes (NO opaque fake surprise overlay hiding the real room)
+  //     (2) Move brothers_bridge_trigger earlier on the bridge (x: 262 -> 204)
+  //     (3) Fix Monster Kid premature fall on Line 0 via director beat world cues
+  //     (4) Protagonist facing override & real-time acting overlay (handshake, reach, step_back)
+  //     (5) Short non-softlocking beat guard for falls/handshakes/jumps
+  //     (ZERO changes to Blue Genocide battle, 26 rounds, Turn 16 break, False Mercy or V5.9 dialogues!)
+
+  // 28a. Use live overworld room for blue_first_encounter, brothers_bridge_cutscene,
+  //      undyne_tall_grass_ambush, kid_cliff_event & save_kid_from_cliff
+  html = replaceOnce(
+    html,
+    `e==="blue_first_encounter"&&r===0?(this.surpriseOverlayKind="blue",this.surpriseOverlayTimer=2.35):e==="brothers_bridge_cutscene"&&r===0?(this.surpriseOverlayKind="brothers_bridge",this.surpriseOverlayTimer=1.9):e==="undyne_tall_grass_ambush"&&r===0&&!this.flags.undyneAmbushDone?(this.surpriseOverlayKind="undyne",this.surpriseOverlayTimer=1.5,w.playHurt()):e==="kid_cliff_event"&&r===0&&!this.flags.kidCliffEventDone&&(this.surpriseOverlayKind="kid_fall",this.surpriseOverlayTimer=1.45,w.playHurt());`,
+    `e==="blue_first_encounter"&&r===0?(!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.usesLiveOverworld("blue_first_encounter"))&&(this.surpriseOverlayKind="blue",this.surpriseOverlayTimer=2.35)):e==="brothers_bridge_cutscene"&&r===0?(!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.usesLiveOverworld("brothers_bridge_cutscene"))&&(this.surpriseOverlayKind="brothers_bridge",this.surpriseOverlayTimer=1.9)):e==="undyne_tall_grass_ambush"&&r===0&&!this.flags.undyneAmbushDone?(!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.usesLiveOverworld("undyne_tall_grass_ambush"))&&(this.surpriseOverlayKind="undyne",this.surpriseOverlayTimer=1.5),w.playHurt()):e==="kid_cliff_event"&&r===0&&!this.flags.kidCliffEventDone&&!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.usesLiveOverworld("kid_cliff_event"))&&(this.surpriseOverlayKind="kid_fall",this.surpriseOverlayTimer=1.45,w.playHurt());`,
+    'v62 live overworld surprise overlay suppression',
+  );
+  html = replaceOnce(
+    html,
+    `case"save_kid_from_cliff":this.flags.kidCliffEventDone=!0,this.flags.kidCliffSaved=!0,this.flags.kidFollowerActive=!1,this.surpriseOverlayKind="kid_save",this.surpriseOverlayTimer=1.2,w.playHeal(),this.rooms=M(this.flags),this.startEventDialogue("kid_cliff_saved_followup");break;`,
+    `case"save_kid_from_cliff":this.flags.kidCliffEventDone=!0,this.flags.kidCliffSaved=!0,this.flags.kidFollowerActive=!1,!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.usesLiveOverworld("kid_cliff_saved_followup"))&&(this.surpriseOverlayKind="kid_save",this.surpriseOverlayTimer=1.2),w.playHeal(),this.rooms=M(this.flags),this.startEventDialogue("kid_cliff_saved_followup");break;`,
+    'v62 live overworld save_kid_from_cliff',
+  );
+
+  // 28b. Trigger Blue & Zack's bridge scene BEFORE the player walks past them
+  html = replaceOnce(
+    html,
+    `{id:"brothers_bridge_trigger",x:262,y:20,w:48,h:190,onceFlag:"bridgeBrothersMet",eventId:"brothers_bridge_cutscene"}`,
+    `{id:"brothers_bridge_trigger",x:204,y:20,w:48,h:190,onceFlag:"bridgeBrothersMet",eventId:"brothers_bridge_cutscene"}`,
+    'v62 move brothers_bridge_trigger earlier on bridge',
+  );
+
+  // 28c. Remove premature Line 0 Monster Kid slip trigger & consume beat-synced world cues in update(e)
+  html = replaceOnce(
+    html,
+    `e==="kid_cliff_event"&&window.__ST_WORLD__.kidBridge.startPhase("slip"),e==="kid_cliff_saved_followup"&&window.__ST_WORLD__.kidBridge.startPhase("save_pull"),e==="kid_cliff_ignored_followup"&&window.__ST_WORLD__.kidBridge.startPhase("undyne_lunge");`,
+    `!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.usesLiveOverworld(e))&&(e==="kid_cliff_event"&&window.__ST_WORLD__.kidBridge.startPhase("slip"),e==="kid_cliff_saved_followup"&&window.__ST_WORLD__.kidBridge.startPhase("save_pull"),e==="kid_cliff_ignored_followup"&&window.__ST_WORLD__.kidBridge.startPhase("undyne_lunge"));`,
+    'v62 disable premature Line 0 kidBridge slip',
+  );
+  html = replaceOnce(
+    html,
+    `window.__ST_DIRECTOR__&&this.mode!=="title"&&this.mode!=="gameover"&&this.mode!=="chapter_end"&&window.__ST_DIRECTOR__.tick(e),`,
+    `window.__ST_DIRECTOR__&&this.mode!=="title"&&this.mode!=="gameover"&&this.mode!=="chapter_end"&&(window.__ST_DIRECTOR__.tick(e),(()=>{let _wc=window.__ST_DIRECTOR__.drainWorldCues?window.__ST_DIRECTOR__.drainWorldCues():[];for(let _c of _wc){if(_c==="kid_slip"){window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.startPhase("slip"),w.playHurt()}else if(_c==="kid_save"){window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.startPhase("save_pull"),w.playHeal()}else if(_c==="kid_undyne_lunge"){window.__ST_WORLD__&&window.__ST_WORLD__.kidBridge.startPhase("undyne_lunge"),w.playHurt()}}})()),`,
+    'v62 consume beat-synced director world cues in update()',
+  );
+
+  // 28d. Protagonist live facing override & real-time acting overlay (handshake/reach/step_back/emote)
+  html = replaceExactCount(
+    html,
+    `Aa(e,this.playerX,this.playerY,this.facing,this.walkPhase)`,
+    `Aa(e,this.playerX,this.playerY,(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.getPlayerFacingOverride&&window.__ST_DIRECTOR__.getPlayerFacingOverride())||this.facing,this.walkPhase)`,
+    3,
+    'v62 protagonist live facing override in renderOverworld',
+  );
+  html = replaceOnce(
+    html,
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.drawActiveActors(e,this.roomId,this.totalTime);`,
+    `window.__ST_DIRECTOR__&&(window.__ST_DIRECTOR__.drawActiveActors(e,this.roomId,this.totalTime),window.__ST_DIRECTOR__.drawPlayerActionOverlay&&window.__ST_DIRECTOR__.drawPlayerActionOverlay(e,this.playerX,this.playerY,this.facing,this.totalTime));`,
+    'v62 draw protagonist acting overlay in renderOverworld',
+  );
+
+  // 28e. Short non-softlocking dialogue beat guard during dramatic physical moments (handshake/fall/jump)
+  html = replaceOnce(
+    html,
+    `if(this.consumePress("confirm")){if(!o){this.dialogueCharCount=t.text.length;return}`,
+    `if(this.consumePress("confirm")){if(o&&window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.isDialogueLocked&&window.__ST_DIRECTOR__.isDialogueLocked())return;if(!o){this.dialogueCharCount=t.text.length;return}`,
+    'v62 dialogue beat sync guard on confirm',
+  );
+
+  // 28f. Suppress duplicate static NPCs by explicit ID during live scenes
+  html = replaceOnce(
+    html,
+    `window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.drawObjectWithFacing(e,l,this.playerX,this.playerY,this.totalTime,this.roomId)`,
+    `window.__ST_DIRECTOR__&&((window.__ST_DIRECTOR__.isNpcSuppressed&&window.__ST_DIRECTOR__.isNpcSuppressed(l.id))||window.__ST_DIRECTOR__.drawObjectWithFacing(e,l,this.playerX,this.playerY,this.totalTime,this.roomId))`,
+    'v62 suppress static NPCs by explicit id during live scenes',
+  );
+
+  // 29. V7.0 — Deep Undertale-Studied Evolution:
+  //     (a) Expressive per-character dialogue cadence, punctuation pauses & silent punctuation blips
+  //     (b) Overworld corner sliding (no snagging on 16x16 doorways) & optional exploration sprint (X/Shift)
+  //     (c) Grounded contact shadow & subtle idle breathing under Frisk (purely visual, zero hitbox drift)
+  //     (d) Emotional lighting moods & gentle region/route vignettes + Echo Value whispers
+  //     (e) Contextual poetic SAVE point reflection toast
+  //     (f) Purely visual battle graze sparks (STRICTLY disabled in Blue Genocide!)
+  //     (ZERO changes to Blue Genocide battle, 26 rounds, Turn 16 break, False Mercy or V5.9 dialogues!)
+
+  // 29a. Expressive dialogue typewriter + punctuation pauses + silent punctuation blips
+  html = replaceOnce(
+    html,
+    `if(this.dialogueCharCount<t.text.length&&(this.dialogueCharCount=Math.min(t.text.length,this.dialogueCharCount+e*42),this.voiceTick+=e,this.voiceTick>.055&&(this.voiceTick=0,w.playVoiceBlip(t.voice??"narrator")),this.consumePress("cancel"))){`,
+    `if(this.dialogueCharCount<t.text.length&&((()=>{if(window.__ST_EVO_V70__){let _vc=window.__ST_EVO_V70__.stepDialogue(t.text,this.dialogueCharCount,this.voiceTick,e,t.voice??"narrator");this.dialogueCharCount=_vc.nextCharCount,this.voiceTick=_vc.nextVoiceTick,_vc.shouldPlayBlip&&w.playVoiceBlip(t.voice??"narrator")}else{this.dialogueCharCount=Math.min(t.text.length,this.dialogueCharCount+e*42),this.voiceTick+=e,this.voiceTick>.055&&(this.voiceTick=0,w.playVoiceBlip(t.voice??"narrator"))}})(),this.consumePress("cancel"))){`,
+    'v70 expressive dialogue cadence & silent punctuation blips',
+  );
+
+  // 29b. Overworld corner sliding + optional exploration sprint (holding cancel X/Shift while moving)
+  html = replaceOnce(
+    html,
+    `let _v60px=this.playerX,_v60py=this.playerY,l=this.playerX+n*s*e;La(t,this.flags,l+2,this.playerY+6,12,9)||(this.playerX=l);let f=this.playerY+r*s*e;if(La(t,this.flags,this.playerX+2,f+6,12,9)||(this.playerY=f),`,
+    `let _v70run=this.mode==="overworld"&&!this.storyEncounter&&this.isHeld("cancel")?1.36:1,_v60px=this.playerX,_v60py=this.playerY,_v70sx=n*s*_v70run*e,_v70sy=r*s*_v70run*e,l=this.playerX+_v70sx;if(!La(t,this.flags,l+2,this.playerY+6,12,9))this.playerX=l;else if(window.__ST_EVO_V70__&&Math.abs(r)<.1){let _sl=window.__ST_EVO_V70__.computeCornerSlide(this.playerX,this.playerY,_v70sx,0,(_x,_y)=>La(t,this.flags,_x+2,_y+6,12,9));_sl.slid&&(this.playerY+=_sl.dy)}let f=this.playerY+_v70sy;if(!La(t,this.flags,this.playerX+2,f+6,12,9))this.playerY=f;else if(window.__ST_EVO_V70__&&Math.abs(n)<.1){let _sl=window.__ST_EVO_V70__.computeCornerSlide(this.playerX,this.playerY,0,_v70sy,(_x,_y)=>La(t,this.flags,_x+2,_y+6,12,9));_sl.slid&&(this.playerX+=_sl.dx)}if(`,
+    'v70 overworld corner sliding & optional sprint',
+  );
+  // Close the `if(` cleanly by replacing the original matching continuation right after onPlayerStep
+  html = replaceOnce(
+    html,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onPlayerStep(this.roomId,this.playerX,this.playerY,Math.hypot(this.playerX-_v60px,this.playerY-_v60py),w.ctx,w.muted,w.sfxVolume),this.walkPhase+=e,`,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onPlayerStep(this.roomId,this.playerX,this.playerY,Math.hypot(this.playerX-_v60px,this.playerY-_v60py),w.ctx,w.muted,w.sfxVolume),this.walkPhase+=e*_v70run,`,
+    'v70 scale walkPhase cleanly with sprint',
+  );
+  // Note: restore the original `if(` structure cleanly so JS syntax stays 100% valid
+  html = replaceOnce(
+    html,
+    `if(window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onPlayerStep(this.roomId,this.playerX,this.playerY,Math.hypot(this.playerX-_v60px,this.playerY-_v60py),w.ctx,w.muted,w.sfxVolume),this.walkPhase+=e*_v70run,`,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onPlayerStep(this.roomId,this.playerX,this.playerY,Math.hypot(this.playerX-_v60px,this.playerY-_v60py),w.ctx,w.muted,w.sfxVolume),this.walkPhase+=e*_v70run;if(`,
+    'v70 preserve if() block boundary around crate push',
+  );
+
+  // 29c. Ground contact shadow + subtle idle breathing on Frisk draw calls (visual only)
+  html = replaceExactCount(
+    html,
+    `Aa(e,this.playerX,this.playerY,(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.getPlayerFacingOverride&&window.__ST_DIRECTOR__.getPlayerFacingOverride())||this.facing,this.walkPhase)`,
+    `(window.__ST_EVO_V70__&&window.__ST_EVO_V70__.drawPlayerGrounding(e,this.playerX,this.playerY,this.mode==="overworld"&&(this.getMoveAxis().x!==0||this.getMoveAxis().y!==0)),Aa(e,this.playerX,this.playerY+(window.__ST_EVO_V70__?window.__ST_EVO_V70__.computeIdleBreathY(this.totalTime,this.getMoveAxis().x!==0||this.getMoveAxis().y!==0):0),(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.getPlayerFacingOverride&&window.__ST_DIRECTOR__.getPlayerFacingOverride())||this.facing,this.walkPhase))`,
+    3,
+    'v70 player ground contact shadow & idle breathing',
+  );
+
+  // 29d. Emotional lighting moods, Echo Value whispers & contextual SAVE toast
+  html = replaceOnce(
+    html,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onRoomChange(_prevRm,e,w.ctx,w.muted,w.sfxVolume,this.rooms[e]?.name),`,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.onRoomChange(_prevRm,e,w.ctx,w.muted,w.sfxVolume,this.rooms[e]?.name),window.__ST_EVO_V70__&&window.__ST_EVO_V70__.onRoomChange(e,z(this.flags)),`,
+    'v70 Echo Value whisper check on room transition',
+  );
+  html = replaceOnce(
+    html,
+    `case"save_game":this.stats.hp=Math.max(this.stats.hp,this.stats.maxHp),this.saveNow(),w.playSave(),this.emitSnapshot();break;`,
+    `case"save_game":this.stats.hp=Math.max(this.stats.hp,this.stats.maxHp),this.saveNow(),w.playSave(),window.__ST_EVO_V70__&&window.__ST_EVO_V70__.onSaveGame(this.roomId,z(this.flags),Number(window.__ST_TIMELINE__?.getState?.()?.resetCount??0)),this.emitSnapshot();break;`,
+    'v70 contextual poetic SAVE reflection toast',
+  );
+  html = replaceOnce(
+    html,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.renderWorldOverlay(e,this.roomId,r,s,z(this.flags)==="genocide",null,this.mode,this.totalTime),`,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.renderWorldOverlay(e,this.roomId,r,s,z(this.flags)==="genocide",null,this.mode,this.totalTime),window.__ST_EVO_V70__&&window.__ST_EVO_V70__.renderWorldMood(e,this.roomId,z(this.flags),this.totalTime,this.mode==="overworld"),`,
+    'v70 emotional lighting vignette, whisper banner & save toast',
+  );
+
+  // 29e. Tick world toasts & purely visual battle graze sparks (STRICTLY excluded from Blue Genocide!)
+  html = replaceOnce(
+    html,
+    `window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.tickWorld(e,this.roomId,this.mode,w.ctx,w.muted,w.musicVolume,!!(this.roomId.startsWith("true_lab_")&&!this.flags.trueLabPowerRestored)),this.mode==="battle"&&this.battle?window.__ST_EVO_V60__.tickBattle(e,this.battle.enemyId,z(this.flags)==="genocide",this.stats.hp,this.battle.enemyHp,this.battle.blueSoul?this.battle.blueSoul.x:this.battle.soulX,this.battle.blueSoul?this.battle.blueSoul.y:this.battle.soulY,w.ctx,w.muted,w.sfxVolume):window.__ST_EVO_V60__.onBattleExit()),`,
+    `window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.tickWorld(e,this.roomId,this.mode,w.ctx,w.muted,w.musicVolume,!!(this.roomId.startsWith("true_lab_")&&!this.flags.trueLabPowerRestored)),this.mode==="battle"&&this.battle?window.__ST_EVO_V60__.tickBattle(e,this.battle.enemyId,z(this.flags)==="genocide",this.stats.hp,this.battle.enemyHp,this.battle.blueSoul?this.battle.blueSoul.x:this.battle.soulX,this.battle.blueSoul?this.battle.blueSoul.y:this.battle.soulY,w.ctx,w.muted,w.sfxVolume):window.__ST_EVO_V60__.onBattleExit()),window.__ST_EVO_V70__&&(window.__ST_EVO_V70__.tickWorld(e),this.mode==="battle"&&this.battle&&this.battle.subPhase==="dodge"?window.__ST_EVO_V70__.tickBattleGraze(e,this.battle.enemyId,z(this.flags),this.battle.soulX,this.battle.soulY,this.battle.bullets||[],w.ctx,w.muted,w.sfxVolume):window.__ST_EVO_V70__.clearBattleGraze()),`,
+    'v70 world toast tick & non-invasive battle graze sparks',
+  );
+  html = replaceOnce(
+    html,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.renderBattleOverlay(e);`,
+    `window.__ST_EVO_V60__&&window.__ST_EVO_V60__.renderBattleOverlay(e);window.__ST_EVO_V70__&&window.__ST_EVO_V70__.renderBattleGraze(e);`,
+    'v70 render battle graze sparks overlay',
+  );
+
+  // 29f. Re-roll Echo Value on full startNewGame reset & reset dialogue pause cleanly
+  html = replaceOnce(
+    html,
+    `window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.reset(),window.__ST_EVO_V60__.onRoomChange("",this.roomId,w.ctx,w.muted,w.sfxVolume,this.rooms[this.roomId]?.name)),`,
+    `window.__ST_EVO_V60__&&(window.__ST_EVO_V60__.reset(),window.__ST_EVO_V60__.onRoomChange("",this.roomId,w.ctx,w.muted,w.sfxVolume,this.rooms[this.roomId]?.name)),window.__ST_EVO_V70__&&(window.__ST_EVO_V70__.onFullReset(),window.__ST_EVO_V70__.onRoomChange(this.roomId,z(this.flags))),`,
+    'v70 echo value reroll & opening room whisper check on startNewGame',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
-  // Preserve prior versioned deliverables (V5.2–V6.0) untouched! Write new V6.1 standalone HTML.
-  const V61_HTML = path.join(ROOT, 'shatteredtale-refined V6.1.html');
-  fs.writeFileSync(V61_HTML, html, 'utf8');
+  // Preserve prior versioned deliverables (V5.2–V6.2) untouched! Write new V7.0 standalone HTML.
+  const V70_HTML = path.join(ROOT, 'shatteredtale-refined V7.0.html');
+  fs.writeFileSync(V70_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V61_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V70_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB; evoV70 ${(evoV70Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 

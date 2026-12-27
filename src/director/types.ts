@@ -1,5 +1,5 @@
 /**
- * Core types for the Shatteredtale V5.7 Character Movement & Scene Director.
+ * Core types for the Shatteredtale V6.2 Real-Time Overworld Cutscene & Scene Director.
  * Pure TypeScript definitions shared between choreography logic, Canvas renderer,
  * and unit tests.
  */
@@ -50,7 +50,18 @@ export type ActorMotionStyle =
   | 'pace'
   | 'wave'
   | 'float'
-  | 'glitch';
+  | 'glitch'
+  | 'speak'
+  | 'listen'
+  | 'handshake'
+  | 'point'
+  | 'reach'
+  | 'slip'
+  | 'hang'
+  | 'jump'
+  | 'land';
+
+export type PlayerPose = 'idle' | 'handshake' | 'reach' | 'shock' | 'step_back' | 'listen';
 
 export type SurpriseKind =
   | 'none'
@@ -71,6 +82,12 @@ export interface Bounds {
   maxY: number;
 }
 
+export interface FootprintMark {
+  x: number;
+  y: number;
+  alpha: number;
+}
+
 export interface Waypoint {
   x: number;
   y: number;
@@ -88,6 +105,9 @@ export interface Waypoint {
   followActorId?: string;
   followOffsetX?: number;
   followOffsetY?: number;
+  /** V6.2: Optional departure/acting triggers on arrival */
+  handshakePartner?: string;
+  leaveFootprints?: boolean;
 }
 
 export interface SpawnActorOpts {
@@ -98,6 +118,7 @@ export interface SpawnActorOpts {
   y: number;
   facing: Dir;
   waypoints: Waypoint[];
+  exitWaypoints?: Waypoint[];
   maxAge?: number;
   initialEmote?: EmoteKind;
   initialEmoteDuration?: number;
@@ -109,6 +130,7 @@ export interface SpawnActorOpts {
   holdOnEnd?: boolean;
   clipRatio?: number;
   scale?: number;
+  leaveFootprints?: boolean;
   transferToRoom?: string;
   transferX?: number;
   transferY?: number;
@@ -144,6 +166,8 @@ export interface ActorState {
   clipRatio: number;
   scale: number;
   waypoints: Waypoint[];
+  exitWaypoints: Waypoint[];
+  exiting: boolean;
   waypointIdx: number;
   pauseTimer: number;
   emote: EmoteKind | null;
@@ -153,6 +177,25 @@ export interface ActorState {
   maxAge: number;
   done: boolean;
   fadingOut: boolean;
+  /** V6.2: Dialogue-synced speaking/listening state & physical interaction state */
+  speaking: boolean;
+  speakPhase: number;
+  actionTimer: number;
+  handshakePartner: string | null;
+  handshakeTimer: number;
+  handshakeDuration: number;
+  /** V6.2: Smooth ballistic jump arc (Undyne bridge rescue, dramatic leaps) */
+  jumpStartX: number;
+  jumpStartY: number;
+  jumpTargetX: number;
+  jumpTargetY: number;
+  jumpHeight: number;
+  jumpTimer: number;
+  jumpDuration: number;
+  /** V6.2: Snow/dust footprint trail behind walking characters */
+  leaveFootprints: boolean;
+  footprintAccum: number;
+  trailFootprints: FootprintMark[];
   sourceEventId?: string;
   transferToRoom?: string;
   transferX?: number;
@@ -183,7 +226,16 @@ export type SceneBeatAction =
   | 'wave'
   | 'silhouette'
   | 'shake'
-  | 'spawn';
+  | 'spawn'
+  | 'handshake'
+  | 'point'
+  | 'reach'
+  | 'slip'
+  | 'hang'
+  | 'jump'
+  | 'land'
+  | 'speak'
+  | 'idle';
 
 export interface SceneBeat {
   lineIdx: number;
@@ -193,6 +245,7 @@ export interface SceneBeat {
   sprite?: ActorSprite;
   x?: number;
   y?: number;
+  relToPlayer?: boolean;
   face?: Dir;
   emote?: EmoteKind;
   duration?: number;
@@ -201,6 +254,13 @@ export interface SceneBeat {
   hopHeight?: number;
   speed?: number;
   waypoints?: Waypoint[];
+  playerFacing?: Dir;
+  playerPose?: PlayerPose;
+  playerEmote?: EmoteKind;
+  /** Optional short beat guard to let dramatic falls/jumps breathe */
+  lockDialogue?: number;
+  /** Optional external world cue tag (e.g. 'kid_slip', 'kid_save', 'kid_undyne_lunge') */
+  worldCue?: string;
 }
 
 export interface DirectedSceneDef {
@@ -208,11 +268,17 @@ export interface DirectedSceneDef {
   region: 'ruins' | 'snowdin' | 'waterfall' | 'hotland' | 'core' | 'new_home' | 'true_lab' | 'global';
   rooms?: string[];
   requireAlive?: string[];
+  /** V6.2: True when scene is staged directly in the real overworld (no opaque surprise overlay) */
+  liveOverworld?: boolean;
+  /** V6.2: Explicit static NPC object IDs suppressed during the live scene */
+  suppressNpcIds?: string[];
+  /** V6.2: Skip launching this scene if any of these flags is truthy (e.g. repeat talk) */
+  skipIfFlag?: string[];
   actors: Array<{
     id: string;
     sprite: ActorSprite;
-    offsetX: number;
-    offsetY: number;
+    offsetX?: number;
+    offsetY?: number;
     absX?: number;
     absY?: number;
     facing: Dir;
@@ -224,7 +290,10 @@ export interface DirectedSceneDef {
     initialEmoteDuration?: number;
     maxAge?: number;
     holdOnEnd?: boolean;
+    leaveFootprints?: boolean;
     waypoints: Array<Waypoint & { relToPlayer?: boolean }>;
+    /** V6.2: Real-time departure choreography played after dialogue finishes */
+    exitWaypoints?: Array<Waypoint & { relToPlayer?: boolean }>;
     transferToRoom?: string;
     transferX?: number;
     transferY?: number;
@@ -250,6 +319,9 @@ export interface DirectorStats {
   lineCuesTriggered: number;
   actionFallbackCues: number;
   roomTransfersCompleted: number;
+  handshakesPerformed: number;
+  departuresCompleted: number;
+  jumpsPerformed: number;
 }
 
 export interface DirectorState {
@@ -261,9 +333,20 @@ export interface DirectorState {
   pendingTransfers: RoomTransitionPlan[];
   triggeredLineKeys: Record<string, boolean>;
   activeEventId: string;
+  activeRoomId: string;
   activeSpeaker: string;
   activeLineIdx: number;
   ambientClock: number;
+  /** V6.2: Live protagonist acting state synchronized with the directed scene */
+  playerFacingOverride: Dir | null;
+  playerPose: PlayerPose;
+  playerPoseTimer: number;
+  playerEmote: { kind: EmoteKind; timer: number; age: number } | null;
+  suppressNpcIds: Record<string, boolean>;
+  /** V6.2: Short non-softlocking dialogue beat lock for key physical events */
+  actionLockTimer: number;
+  /** V6.2: One-shot world cues consumed by the base game loop */
+  pendingWorldCues: string[];
   stats: DirectorStats;
 }
 
