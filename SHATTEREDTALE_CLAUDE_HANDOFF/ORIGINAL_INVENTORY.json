@@ -1,0 +1,1068 @@
+{
+  "totalFiles": 177,
+  "note": "Zero external binary PNG/JPG/MP3/WAV/OGG/SVG files existed in the original repo. All visual assets and audio are 100% procedural (Canvas 2D + Web Audio API).",
+  "files": [
+    {
+      "path": ".gitignore",
+      "name": ".gitignore",
+      "sizeBytes": 73,
+      "category": "other"
+    },
+    {
+      "path": "bun.lock",
+      "name": "bun.lock",
+      "sizeBytes": 67709,
+      "category": "lockfile"
+    },
+    {
+      "path": "index.html",
+      "name": "index.html",
+      "sizeBytes": 1323,
+      "category": "html_build"
+    },
+    {
+      "path": "metadata.json",
+      "name": "metadata.json",
+      "sizeBytes": 387,
+      "category": "config_json"
+    },
+    {
+      "path": "package.json",
+      "name": "package.json",
+      "sizeBytes": 938,
+      "category": "config_json"
+    },
+    {
+      "path": "shatteredtale-refined V5.2.html",
+      "name": "shatteredtale-refined V5.2.html",
+      "sizeBytes": 2324060,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V5.3.html",
+      "name": "shatteredtale-refined V5.3.html",
+      "sizeBytes": 2382787,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V5.4.html",
+      "name": "shatteredtale-refined V5.4.html",
+      "sizeBytes": 2384182,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V5.5.html",
+      "name": "shatteredtale-refined V5.5.html",
+      "sizeBytes": 2443917,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V5.6.html",
+      "name": "shatteredtale-refined V5.6.html",
+      "sizeBytes": 2505887,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V5.7.html",
+      "name": "shatteredtale-refined V5.7.html",
+      "sizeBytes": 2538676,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V5.8.html",
+      "name": "shatteredtale-refined V5.8.html",
+      "sizeBytes": 2542022,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V6.0.html",
+      "name": "shatteredtale-refined V6.0.html",
+      "sizeBytes": 2584171,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V6.1.html",
+      "name": "shatteredtale-refined V6.1.html",
+      "sizeBytes": 2594077,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V6.2.html",
+      "name": "shatteredtale-refined V6.2.html",
+      "sizeBytes": 2620937,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V7.0.1.html",
+      "name": "shatteredtale-refined V7.0.1.html",
+      "sizeBytes": 2646713,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V7.0.2.html",
+      "name": "shatteredtale-refined V7.0.2.html",
+      "sizeBytes": 2647984,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V7.0.3.html",
+      "name": "shatteredtale-refined V7.0.3.html",
+      "sizeBytes": 2661956,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V7.0.html",
+      "name": "shatteredtale-refined V7.0.html",
+      "sizeBytes": 2637921,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V7.1.1.html",
+      "name": "shatteredtale-refined V7.1.1.html",
+      "sizeBytes": 2670463,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V7.1.2.html",
+      "name": "shatteredtale-refined V7.1.2.html",
+      "sizeBytes": 2673196,
+      "category": "html_build"
+    },
+    {
+      "path": "shatteredtale-refined V7.1.html",
+      "name": "shatteredtale-refined V7.1.html",
+      "sizeBytes": 2669172,
+      "category": "html_build"
+    },
+    {
+      "path": "tsconfig.json",
+      "name": "tsconfig.json",
+      "sizeBytes": 561,
+      "category": "config_json"
+    },
+    {
+      "path": "vite.config.ts",
+      "name": "vite.config.ts",
+      "sizeBytes": 1852,
+      "category": "typescript_source"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_2512b50441904da6dbc55da052fbc37e.png",
+      "name": "media_2512b50441904da6dbc55da052fbc37e.png",
+      "sizeBytes": 819,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_297b05bf626c414368e6932556363fed.png",
+      "name": "media_297b05bf626c414368e6932556363fed.png",
+      "sizeBytes": 4971,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_4ddbc22ac5cbff7a938fb54dea4fc2a4.png",
+      "name": "media_4ddbc22ac5cbff7a938fb54dea4fc2a4.png",
+      "sizeBytes": 719,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_580ad46bf194a307bfd3413bde644ae8.png",
+      "name": "media_580ad46bf194a307bfd3413bde644ae8.png",
+      "sizeBytes": 2667,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_6c6b02f06a71eabfb1e0a31d689112cf.png",
+      "name": "media_6c6b02f06a71eabfb1e0a31d689112cf.png",
+      "sizeBytes": 746,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_74367893744918a5accefdbb6b7eb2ac.png",
+      "name": "media_74367893744918a5accefdbb6b7eb2ac.png",
+      "sizeBytes": 17406,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_8ba73a0e92e1902bcc1bf62810b22f96.png",
+      "name": "media_8ba73a0e92e1902bcc1bf62810b22f96.png",
+      "sizeBytes": 2180,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_909c3f92588b55a847a63aeb44ff0a71.png",
+      "name": "media_909c3f92588b55a847a63aeb44ff0a71.png",
+      "sizeBytes": 285,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_a2a5593cea1f4f24b9cc464fe8ffbfb2.png",
+      "name": "media_a2a5593cea1f4f24b9cc464fe8ffbfb2.png",
+      "sizeBytes": 548,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_ae92e77b4f3ec42eed4d028a40fef1fc.png",
+      "name": "media_ae92e77b4f3ec42eed4d028a40fef1fc.png",
+      "sizeBytes": 2000,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_cd8689f45d50069c6f37d92c9c09ca7d.png",
+      "name": "media_cd8689f45d50069c6f37d92c9c09ca7d.png",
+      "sizeBytes": 1084,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_cdaa62fb66598582ae90ae98c60821a1.png",
+      "name": "media_cdaa62fb66598582ae90ae98c60821a1.png",
+      "sizeBytes": 3837,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_e0456e65cc562f82831fdbdf83d04894.png",
+      "name": "media_e0456e65cc562f82831fdbdf83d04894.png",
+      "sizeBytes": 13546,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_e2b605ef4e52c3f297a2d0401bc0a776.png",
+      "name": "media_e2b605ef4e52c3f297a2d0401bc0a776.png",
+      "sizeBytes": 6542,
+      "category": "other"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/0a8d62f0-0abb-45b7-8424-78aba4c302d9/.tempmediaStorage/media_f29acdc13ecb291b43f6a707b2244f96.png",
+      "name": "media_f29acdc13ecb291b43f6a707b2244f96.png",
+      "sizeBytes": 14112,
+      "category": "other"
+    },
+    {
+      "path": "public/shatteredtale-refined.html",
+      "name": "shatteredtale-refined.html",
+      "sizeBytes": 2673196,
+      "category": "html_build"
+    },
+    {
+      "path": "public/assets/aistudio/Shatteredtale_V4.2__2__b9b5310d.html",
+      "name": "Shatteredtale_V4.2__2__b9b5310d.html",
+      "sizeBytes": 1828616,
+      "category": "html_build"
+    },
+    {
+      "path": "scripts/build-refined-html.mjs",
+      "name": "build-refined-html.mjs",
+      "sizeBytes": 228728,
+      "category": "build_script"
+    },
+    {
+      "path": "src/App.tsx",
+      "name": "App.tsx",
+      "sizeBytes": 2811,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asgoreKillFixV712.test.ts",
+      "name": "asgoreKillFixV712.test.ts",
+      "sizeBytes": 6492,
+      "category": "test"
+    },
+    {
+      "path": "src/dateFixV711.test.ts",
+      "name": "dateFixV711.test.ts",
+      "sizeBytes": 6582,
+      "category": "test"
+    },
+    {
+      "path": "src/index.css",
+      "name": "index.css",
+      "sizeBytes": 23,
+      "category": "stylesheet"
+    },
+    {
+      "path": "src/main.tsx",
+      "name": "main.tsx",
+      "sizeBytes": 159,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asgoreRemake/asgoreRemake.test.ts",
+      "name": "asgoreRemake.test.ts",
+      "sizeBytes": 9766,
+      "category": "test"
+    },
+    {
+      "path": "src/asgoreRemake/effects.ts",
+      "name": "effects.ts",
+      "sizeBytes": 5201,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asgoreRemake/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 1313,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asgoreRemake/patterns.ts",
+      "name": "patterns.ts",
+      "sizeBytes": 20505,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asrielFinaleV55/asrielBattle.ts",
+      "name": "asrielBattle.ts",
+      "sizeBytes": 37076,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asrielFinaleV55/asrielFinaleV55.test.ts",
+      "name": "asrielFinaleV55.test.ts",
+      "sizeBytes": 11175,
+      "category": "test"
+    },
+    {
+      "path": "src/asrielFinaleV55/audio.ts",
+      "name": "audio.ts",
+      "sizeBytes": 4136,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asrielFinaleV55/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 5174,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asrielFinaleV55/postBattleCinema.ts",
+      "name": "postBattleCinema.ts",
+      "sizeBytes": 12469,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asrielFinaleV55/preBattleCinema.ts",
+      "name": "preBattleCinema.ts",
+      "sizeBytes": 32001,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asrielFinaleV55/sprites.ts",
+      "name": "sprites.ts",
+      "sizeBytes": 19297,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/asrielFinaleV55/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 3806,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/battleVisuals/arena.ts",
+      "name": "arena.ts",
+      "sizeBytes": 16067,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/battleVisuals/battleVisuals.test.ts",
+      "name": "battleVisuals.test.ts",
+      "sizeBytes": 2379,
+      "category": "test"
+    },
+    {
+      "path": "src/battleVisuals/bullets.ts",
+      "name": "bullets.ts",
+      "sizeBytes": 23811,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/battleVisuals/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 1451,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/battleVisuals/themes.ts",
+      "name": "themes.ts",
+      "sizeBytes": 8635,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/blueGenocideV59/blueGenocideV59.test.ts",
+      "name": "blueGenocideV59.test.ts",
+      "sizeBytes": 8024,
+      "category": "test"
+    },
+    {
+      "path": "src/blueGenocideV59/dialogues.ts",
+      "name": "dialogues.ts",
+      "sizeBytes": 10164,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/blueGenocideV59/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 1854,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/blueGenocideV59/state.ts",
+      "name": "state.ts",
+      "sizeBytes": 3337,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/blueGenocideV59/trap.ts",
+      "name": "trap.ts",
+      "sizeBytes": 10245,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/blueGenocideV59/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 2949,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/chara.test.ts",
+      "name": "chara.test.ts",
+      "sizeBytes": 7324,
+      "category": "test"
+    },
+    {
+      "path": "src/chara/engine.ts",
+      "name": "engine.ts",
+      "sizeBytes": 22633,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/expressions.ts",
+      "name": "expressions.ts",
+      "sizeBytes": 5133,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 2804,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/objects.ts",
+      "name": "objects.ts",
+      "sizeBytes": 14452,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/proactive.ts",
+      "name": "proactive.ts",
+      "sizeBytes": 7995,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/rooms.ts",
+      "name": "rooms.ts",
+      "sizeBytes": 459,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/rooms_part1.ts",
+      "name": "rooms_part1.ts",
+      "sizeBytes": 29694,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/rooms_part2.ts",
+      "name": "rooms_part2.ts",
+      "sizeBytes": 25593,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/chara/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 2990,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/charm/characterExpansions.ts",
+      "name": "characterExpansions.ts",
+      "sizeBytes": 15818,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/charm/charm.test.ts",
+      "name": "charm.test.ts",
+      "sizeBytes": 7155,
+      "category": "test"
+    },
+    {
+      "path": "src/charm/humorEvents.ts",
+      "name": "humorEvents.ts",
+      "sizeBytes": 7561,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/charm/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 3837,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/charm/soundtrack.ts",
+      "name": "soundtrack.ts",
+      "sizeBytes": 41283,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/charm/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 1809,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/death/deathSequence.ts",
+      "name": "deathSequence.ts",
+      "sizeBytes": 17680,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/death/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 1809,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/director/choreography.ts",
+      "name": "choreography.ts",
+      "sizeBytes": 53968,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/director/director.test.ts",
+      "name": "director.test.ts",
+      "sizeBytes": 19295,
+      "category": "test"
+    },
+    {
+      "path": "src/director/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 8193,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/director/integrityV701.test.ts",
+      "name": "integrityV701.test.ts",
+      "sizeBytes": 13460,
+      "category": "test"
+    },
+    {
+      "path": "src/director/integrityV71.test.ts",
+      "name": "integrityV71.test.ts",
+      "sizeBytes": 5922,
+      "category": "test"
+    },
+    {
+      "path": "src/director/renderer.ts",
+      "name": "renderer.ts",
+      "sizeBytes": 50605,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/director/scenes.ts",
+      "name": "scenes.ts",
+      "sizeBytes": 48190,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/director/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 9921,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/epilogueV56/audio.ts",
+      "name": "audio.ts",
+      "sizeBytes": 3353,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/epilogueV56/awakeningCinema.ts",
+      "name": "awakeningCinema.ts",
+      "sizeBytes": 8484,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/epilogueV56/castAndDialogues.ts",
+      "name": "castAndDialogues.ts",
+      "sizeBytes": 23461,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/epilogueV56/creditsCinema.ts",
+      "name": "creditsCinema.ts",
+      "sizeBytes": 23901,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/epilogueV56/epilogueV56.test.ts",
+      "name": "epilogueV56.test.ts",
+      "sizeBytes": 8882,
+      "category": "test"
+    },
+    {
+      "path": "src/epilogueV56/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 5398,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/epilogueV56/sunsetCinema.ts",
+      "name": "sunsetCinema.ts",
+      "sizeBytes": 10694,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/epilogueV56/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 2053,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/epilogueV56/worldAugment.ts",
+      "name": "worldAugment.ts",
+      "sizeBytes": 8651,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV60/atmosphere.ts",
+      "name": "atmosphere.ts",
+      "sizeBytes": 19069,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV60/audio.ts",
+      "name": "audio.ts",
+      "sizeBytes": 11918,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV60/battleJuice.ts",
+      "name": "battleJuice.ts",
+      "sizeBytes": 8261,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV60/evolutionV60.test.ts",
+      "name": "evolutionV60.test.ts",
+      "sizeBytes": 12386,
+      "category": "test"
+    },
+    {
+      "path": "src/evolutionV60/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 6352,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV60/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 2566,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV70/dialogueCadence.ts",
+      "name": "dialogueCadence.ts",
+      "sizeBytes": 5983,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV70/echoValue.ts",
+      "name": "echoValue.ts",
+      "sizeBytes": 4518,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV70/evolutionV70.test.ts",
+      "name": "evolutionV70.test.ts",
+      "sizeBytes": 7539,
+      "category": "test"
+    },
+    {
+      "path": "src/evolutionV70/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 7680,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV70/movementFeel.ts",
+      "name": "movementFeel.ts",
+      "sizeBytes": 3355,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV70/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 1840,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/evolutionV70/worldPolish.ts",
+      "name": "worldPolish.ts",
+      "sizeBytes": 10152,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/omegaFlowey/attacks.ts",
+      "name": "attacks.ts",
+      "sizeBytes": 13292,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/omegaFlowey/audio.ts",
+      "name": "audio.ts",
+      "sizeBytes": 12210,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/omegaFlowey/engine.ts",
+      "name": "engine.ts",
+      "sizeBytes": 28476,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/omegaFlowey/hijack.ts",
+      "name": "hijack.ts",
+      "sizeBytes": 26952,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/omegaFlowey/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 1958,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/omegaFlowey/omegaFlowey.test.ts",
+      "name": "omegaFlowey.test.ts",
+      "sizeBytes": 25751,
+      "category": "test"
+    },
+    {
+      "path": "src/omegaFlowey/renderer.ts",
+      "name": "renderer.ts",
+      "sizeBytes": 32789,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/omegaFlowey/soulMinigames.ts",
+      "name": "soulMinigames.ts",
+      "sizeBytes": 9987,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/omegaFlowey/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 7065,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/progressionV51/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 3864,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/progressionV51/progressionV51.test.ts",
+      "name": "progressionV51.test.ts",
+      "sizeBytes": 10606,
+      "category": "test"
+    },
+    {
+      "path": "src/progressionV51/rules.ts",
+      "name": "rules.ts",
+      "sizeBytes": 9606,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/progressionV51/specialCall.ts",
+      "name": "specialCall.ts",
+      "sizeBytes": 21229,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/puzzles/hotlandPuzzles.ts",
+      "name": "hotlandPuzzles.ts",
+      "sizeBytes": 11243,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/puzzles/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 4621,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/puzzles/puzzles.test.ts",
+      "name": "puzzles.test.ts",
+      "sizeBytes": 10826,
+      "category": "test"
+    },
+    {
+      "path": "src/puzzles/undyneChase.ts",
+      "name": "undyneChase.ts",
+      "sizeBytes": 18812,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/puzzles/zackPuzzles.ts",
+      "name": "zackPuzzles.ts",
+      "sizeBytes": 16723,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/saveRecovery/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 3851,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/saveRecovery/modal.ts",
+      "name": "modal.ts",
+      "sizeBytes": 8652,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/saveRecovery/saveRecovery.test.ts",
+      "name": "saveRecovery.test.ts",
+      "sizeBytes": 15845,
+      "category": "test"
+    },
+    {
+      "path": "src/saveRecovery/saveRecovery.ts",
+      "name": "saveRecovery.ts",
+      "sizeBytes": 23709,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/secretCat/attacks.ts",
+      "name": "attacks.ts",
+      "sizeBytes": 16685,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/secretCat/dialogues.ts",
+      "name": "dialogues.ts",
+      "sizeBytes": 12896,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/secretCat/engine.ts",
+      "name": "engine.ts",
+      "sizeBytes": 11176,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/secretCat/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 5886,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/secretCat/persistence.ts",
+      "name": "persistence.ts",
+      "sizeBytes": 4013,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/secretCat/secretCat.test.ts",
+      "name": "secretCat.test.ts",
+      "sizeBytes": 7655,
+      "category": "test"
+    },
+    {
+      "path": "src/secretCat/sprites.ts",
+      "name": "sprites.ts",
+      "sizeBytes": 16064,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/secretCat/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 2660,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/timeline/dialogues.ts",
+      "name": "dialogues.ts",
+      "sizeBytes": 18256,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/timeline/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 2095,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/timeline/menuMusic.ts",
+      "name": "menuMusic.ts",
+      "sizeBytes": 7216,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/timeline/menuScene.ts",
+      "name": "menuScene.ts",
+      "sizeBytes": 13279,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/timeline/store.ts",
+      "name": "store.ts",
+      "sizeBytes": 17938,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/timeline/timeline.test.ts",
+      "name": "timeline.test.ts",
+      "sizeBytes": 12660,
+      "category": "test"
+    },
+    {
+      "path": "src/timeline/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 3607,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/truePacifistV53/events.ts",
+      "name": "events.ts",
+      "sizeBytes": 42812,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/truePacifistV53/horrorFx.ts",
+      "name": "horrorFx.ts",
+      "sizeBytes": 12788,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/truePacifistV53/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 5499,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/truePacifistV53/trueLabDialogues.ts",
+      "name": "trueLabDialogues.ts",
+      "sizeBytes": 20447,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/truePacifistV53/trueLabRooms.ts",
+      "name": "trueLabRooms.ts",
+      "sizeBytes": 20910,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/truePacifistV53/truePacifistV53.test.ts",
+      "name": "truePacifistV53.test.ts",
+      "sizeBytes": 14843,
+      "category": "test"
+    },
+    {
+      "path": "src/truePacifistV53/types.ts",
+      "name": "types.ts",
+      "sizeBytes": 3007,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/battleSprites.ts",
+      "name": "battleSprites.ts",
+      "sizeBytes": 40654,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/effects.ts",
+      "name": "effects.ts",
+      "sizeBytes": 4887,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 3382,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/overworldSprites.ts",
+      "name": "overworldSprites.ts",
+      "sizeBytes": 36402,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/palette.ts",
+      "name": "palette.ts",
+      "sizeBytes": 7881,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/pixel.ts",
+      "name": "pixel.ts",
+      "sizeBytes": 12642,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/portraits.ts",
+      "name": "portraits.ts",
+      "sizeBytes": 56532,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/props.ts",
+      "name": "props.ts",
+      "sizeBytes": 10424,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/tiles.ts",
+      "name": "tiles.ts",
+      "sizeBytes": 22879,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/visuals/visuals.test.ts",
+      "name": "visuals.test.ts",
+      "sizeBytes": 2609,
+      "category": "test"
+    },
+    {
+      "path": "src/worldExpansion/ambience.ts",
+      "name": "ambience.ts",
+      "sizeBytes": 13069,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/worldExpansion/dialogues.ts",
+      "name": "dialogues.ts",
+      "sizeBytes": 18776,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/worldExpansion/index.ts",
+      "name": "index.ts",
+      "sizeBytes": 1560,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/worldExpansion/rooms.ts",
+      "name": "rooms.ts",
+      "sizeBytes": 20274,
+      "category": "typescript_source"
+    },
+    {
+      "path": "src/worldExpansion/worldExpansion.test.ts",
+      "name": "worldExpansion.test.ts",
+      "sizeBytes": 6862,
+      "category": "test"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Shatteredtale V4.2 — Edição Visual Refinada",
+  "description": "Shatteredtale V4.2 com aprimoramento visual completo de sprites, retratos, expressões, cenários, objetos, partículas e efeitos mantendo intacta toda a jogabilidade, história e mecânicas originais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

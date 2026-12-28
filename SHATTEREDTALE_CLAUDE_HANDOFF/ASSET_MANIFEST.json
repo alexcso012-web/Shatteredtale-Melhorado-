@@ -1,0 +1,3365 @@
+[
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "overworld_down_idle",
+    "width": 15,
+    "height": 22,
+    "description": "Sprite overworld de Frisk olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "overworld_down_walk",
+    "width": 15,
+    "height": 22,
+    "description": "Sprite overworld de Frisk caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "overworld_up_idle",
+    "width": 15,
+    "height": 22,
+    "description": "Sprite overworld de Frisk olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "overworld_up_walk",
+    "width": 15,
+    "height": 22,
+    "description": "Sprite overworld de Frisk caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "overworld_left_idle",
+    "width": 15,
+    "height": 22,
+    "description": "Sprite overworld de Frisk olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "overworld_left_walk",
+    "width": 15,
+    "height": 22,
+    "description": "Sprite overworld de Frisk caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "overworld_right_idle",
+    "width": 15,
+    "height": 22,
+    "description": "Sprite overworld de Frisk olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "overworld_right_walk",
+    "width": 15,
+    "height": 22,
+    "description": "Sprite overworld de Frisk caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/frisk_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Frisk",
+    "variant": "overworld_4dir_sheet",
+    "width": 36,
+    "height": 98,
+    "description": "Spritesheet 2x4 de Frisk: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 15,
+      "cellH": 22,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_down_idle",
+    "width": 16,
+    "height": 23,
+    "description": "Sprite overworld de Blue Natsuki olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_down_walk",
+    "width": 16,
+    "height": 23,
+    "description": "Sprite overworld de Blue Natsuki caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_up_idle",
+    "width": 16,
+    "height": 23,
+    "description": "Sprite overworld de Blue Natsuki olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_up_walk",
+    "width": 16,
+    "height": 23,
+    "description": "Sprite overworld de Blue Natsuki caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_left_idle",
+    "width": 16,
+    "height": 23,
+    "description": "Sprite overworld de Blue Natsuki olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_left_walk",
+    "width": 16,
+    "height": 23,
+    "description": "Sprite overworld de Blue Natsuki caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_right_idle",
+    "width": 16,
+    "height": 23,
+    "description": "Sprite overworld de Blue Natsuki olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_right_walk",
+    "width": 16,
+    "height": 23,
+    "description": "Sprite overworld de Blue Natsuki caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/blue_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Blue Natsuki",
+    "variant": "overworld_4dir_sheet",
+    "width": 38,
+    "height": 102,
+    "description": "Spritesheet 2x4 de Blue Natsuki: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 16,
+      "cellH": 23,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "overworld_down_idle",
+    "width": 16,
+    "height": 25,
+    "description": "Sprite overworld de Zack Natsuki olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "overworld_down_walk",
+    "width": 16,
+    "height": 25,
+    "description": "Sprite overworld de Zack Natsuki caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "overworld_up_idle",
+    "width": 16,
+    "height": 25,
+    "description": "Sprite overworld de Zack Natsuki olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "overworld_up_walk",
+    "width": 16,
+    "height": 25,
+    "description": "Sprite overworld de Zack Natsuki caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "overworld_left_idle",
+    "width": 16,
+    "height": 25,
+    "description": "Sprite overworld de Zack Natsuki olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "overworld_left_walk",
+    "width": 16,
+    "height": 25,
+    "description": "Sprite overworld de Zack Natsuki caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "overworld_right_idle",
+    "width": 16,
+    "height": 25,
+    "description": "Sprite overworld de Zack Natsuki olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "overworld_right_walk",
+    "width": 16,
+    "height": 25,
+    "description": "Sprite overworld de Zack Natsuki caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/zack_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Zack Natsuki",
+    "variant": "overworld_4dir_sheet",
+    "width": 38,
+    "height": 110,
+    "description": "Spritesheet 2x4 de Zack Natsuki: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 16,
+      "cellH": 25,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "overworld_down_idle",
+    "width": 18,
+    "height": 27,
+    "description": "Sprite overworld de Toriel olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "overworld_down_walk",
+    "width": 18,
+    "height": 27,
+    "description": "Sprite overworld de Toriel caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "overworld_up_idle",
+    "width": 18,
+    "height": 27,
+    "description": "Sprite overworld de Toriel olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "overworld_up_walk",
+    "width": 18,
+    "height": 27,
+    "description": "Sprite overworld de Toriel caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "overworld_left_idle",
+    "width": 18,
+    "height": 27,
+    "description": "Sprite overworld de Toriel olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "overworld_left_walk",
+    "width": 18,
+    "height": 27,
+    "description": "Sprite overworld de Toriel caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "overworld_right_idle",
+    "width": 18,
+    "height": 27,
+    "description": "Sprite overworld de Toriel olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "overworld_right_walk",
+    "width": 18,
+    "height": 27,
+    "description": "Sprite overworld de Toriel caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/toriel_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Toriel",
+    "variant": "overworld_4dir_sheet",
+    "width": 42,
+    "height": 118,
+    "description": "Spritesheet 2x4 de Toriel: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 18,
+      "cellH": 27,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "overworld_down_idle",
+    "width": 15,
+    "height": 25,
+    "description": "Sprite overworld de Undyne olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "overworld_down_walk",
+    "width": 15,
+    "height": 25,
+    "description": "Sprite overworld de Undyne caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "overworld_up_idle",
+    "width": 15,
+    "height": 25,
+    "description": "Sprite overworld de Undyne olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "overworld_up_walk",
+    "width": 15,
+    "height": 25,
+    "description": "Sprite overworld de Undyne caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "overworld_left_idle",
+    "width": 15,
+    "height": 25,
+    "description": "Sprite overworld de Undyne olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "overworld_left_walk",
+    "width": 15,
+    "height": 25,
+    "description": "Sprite overworld de Undyne caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "overworld_right_idle",
+    "width": 15,
+    "height": 25,
+    "description": "Sprite overworld de Undyne olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "overworld_right_walk",
+    "width": 15,
+    "height": 25,
+    "description": "Sprite overworld de Undyne caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/undyne_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Undyne",
+    "variant": "overworld_4dir_sheet",
+    "width": 36,
+    "height": 110,
+    "description": "Spritesheet 2x4 de Undyne: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 15,
+      "cellH": 25,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "overworld_down_idle",
+    "width": 15,
+    "height": 24,
+    "description": "Sprite overworld de Alphys olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "overworld_down_walk",
+    "width": 15,
+    "height": 24,
+    "description": "Sprite overworld de Alphys caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "overworld_up_idle",
+    "width": 15,
+    "height": 24,
+    "description": "Sprite overworld de Alphys olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "overworld_up_walk",
+    "width": 15,
+    "height": 24,
+    "description": "Sprite overworld de Alphys caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "overworld_left_idle",
+    "width": 15,
+    "height": 24,
+    "description": "Sprite overworld de Alphys olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "overworld_left_walk",
+    "width": 15,
+    "height": 24,
+    "description": "Sprite overworld de Alphys caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "overworld_right_idle",
+    "width": 15,
+    "height": 24,
+    "description": "Sprite overworld de Alphys olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "overworld_right_walk",
+    "width": 15,
+    "height": 24,
+    "description": "Sprite overworld de Alphys caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/alphys_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Alphys",
+    "variant": "overworld_4dir_sheet",
+    "width": 36,
+    "height": 106,
+    "description": "Spritesheet 2x4 de Alphys: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 15,
+      "cellH": 24,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Mettaton/mettaton_ex_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Mettaton EX",
+    "variant": "overworld_idle",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Mettaton EX."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Mettaton/mettaton_box_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Mettaton Box",
+    "variant": "overworld_idle",
+    "width": 14,
+    "height": 19,
+    "description": "Sprite overworld de Mettaton Box."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "overworld_down_idle",
+    "width": 22,
+    "height": 26,
+    "description": "Sprite overworld de Asgore olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "overworld_down_walk",
+    "width": 22,
+    "height": 26,
+    "description": "Sprite overworld de Asgore caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "overworld_up_idle",
+    "width": 22,
+    "height": 26,
+    "description": "Sprite overworld de Asgore olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "overworld_up_walk",
+    "width": 22,
+    "height": 26,
+    "description": "Sprite overworld de Asgore caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "overworld_left_idle",
+    "width": 22,
+    "height": 26,
+    "description": "Sprite overworld de Asgore olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "overworld_left_walk",
+    "width": 22,
+    "height": 26,
+    "description": "Sprite overworld de Asgore caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "overworld_right_idle",
+    "width": 22,
+    "height": 26,
+    "description": "Sprite overworld de Asgore olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "overworld_right_walk",
+    "width": 22,
+    "height": 26,
+    "description": "Sprite overworld de Asgore caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/asgore_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Asgore",
+    "variant": "overworld_4dir_sheet",
+    "width": 50,
+    "height": 114,
+    "description": "Spritesheet 2x4 de Asgore: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 22,
+      "cellH": 26,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/flowey_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Flowey",
+    "variant": "overworld_idle",
+    "width": 15,
+    "height": 19,
+    "description": "Sprite overworld de Flowey."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/monster_kid_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Monster Kid",
+    "variant": "overworld_down_idle",
+    "width": 13,
+    "height": 21,
+    "description": "Sprite overworld de Monster Kid olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/monster_kid_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Monster Kid",
+    "variant": "overworld_down_walk",
+    "width": 13,
+    "height": 21,
+    "description": "Sprite overworld de Monster Kid caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/monster_kid_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Monster Kid",
+    "variant": "overworld_up_idle",
+    "width": 13,
+    "height": 21,
+    "description": "Sprite overworld de Monster Kid olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/monster_kid_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Monster Kid",
+    "variant": "overworld_up_walk",
+    "width": 13,
+    "height": 21,
+    "description": "Sprite overworld de Monster Kid caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/monster_kid_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Monster Kid",
+    "variant": "overworld_left_idle",
+    "width": 13,
+    "height": 21,
+    "description": "Sprite overworld de Monster Kid olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/monster_kid_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Monster Kid",
+    "variant": "overworld_left_walk",
+    "width": 13,
+    "height": 21,
+    "description": "Sprite overworld de Monster Kid caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/monster_kid_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Monster Kid",
+    "variant": "overworld_right_idle",
+    "width": 13,
+    "height": 21,
+    "description": "Sprite overworld de Monster Kid olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/monster_kid_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Monster Kid",
+    "variant": "overworld_right_walk",
+    "width": 13,
+    "height": 21,
+    "description": "Sprite overworld de Monster Kid caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/monster_kid_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Monster Kid",
+    "variant": "overworld_4dir_sheet",
+    "width": 32,
+    "height": 94,
+    "description": "Spritesheet 2x4 de Monster Kid: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 13,
+      "cellH": 21,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/annoying_dog_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Pequeno Cão Branco",
+    "variant": "overworld_idle",
+    "width": 25,
+    "height": 16,
+    "description": "Sprite overworld de Pequeno Cão Branco."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/annoying_dog_sleeping_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Pequeno Cão Branco",
+    "variant": "overworld_idle",
+    "width": 25,
+    "height": 18,
+    "description": "Sprite overworld de Pequeno Cão Branco."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/mylady_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "My Lady",
+    "variant": "overworld_down_idle",
+    "width": 17,
+    "height": 29,
+    "description": "Sprite overworld de My Lady olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/mylady_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "My Lady",
+    "variant": "overworld_down_walk",
+    "width": 17,
+    "height": 29,
+    "description": "Sprite overworld de My Lady caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/mylady_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "My Lady",
+    "variant": "overworld_up_idle",
+    "width": 17,
+    "height": 29,
+    "description": "Sprite overworld de My Lady olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/mylady_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "My Lady",
+    "variant": "overworld_up_walk",
+    "width": 17,
+    "height": 29,
+    "description": "Sprite overworld de My Lady caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/mylady_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "My Lady",
+    "variant": "overworld_left_idle",
+    "width": 17,
+    "height": 29,
+    "description": "Sprite overworld de My Lady olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/mylady_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "My Lady",
+    "variant": "overworld_left_walk",
+    "width": 17,
+    "height": 29,
+    "description": "Sprite overworld de My Lady caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/mylady_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "My Lady",
+    "variant": "overworld_right_idle",
+    "width": 17,
+    "height": 29,
+    "description": "Sprite overworld de My Lady olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/mylady_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "My Lady",
+    "variant": "overworld_right_walk",
+    "width": 17,
+    "height": 29,
+    "description": "Sprite overworld de My Lady caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/mylady_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "My Lady",
+    "variant": "overworld_4dir_sheet",
+    "width": 40,
+    "height": 126,
+    "description": "Spritesheet 2x4 de My Lady: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 17,
+      "cellH": 29,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_down_idle",
+    "width": 16,
+    "height": 20,
+    "description": "Sprite overworld de A Gata Preta do Criador olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_down_walk",
+    "width": 16,
+    "height": 20,
+    "description": "Sprite overworld de A Gata Preta do Criador caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_up_idle",
+    "width": 16,
+    "height": 20,
+    "description": "Sprite overworld de A Gata Preta do Criador olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_up_walk",
+    "width": 16,
+    "height": 20,
+    "description": "Sprite overworld de A Gata Preta do Criador caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_left_idle",
+    "width": 16,
+    "height": 20,
+    "description": "Sprite overworld de A Gata Preta do Criador olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_left_walk",
+    "width": 16,
+    "height": 20,
+    "description": "Sprite overworld de A Gata Preta do Criador caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_right_idle",
+    "width": 16,
+    "height": 20,
+    "description": "Sprite overworld de A Gata Preta do Criador olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_right_walk",
+    "width": 16,
+    "height": 20,
+    "description": "Sprite overworld de A Gata Preta do Criador caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/black_cat_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "A Gata Preta do Criador",
+    "variant": "overworld_4dir_sheet",
+    "width": 38,
+    "height": 90,
+    "description": "Spritesheet 2x4 de A Gata Preta do Criador: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 16,
+      "cellH": 20,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Napstablook/napstablook_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Napstablook",
+    "variant": "overworld_idle",
+    "width": 15,
+    "height": 23,
+    "description": "Sprite overworld de Napstablook."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Muffet/muffet_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Muffet",
+    "variant": "overworld_idle",
+    "width": 16,
+    "height": 24,
+    "description": "Sprite overworld de Muffet."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/froggit_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Froggit",
+    "variant": "overworld_idle",
+    "width": 16,
+    "height": 17,
+    "description": "Sprite overworld de Froggit."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/chara_overworld_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Chara",
+    "variant": "overworld_down_idle",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Chara olhando para down (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/chara_walking_down.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Chara",
+    "variant": "overworld_down_walk",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Chara caminhando para down (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/chara_overworld_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Chara",
+    "variant": "overworld_up_idle",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Chara olhando para up (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/chara_walking_up.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Chara",
+    "variant": "overworld_up_walk",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Chara caminhando para up (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/chara_overworld_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Chara",
+    "variant": "overworld_left_idle",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Chara olhando para left (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/chara_walking_left.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Chara",
+    "variant": "overworld_left_walk",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Chara caminhando para left (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/chara_overworld_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Chara",
+    "variant": "overworld_right_idle",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Chara olhando para right (parado)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/chara_walking_right.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Chara",
+    "variant": "overworld_right_walk",
+    "width": 14,
+    "height": 25,
+    "description": "Sprite overworld de Chara caminhando para right (frame de passo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/chara_overworld_sheet.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Chara",
+    "variant": "overworld_4dir_sheet",
+    "width": 34,
+    "height": 110,
+    "description": "Spritesheet 2x4 de Chara: linhas = down/up/left/right; colunas = idle/walk.",
+    "grid": {
+      "cols": 2,
+      "rows": 4,
+      "cellW": 14,
+      "cellH": 25,
+      "frames": 8
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Gaster/gaster_overworld.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "W.D. Gaster",
+    "variant": "overworld_idle",
+    "width": 14,
+    "height": 24,
+    "description": "Sprite overworld de W.D. Gaster."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_overworld_glowing_eyes.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "overworld_glowing_eyes",
+    "width": 16,
+    "height": 24,
+    "description": "Blue Natsuki overworld com olhos brilhando (modo sério/julgamento)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/flowey_overworld_friendly.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Flowey",
+    "variant": "overworld_friendly",
+    "width": 15,
+    "height": 19,
+    "description": "Flowey overworld com expressão \"friendly\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/flowey_overworld_smug.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Flowey",
+    "variant": "overworld_smug",
+    "width": 15,
+    "height": 19,
+    "description": "Flowey overworld com expressão \"smug\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/flowey_overworld_wicked.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Flowey",
+    "variant": "overworld_wicked",
+    "width": 15,
+    "height": 19,
+    "description": "Flowey overworld com expressão \"wicked\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/flowey_overworld_shocked.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "individual_sprite",
+    "character": "Flowey",
+    "variant": "overworld_shocked",
+    "width": 15,
+    "height": 19,
+    "description": "Flowey overworld com expressão \"shocked\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_battle_normal.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Blue Natsuki",
+    "variant": "battle_normal",
+    "width": 51,
+    "height": 75,
+    "description": "Sprite de batalha de Blue Natsuki (battle_normal)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_battle_genocide.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Blue Natsuki",
+    "variant": "battle_genocide_attacking",
+    "width": 71,
+    "height": 76,
+    "description": "Sprite de batalha de Blue Natsuki (battle_genocide_attacking)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_genocide_angry.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Blue Natsuki",
+    "variant": "battle_genocide_angry",
+    "width": 71,
+    "height": 76,
+    "description": "Sprite de batalha de Blue Natsuki (battle_genocide_angry)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_genocide_tired.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Blue Natsuki",
+    "variant": "battle_genocide_tired",
+    "width": 51,
+    "height": 74,
+    "description": "Sprite de batalha de Blue Natsuki (battle_genocide_tired)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_genocide_exhausted.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Blue Natsuki",
+    "variant": "battle_genocide_exhausted",
+    "width": 51,
+    "height": 69,
+    "description": "Sprite de batalha de Blue Natsuki (battle_genocide_exhausted)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_genocide_mercy_offer.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Blue Natsuki",
+    "variant": "battle_genocide_mercy_offer",
+    "width": 51,
+    "height": 71,
+    "description": "Sprite de batalha de Blue Natsuki (battle_genocide_mercy_offer)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_genocide_trap_cold.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Blue Natsuki",
+    "variant": "battle_genocide_trap_cold",
+    "width": 83,
+    "height": 83,
+    "description": "Sprite de batalha de Blue Natsuki (battle_genocide_trap_cold)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_genocide_glow.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Blue Natsuki",
+    "variant": "battle_genocide_glow",
+    "width": 71,
+    "height": 76,
+    "description": "Sprite de batalha de Blue Natsuki (battle_genocide_glow)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_battle_normal.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Zack Natsuki",
+    "variant": "battle_normal",
+    "width": 55,
+    "height": 76,
+    "description": "Sprite de batalha de Zack Natsuki (battle_normal)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_battle_genocide.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Zack Natsuki",
+    "variant": "battle_genocide",
+    "width": 55,
+    "height": 76,
+    "description": "Sprite de batalha de Zack Natsuki (battle_genocide)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_battle_normal.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Undyne",
+    "variant": "battle_normal",
+    "width": 68,
+    "height": 73,
+    "description": "Sprite de batalha de Undyne (battle_normal)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_battle_undying.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Undyne",
+    "variant": "battle_undying",
+    "width": 87,
+    "height": 87,
+    "description": "Sprite de batalha de Undyne (battle_undying)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_battle.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Toriel",
+    "variant": "battle_normal",
+    "width": 67,
+    "height": 74,
+    "description": "Sprite de batalha de Toriel (battle_normal)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_battle_sad.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Toriel",
+    "variant": "battle_sad",
+    "width": 51,
+    "height": 74,
+    "description": "Sprite de batalha de Toriel (battle_sad)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Mettaton/mettaton_ex_battle.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Mettaton EX",
+    "variant": "battle_ex",
+    "width": 62,
+    "height": 83,
+    "description": "Sprite de batalha de Mettaton EX (battle_ex)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Mettaton/mettaton_neo_battle.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Mettaton NEO",
+    "variant": "battle_neo",
+    "width": 103,
+    "height": 76,
+    "description": "Sprite de batalha de Mettaton NEO (battle_neo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_battle.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Asgore",
+    "variant": "battle_normal",
+    "width": 74,
+    "height": 80,
+    "description": "Sprite de batalha de Asgore (battle_normal)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/flowey_battle_tutorial.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Flowey",
+    "variant": "battle_tutorial",
+    "width": 55,
+    "height": 64,
+    "description": "Sprite de batalha de Flowey (battle_tutorial)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_visual_engine.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "battle_visual_engine",
+    "width": 107,
+    "height": 107,
+    "description": "Sprite de batalha de Omega Flowey (battle_visual_engine)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asriel/asriel_battle_god.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Asriel Dreemurr",
+    "variant": "battle_hyperdeath",
+    "width": 90,
+    "height": 87,
+    "description": "Sprite de batalha de Asriel Dreemurr (battle_hyperdeath)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asriel/asriel_battle_saved.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "boss_sprite",
+    "character": "Asriel Dreemurr",
+    "variant": "battle_saved",
+    "width": 37,
+    "height": 55,
+    "description": "Sprite de batalha de Asriel Dreemurr (battle_saved)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/froggit_battle.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "battle_sprite",
+    "character": "Froggit",
+    "variant": "battle_idle",
+    "width": 49,
+    "height": 44,
+    "description": "Sprite de batalha de Froggit (id: froggit)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Napstablook/napstablook_battle.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "battle_sprite",
+    "character": "Napstablook",
+    "variant": "battle_idle",
+    "width": 33,
+    "height": 46,
+    "description": "Sprite de batalha de Napstablook (id: napstablook)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/final_froggit_battle.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "battle_sprite",
+    "character": "Final Froggit",
+    "variant": "battle_idle",
+    "width": 49,
+    "height": 44,
+    "description": "Sprite de batalha de Final Froggit (id: final_froggit)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/blue_genocide_trap_lock.png",
+    "originalSource": "src/blueGenocideV59/trap.ts",
+    "type": "effect",
+    "character": "Blue Natsuki",
+    "variant": "false_mercy_trap_lock",
+    "width": 320,
+    "height": 240,
+    "description": "Overlay da armadilha de False Mercy do Blue Genocide (fase: lock)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/blue_genocide_trap_blades.png",
+    "originalSource": "src/blueGenocideV59/trap.ts",
+    "type": "effect",
+    "character": "Blue Natsuki",
+    "variant": "false_mercy_trap_blades",
+    "width": 320,
+    "height": 240,
+    "description": "Overlay da armadilha de False Mercy do Blue Genocide (fase: blades)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/blue_genocide_trap_crush.png",
+    "originalSource": "src/blueGenocideV59/trap.ts",
+    "type": "effect",
+    "character": "Blue Natsuki",
+    "variant": "false_mercy_trap_crush",
+    "width": 320,
+    "height": 240,
+    "description": "Overlay da armadilha de False Mercy do Blue Genocide (fase: crush)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_smug.png",
+    "originalSource": "src/omegaFlowey/renderer.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "omega_engine_smug",
+    "width": 320,
+    "height": 240,
+    "description": "Cena completa do motor Omega Flowey no modo facial \"smug\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_laugh.png",
+    "originalSource": "src/omegaFlowey/renderer.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "omega_engine_laugh",
+    "width": 320,
+    "height": 240,
+    "description": "Cena completa do motor Omega Flowey no modo facial \"laugh\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_angry.png",
+    "originalSource": "src/omegaFlowey/renderer.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "omega_engine_angry",
+    "width": 320,
+    "height": 240,
+    "description": "Cena completa do motor Omega Flowey no modo facial \"angry\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_glitch.png",
+    "originalSource": "src/omegaFlowey/renderer.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "omega_engine_glitch",
+    "width": 320,
+    "height": 240,
+    "description": "Cena completa do motor Omega Flowey no modo facial \"glitch\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_panic.png",
+    "originalSource": "src/omegaFlowey/renderer.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "omega_engine_panic",
+    "width": 320,
+    "height": 240,
+    "description": "Cena completa do motor Omega Flowey no modo facial \"panic\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_hurt.png",
+    "originalSource": "src/omegaFlowey/renderer.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "omega_engine_hurt",
+    "width": 320,
+    "height": 240,
+    "description": "Cena completa do motor Omega Flowey no modo facial \"hurt\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_souls_rebel.png",
+    "originalSource": "src/omegaFlowey/renderer.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "omega_engine_souls_rebel",
+    "width": 320,
+    "height": 240,
+    "description": "Cena completa do motor Omega Flowey no modo facial \"souls_rebel\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Bosses/omega_flowey_broken.png",
+    "originalSource": "src/omegaFlowey/renderer.ts",
+    "type": "boss_sprite",
+    "character": "Omega Flowey",
+    "variant": "omega_engine_broken",
+    "width": 320,
+    "height": 240,
+    "description": "Cena completa do motor Omega Flowey no modo facial \"broken\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/frisk_asriel_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Frisk",
+    "variant": "asriel_finale_v55",
+    "width": 22,
+    "height": 36,
+    "description": "Sprite de Frisk no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/toriel_asriel_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Toriel",
+    "variant": "asriel_finale_v55",
+    "width": 24,
+    "height": 45,
+    "description": "Sprite de Toriel no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/asgore_asriel_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Asgore",
+    "variant": "asriel_finale_v55",
+    "width": 32,
+    "height": 54,
+    "description": "Sprite de Asgore no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/undyne_asriel_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Undyne",
+    "variant": "asriel_finale_v55",
+    "width": 24,
+    "height": 44,
+    "description": "Sprite de Undyne no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/zack_asriel_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Zack Natsuki",
+    "variant": "asriel_finale_v55",
+    "width": 23,
+    "height": 40,
+    "description": "Sprite de Zack Natsuki no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/blue_asriel_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Blue Natsuki",
+    "variant": "asriel_finale_v55",
+    "width": 22,
+    "height": 41,
+    "description": "Sprite de Blue Natsuki no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/alphys_asriel_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Alphys",
+    "variant": "asriel_finale_v55",
+    "width": 22,
+    "height": 39,
+    "description": "Sprite de Alphys no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/flowey_asriel_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Flowey",
+    "variant": "asriel_finale_v55",
+    "width": 32,
+    "height": 40,
+    "description": "Sprite de Flowey no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asriel/asriel_child_finale.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "individual_sprite",
+    "character": "Asriel Dreemurr",
+    "variant": "asriel_finale_v55",
+    "width": 26,
+    "height": 42,
+    "description": "Sprite de Asriel Dreemurr no clímax Pacifista Verdadeiro (V5.5)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asriel/asriel_boss_v55_phase1.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "boss_sprite",
+    "character": "Asriel Dreemurr",
+    "variant": "v55_boss_phase1",
+    "width": 48,
+    "height": 72,
+    "description": "Sprite de Asriel Dreemurr (V5.5, Fase 1)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asriel/asriel_boss_v55_phase2.png",
+    "originalSource": "src/asrielFinaleV55/sprites.ts",
+    "type": "boss_sprite",
+    "character": "Asriel Dreemurr",
+    "variant": "v55_boss_phase2",
+    "width": 193,
+    "height": 145,
+    "description": "Sprite de Asriel Dreemurr (V5.5, Fase 2)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_normal.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_normal",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: normal)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_smug.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_smug",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: smug)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_happy.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_happy",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: happy)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_purr.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_purr",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: purr)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_blush.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_blush",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: blush)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_my_lady.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_my_lady",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: my_lady)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_playful.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_playful",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: playful)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_attacking.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_attacking",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: attacking)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_unimpressed.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_unimpressed",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: unimpressed)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_fleeing.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_fleeing",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: fleeing)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/BlackCat/black_cat_battle_tired.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "battle_sprite",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_tired",
+    "width": 91,
+    "height": 87,
+    "description": "Gata Preta do Criador em batalha (humor: tired)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/black_cat_battle_moods_sheet.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "spritesheet",
+    "character": "A Gata Preta do Criador",
+    "variant": "battle_moods_sheet",
+    "width": 374,
+    "height": 269,
+    "description": "Folha com todos os 11 humores da Gata Preta do Criador.",
+    "grid": {
+      "cols": 4,
+      "rows": 3,
+      "cellW": 91,
+      "cellH": 87,
+      "frames": 11
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Backgrounds/secret_cat_backdrop_pacifist.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "background",
+    "character": "A Gata Preta do Criador",
+    "variant": "backdrop_pacifist",
+    "width": 320,
+    "height": 240,
+    "description": "Cenário de fundo do encontro secreto da Gata Preta (pacifist)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Backgrounds/secret_cat_backdrop_mylady_glow.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "background",
+    "character": "A Gata Preta do Criador",
+    "variant": "backdrop_mylady_glow",
+    "width": 320,
+    "height": 240,
+    "description": "Cenário de fundo do encontro secreto da Gata Preta (mylady_glow)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Backgrounds/secret_cat_backdrop_genocide.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "background",
+    "character": "A Gata Preta do Criador",
+    "variant": "backdrop_genocide",
+    "width": 320,
+    "height": 240,
+    "description": "Cenário de fundo do encontro secreto da Gata Preta (genocide)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/secret_cat_bullets_sheet.png",
+    "originalSource": "src/secretCat/sprites.ts",
+    "type": "effect",
+    "character": "A Gata Preta do Criador",
+    "variant": "bullets_sheet",
+    "width": 122,
+    "height": 56,
+    "description": "Folha com os 13 projéteis da Gata Preta: bell, box, claw, fish, keycap, laser, moth, mug, paw, pounce, shard, yarn, zoomie.",
+    "grid": {
+      "cols": 5,
+      "rows": 3,
+      "cellW": 22,
+      "cellH": 16,
+      "frames": 13
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_calm.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_calm",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_calm)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_smirk.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_smirk",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_smirk)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_serious.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_serious",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_serious)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_anxious.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_anxious",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_anxious)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_flustered.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_flustered",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_flustered)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_happy.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_happy",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_happy)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_sad.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_sad",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_sad)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_shocked.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_shocked",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_shocked)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_tired.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_tired",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_tired)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Blue/portrait_blue_wink.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Blue Natsuki",
+    "variant": "blue_wink",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Blue Natsuki (id: blue_wink)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/portrait_zack_happy.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Zack Natsuki",
+    "variant": "zack_happy",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Zack Natsuki (id: zack_happy)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/portrait_zack_proud.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Zack Natsuki",
+    "variant": "zack_proud",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Zack Natsuki (id: zack_proud)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/portrait_zack_determined.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Zack Natsuki",
+    "variant": "zack_determined",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Zack Natsuki (id: zack_determined)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/portrait_zack_shocked.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Zack Natsuki",
+    "variant": "zack_shocked",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Zack Natsuki (id: zack_shocked)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Zack/portrait_zack_worried.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Zack Natsuki",
+    "variant": "zack_worried",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Zack Natsuki (id: zack_worried)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/portrait_toriel_warm.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Toriel",
+    "variant": "toriel_warm",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Toriel (id: toriel_warm)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/portrait_toriel_sad.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Toriel",
+    "variant": "toriel_sad",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Toriel (id: toriel_sad)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/portrait_toriel_worried.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Toriel",
+    "variant": "toriel_worried",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Toriel (id: toriel_worried)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/portrait_toriel_anxious.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Toriel",
+    "variant": "toriel_anxious",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Toriel (id: toriel_anxious)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/portrait_toriel_determined.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Toriel",
+    "variant": "toriel_determined",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Toriel (id: toriel_determined)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Toriel/portrait_toriel_shocked.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Toriel",
+    "variant": "toriel_shocked",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Toriel (id: toriel_shocked)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/portrait_undyne_confident.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Undyne",
+    "variant": "undyne_confident",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Undyne (id: undyne_confident)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/portrait_undyne_fierce.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Undyne",
+    "variant": "undyne_fierce",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Undyne (id: undyne_fierce)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/portrait_undyne_empathetic.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Undyne",
+    "variant": "undyne_empathetic",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Undyne (id: undyne_empathetic)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/portrait_undyne_blush.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Undyne",
+    "variant": "undyne_blush",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Undyne (id: undyne_blush)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Undyne/portrait_undyne_happy.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Undyne",
+    "variant": "undyne_happy",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Undyne (id: undyne_happy)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/portrait_alphys_shy.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Alphys",
+    "variant": "alphys_shy",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Alphys (id: alphys_shy)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/portrait_alphys_nervous.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Alphys",
+    "variant": "alphys_nervous",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Alphys (id: alphys_nervous)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/portrait_alphys_excited.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Alphys",
+    "variant": "alphys_excited",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Alphys (id: alphys_excited)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/portrait_alphys_blush.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Alphys",
+    "variant": "alphys_blush",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Alphys (id: alphys_blush)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Alphys/portrait_alphys_happy.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Alphys",
+    "variant": "alphys_happy",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Alphys (id: alphys_happy)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/portrait_flowey_smug.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Flowey",
+    "variant": "flowey_smug",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Flowey (id: flowey_smug)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/portrait_flowey_wicked.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Flowey",
+    "variant": "flowey_wicked",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Flowey (id: flowey_wicked)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/portrait_flowey_hesitant.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Flowey",
+    "variant": "flowey_hesitant",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Flowey (id: flowey_hesitant)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Flowey/portrait_omega_flowey.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Omega Flowey",
+    "variant": "omega_flowey",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Omega Flowey (id: omega_flowey)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/portrait_asgore_calm.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Asgore",
+    "variant": "asgore_calm",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Asgore (id: asgore_calm)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/portrait_asgore_fierce.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Asgore",
+    "variant": "asgore_fierce",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Asgore (id: asgore_fierce)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/portrait_asgore_sad.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Asgore",
+    "variant": "asgore_sad",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Asgore (id: asgore_sad)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asgore/portrait_asgore_warm.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Asgore",
+    "variant": "asgore_warm",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Asgore (id: asgore_warm)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asriel/portrait_asriel_kid.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Asriel Dreemurr",
+    "variant": "asriel_kid",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Asriel Dreemurr (id: asriel_kid)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Asriel/portrait_asriel_god.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Asriel Dreemurr",
+    "variant": "asriel_god",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Asriel Dreemurr (id: asriel_god)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_neutral.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_neutral",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_neutral)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_amused.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_amused",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_amused)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_cold.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_cold",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_cold)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_annoyed.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_annoyed",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_annoyed)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_curious.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_curious",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_curious)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_surprised.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_surprised",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_surprised)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_soft.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_soft",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_soft)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_smug.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_smug",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_smug)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_blush.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_blush",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_blush)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_tired.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_tired",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_tired)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_glitch.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_glitch",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_glitch)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Chara/portrait_chara_silent.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Chara",
+    "variant": "chara_silent",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Chara (id: chara_silent)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Mettaton/portrait_mettaton_box.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Mettaton",
+    "variant": "mettaton_box",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Mettaton (id: mettaton_box)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Mettaton/portrait_mettaton_ex.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Mettaton EX",
+    "variant": "mettaton_ex",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Mettaton EX (id: mettaton_ex)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Muffet/portrait_muffet.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Muffet",
+    "variant": "muffet",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Muffet (id: muffet)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Napstablook/portrait_napstablook.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Napstablook",
+    "variant": "napstablook",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Napstablook (id: napstablook)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Gaster/portrait_gaster_calm.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "W.D. Gaster",
+    "variant": "gaster_calm",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de W.D. Gaster (id: gaster_calm)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Gaster/portrait_gaster_smirk.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "W.D. Gaster",
+    "variant": "gaster_smirk",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de W.D. Gaster (id: gaster_smirk)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/portrait_kid_excited.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Monster Kid",
+    "variant": "kid_excited",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Monster Kid (id: kid_excited)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MonsterKid/portrait_kid_worried.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Monster Kid",
+    "variant": "kid_worried",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Monster Kid (id: kid_worried)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/portrait_mylady_happy.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "My Lady",
+    "variant": "mylady_happy",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de My Lady (id: mylady_happy)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/portrait_mylady_smug.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "My Lady",
+    "variant": "mylady_smug",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de My Lady (id: mylady_smug)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/portrait_mylady_warm.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "My Lady",
+    "variant": "mylady_warm",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de My Lady (id: mylady_warm)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/MyLady/portrait_mylady_worried.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "My Lady",
+    "variant": "mylady_worried",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de My Lady (id: mylady_worried)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Frisk/portrait_frisk.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Frisk",
+    "variant": "frisk",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Frisk (id: frisk)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_froggit.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Froggit",
+    "variant": "froggit",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Froggit (id: froggit)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_grillby.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Grillby",
+    "variant": "grillby",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Grillby (id: grillby)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_doggo.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Doggo",
+    "variant": "doggo",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Doggo (id: doggo)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_lesser_dog.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Lesser Dog",
+    "variant": "lesser_dog",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Lesser Dog (id: lesser_dog)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_dog_couple.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Dogamy & Dogaressa",
+    "variant": "dog_couple",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Dogamy & Dogaressa (id: dog_couple)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_greater_dog.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Greater Dog",
+    "variant": "greater_dog",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Greater Dog (id: greater_dog)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_small_white_dog.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Pequeno Cão Branco",
+    "variant": "small_white_dog",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Pequeno Cão Branco (id: small_white_dog)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_rg01.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "RG 01",
+    "variant": "rg01",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de RG 01 (id: rg01)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_rg02.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "RG 02",
+    "variant": "rg02",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de RG 02 (id: rg02)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_temmie.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Temmie",
+    "variant": "temmie",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Temmie (id: temmie)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Others/portrait_river_person.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "portrait",
+    "character": "Barqueiro (River Person)",
+    "variant": "river_person",
+    "width": 38,
+    "height": 38,
+    "description": "Retrato de diálogo 38x38 de Barqueiro (River Person) (id: river_person)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/all_portraits_sheet.png",
+    "originalSource": "src/visuals/portraits.ts",
+    "type": "spritesheet",
+    "character": "Elenco Completo",
+    "variant": "all_portraits_sheet",
+    "width": 402,
+    "height": 322,
+    "description": "Folha mestre com todos os 77 retratos 38x38 renderizados.",
+    "grid": {
+      "cols": 10,
+      "rows": 8,
+      "cellW": 38,
+      "cellH": 38,
+      "frames": 77
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_barrier_portal.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "barrier_portal",
+    "variant": "overworld_prop",
+    "width": 59,
+    "height": 59,
+    "description": "Objeto/prop de cenário \"barrier_portal\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_crystal_pillar.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "crystal_pillar",
+    "variant": "overworld_prop",
+    "width": 30,
+    "height": 32,
+    "description": "Objeto/prop de cenário \"crystal_pillar\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_dead_tree.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "dead_tree",
+    "variant": "overworld_prop",
+    "width": 34,
+    "height": 34,
+    "description": "Objeto/prop de cenário \"dead_tree\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_echo_flower.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "echo_flower",
+    "variant": "overworld_prop",
+    "width": 26,
+    "height": 26,
+    "description": "Objeto/prop de cenário \"echo_flower\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_fireplace.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "fireplace",
+    "variant": "overworld_prop",
+    "width": 37,
+    "height": 48,
+    "description": "Objeto/prop de cenário \"fireplace\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_gaster_door.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "gaster_door",
+    "variant": "overworld_prop",
+    "width": 34,
+    "height": 34,
+    "description": "Objeto/prop de cenário \"gaster_door\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_gaster_npc.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "gaster_npc",
+    "variant": "overworld_prop",
+    "width": 17,
+    "height": 26,
+    "description": "Objeto/prop de cenário \"gaster_npc\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_glowing_mushroom.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "glowing_mushroom",
+    "variant": "overworld_prop",
+    "width": 25,
+    "height": 25,
+    "description": "Objeto/prop de cenário \"glowing_mushroom\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_grillby_npc.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "grillby_npc",
+    "variant": "overworld_prop",
+    "width": 25,
+    "height": 29,
+    "description": "Objeto/prop de cenário \"grillby_npc\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_holiday_tree.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "holiday_tree",
+    "variant": "overworld_prop",
+    "width": 26,
+    "height": 31,
+    "description": "Objeto/prop de cenário \"holiday_tree\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_lantern_post.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "lantern_post",
+    "variant": "overworld_prop",
+    "width": 37,
+    "height": 39,
+    "description": "Objeto/prop de cenário \"lantern_post\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_muffet_npc.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "muffet_npc",
+    "variant": "overworld_prop",
+    "width": 14,
+    "height": 24,
+    "description": "Objeto/prop de cenário \"muffet_npc\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_mylady_npc.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "mylady_npc",
+    "variant": "overworld_prop",
+    "width": 17,
+    "height": 28,
+    "description": "Objeto/prop de cenário \"mylady_npc\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_pillar.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "pillar",
+    "variant": "overworld_prop",
+    "width": 34,
+    "height": 37,
+    "description": "Objeto/prop de cenário \"pillar\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_save_star.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "save_star",
+    "variant": "overworld_prop",
+    "width": 30,
+    "height": 30,
+    "description": "Objeto/prop de cenário \"save_star\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_sign.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "sign",
+    "variant": "overworld_prop",
+    "width": 14,
+    "height": 17,
+    "description": "Objeto/prop de cenário \"sign\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_snowman.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "snowman",
+    "variant": "overworld_prop",
+    "width": 17,
+    "height": 19,
+    "description": "Objeto/prop de cenário \"snowman\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_soul_capsule.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "soul_capsule",
+    "variant": "overworld_prop",
+    "width": 30,
+    "height": 32,
+    "description": "Objeto/prop de cenário \"soul_capsule\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_temmie_artist.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "temmie_artist",
+    "variant": "overworld_prop",
+    "width": 15,
+    "height": 21,
+    "description": "Objeto/prop de cenário \"temmie_artist\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_temmie_chef.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "temmie_chef",
+    "variant": "overworld_prop",
+    "width": 15,
+    "height": 21,
+    "description": "Objeto/prop de cenário \"temmie_chef\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_temmie_npc.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "temmie_npc",
+    "variant": "overworld_prop",
+    "width": 15,
+    "height": 21,
+    "description": "Objeto/prop de cenário \"temmie_npc\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_temmie_rival.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "temmie_rival",
+    "variant": "overworld_prop",
+    "width": 15,
+    "height": 21,
+    "description": "Objeto/prop de cenário \"temmie_rival\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_temmie_shop.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "temmie_shop",
+    "variant": "overworld_prop",
+    "width": 15,
+    "height": 21,
+    "description": "Objeto/prop de cenário \"temmie_shop\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_temmie_sleepy.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "temmie_sleepy",
+    "variant": "overworld_prop",
+    "width": 15,
+    "height": 21,
+    "description": "Objeto/prop de cenário \"temmie_sleepy\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/props/prop_throne.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "prop",
+    "character": "throne",
+    "variant": "overworld_prop",
+    "width": 34,
+    "height": 38,
+    "description": "Objeto/prop de cenário \"throne\"."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/overworld_props_sheet.png",
+    "originalSource": "src/visuals/props.ts",
+    "type": "spritesheet",
+    "character": "Cenários",
+    "variant": "props_sheet",
+    "width": 307,
+    "height": 307,
+    "description": "Folha com 25 objetos/props do overworld.",
+    "grid": {
+      "cols": 5,
+      "rows": 5,
+      "cellW": 59,
+      "cellH": 59,
+      "frames": 25
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Locations/all_tiles_63_sheet.png",
+    "originalSource": "src/visuals/tiles.ts",
+    "type": "spritesheet",
+    "character": "Tilesets do Subterrâneo",
+    "variant": "all_63_tiles",
+    "width": 144,
+    "height": 112,
+    "description": "Folha mestre com todos os 45/63 tiles 16x16 (Ruínas, Snowdin, Waterfall, Hotland, CORE, New Home, True Lab).",
+    "grid": {
+      "cols": 9,
+      "rows": 7,
+      "cellW": 16,
+      "cellH": 16,
+      "frames": 63
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/soul_red_determination.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "ui",
+    "character": "Alma Humana",
+    "variant": "red_determination",
+    "width": 21,
+    "height": 21,
+    "description": "Coração/ALMA humana (red_determination, cor #ff2233)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/soul_cyan_patience.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "ui",
+    "character": "Alma Humana",
+    "variant": "cyan_patience",
+    "width": 21,
+    "height": 21,
+    "description": "Coração/ALMA humana (cyan_patience, cor #4de8ff)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/soul_orange_bravery.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "ui",
+    "character": "Alma Humana",
+    "variant": "orange_bravery",
+    "width": 21,
+    "height": 21,
+    "description": "Coração/ALMA humana (orange_bravery, cor #ff962e)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/soul_blue_integrity.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "ui",
+    "character": "Alma Humana",
+    "variant": "blue_integrity",
+    "width": 21,
+    "height": 21,
+    "description": "Coração/ALMA humana (blue_integrity, cor #3c78ff)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/soul_purple_perseverance.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "ui",
+    "character": "Alma Humana",
+    "variant": "purple_perseverance",
+    "width": 21,
+    "height": 21,
+    "description": "Coração/ALMA humana (purple_perseverance, cor #c85aff)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/soul_green_kindness.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "ui",
+    "character": "Alma Humana",
+    "variant": "green_kindness",
+    "width": 21,
+    "height": 21,
+    "description": "Coração/ALMA humana (green_kindness, cor #44e86a)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/soul_yellow_justice.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "ui",
+    "character": "Alma Humana",
+    "variant": "yellow_justice",
+    "width": 21,
+    "height": 21,
+    "description": "Coração/ALMA humana (yellow_justice, cor #ffe44d)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/human_souls_sheet.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "spritesheet",
+    "character": "Almas Humanas",
+    "variant": "all_7_souls",
+    "width": 163,
+    "height": 25,
+    "description": "Folha com as 7 cores de ALMA.",
+    "grid": {
+      "cols": 7,
+      "rows": 1,
+      "cellW": 21,
+      "cellH": 21,
+      "frames": 7
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/slash_attack.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "effect",
+    "character": "Combate",
+    "variant": "slash_mid",
+    "width": 47,
+    "height": 48,
+    "description": "Efeito de corte de ataque em combate."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Backgrounds/surface_sunset_sky.png",
+    "originalSource": "src/visuals/effects.ts",
+    "type": "background",
+    "character": "Superfície",
+    "variant": "sunset_sky",
+    "width": 320,
+    "height": 240,
+    "description": "Céu de pôr do sol da Superfície (epílogo Pacifista Verdadeira)."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Effects/soul_shatter_gameover.png",
+    "originalSource": "src/death/deathSequence.ts",
+    "type": "effect",
+    "character": "Game Over",
+    "variant": "soul_shatter",
+    "width": 320,
+    "height": 240,
+    "description": "Sequência de estilhaçamento da ALMA no Game Over."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Overworld/shatteredtale_cast_lineup.png",
+    "originalSource": "src/visuals/overworldSprites.ts",
+    "type": "spritesheet",
+    "character": "Elenco Overworld",
+    "variant": "lineup",
+    "width": 700,
+    "height": 64,
+    "description": "Comparativo de escala de 19 personagens no overworld."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/dummy_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Boneco",
+    "variant": "battle_idle",
+    "width": 36,
+    "height": 60,
+    "description": "Sprite de batalha de Boneco (id: dummy), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/whimsun_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Whimsun",
+    "variant": "battle_idle",
+    "width": 60,
+    "height": 40,
+    "description": "Sprite de batalha de Whimsun (id: whimsun), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/moldsmal_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Moldsmal",
+    "variant": "battle_idle",
+    "width": 44,
+    "height": 40,
+    "description": "Sprite de batalha de Moldsmal (id: moldsmal), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/loox_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Loox",
+    "variant": "battle_idle",
+    "width": 40,
+    "height": 50,
+    "description": "Sprite de batalha de Loox (id: loox), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/vegetoid_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Vegetoid",
+    "variant": "battle_idle",
+    "width": 36,
+    "height": 54,
+    "description": "Sprite de batalha de Vegetoid (id: vegetoid), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/snowdrake_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Snowdrake",
+    "variant": "battle_idle",
+    "width": 60,
+    "height": 48,
+    "description": "Sprite de batalha de Snowdrake (id: snowdrake), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/icecap_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Ice Cap",
+    "variant": "battle_idle",
+    "width": 48,
+    "height": 60,
+    "description": "Sprite de batalha de Ice Cap (id: icecap), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/chilldrake_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Chilldrake",
+    "variant": "battle_idle",
+    "width": 48,
+    "height": 60,
+    "description": "Sprite de batalha de Chilldrake (id: chilldrake), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/doggo_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Doggo",
+    "variant": "battle_idle",
+    "width": 44,
+    "height": 68,
+    "description": "Sprite de batalha de Doggo (id: doggo), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/dogamy_dogaressa_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Dogamy & Dogaressa",
+    "variant": "battle_idle",
+    "width": 94,
+    "height": 52,
+    "description": "Sprite de batalha de Dogamy & Dogaressa (id: dogamy_dogaressa), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/lesser_dog_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Lesser Dog",
+    "variant": "battle_idle",
+    "width": 40,
+    "height": 60,
+    "description": "Sprite de batalha de Lesser Dog (id: lesser_dog), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/greater_dog_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Greater Dog",
+    "variant": "battle_idle",
+    "width": 64,
+    "height": 64,
+    "description": "Sprite de batalha de Greater Dog (id: greater_dog), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/aaron_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Aaron",
+    "variant": "battle_idle",
+    "width": 60,
+    "height": 56,
+    "description": "Sprite de batalha de Aaron (id: aaron), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/woshua_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Woshua",
+    "variant": "battle_idle",
+    "width": 44,
+    "height": 52,
+    "description": "Sprite de batalha de Woshua (id: woshua), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/moldbygg_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Moldbygg",
+    "variant": "battle_idle",
+    "width": 44,
+    "height": 44,
+    "description": "Sprite de batalha de Moldbygg (id: moldbygg), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/shyren_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Shyren",
+    "variant": "battle_idle",
+    "width": 52,
+    "height": 50,
+    "description": "Sprite de batalha de Shyren (id: shyren), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/mad_dummy_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Boneco Furioso",
+    "variant": "battle_idle",
+    "width": 44,
+    "height": 62,
+    "description": "Sprite de batalha de Boneco Furioso (id: mad_dummy), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/vulkin_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Vulkin",
+    "variant": "battle_idle",
+    "width": 44,
+    "height": 52,
+    "description": "Sprite de batalha de Vulkin (id: vulkin), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/tsunderplane_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Tsunderplane",
+    "variant": "battle_idle",
+    "width": 64,
+    "height": 32,
+    "description": "Sprite de batalha de Tsunderplane (id: tsunderplane), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/pyrope_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Pyrope",
+    "variant": "battle_idle",
+    "width": 40,
+    "height": 52,
+    "description": "Sprite de batalha de Pyrope (id: pyrope), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/royal_guards_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "RG 01 & RG 02",
+    "variant": "battle_idle",
+    "width": 76,
+    "height": 56,
+    "description": "Sprite de batalha de RG 01 & RG 02 (id: royal_guards), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Characters/Muffet/muffet_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Muffet",
+    "variant": "battle_idle",
+    "width": 93,
+    "height": 74,
+    "description": "Sprite de batalha de Muffet (id: muffet_boss), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/knight_knight_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Knight Knight",
+    "variant": "battle_idle",
+    "width": 60,
+    "height": 64,
+    "description": "Sprite de batalha de Knight Knight (id: knight_knight), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/madjick_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Madjick",
+    "variant": "battle_idle",
+    "width": 54,
+    "height": 52,
+    "description": "Sprite de batalha de Madjick (id: madjick), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/amalgamate_endogeny_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Endogeny",
+    "variant": "battle_idle",
+    "width": 56,
+    "height": 60,
+    "description": "Sprite de batalha de Endogeny (id: amalgamate_endogeny), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/froggit_whimsun_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Froggit & Whimsun",
+    "variant": "battle_idle",
+    "width": 114,
+    "height": 56,
+    "description": "Sprite de batalha de Froggit & Whimsun (id: froggit_whimsun), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/snowdrake_icecap_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Snowdrake & Ice Cap",
+    "variant": "battle_idle",
+    "width": 110,
+    "height": 60,
+    "description": "Sprite de batalha de Snowdrake & Ice Cap (id: snowdrake_icecap), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/aaron_woshua_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Aaron & Woshua",
+    "variant": "battle_idle",
+    "width": 108,
+    "height": 58,
+    "description": "Sprite de batalha de Aaron & Woshua (id: aaron_woshua), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Enemies/vulkin_tsunderplane_battle.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe fallback)",
+    "type": "battle_sprite",
+    "character": "Vulkin & Tsunderplane",
+    "variant": "battle_idle",
+    "width": 110,
+    "height": 56,
+    "description": "Sprite de batalha de Vulkin & Tsunderplane (id: vulkin_tsunderplane), extraído diretamente do renderizador principal."
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/regular_enemies_battle_sheet.png",
+    "originalSource": "shatteredtale-refined V7.1.2.html (function Qe)",
+    "type": "spritesheet",
+    "character": "Inimigos Regulares",
+    "variant": "battle_enemies_sheet",
+    "width": 712,
+    "height": 394,
+    "description": "Folha mestre com 29 sprites de batalha de inimigos regulares e subchefes.",
+    "grid": {
+      "cols": 6,
+      "rows": 5,
+      "cellW": 114,
+      "cellH": 74,
+      "frames": 29
+    }
+  },
+  {
+    "file": "SHATTEREDTALE_ASSETS/Spritesheets/blue_battle_poses_sheet.png",
+    "originalSource": "src/visuals/battleSprites.ts",
+    "type": "spritesheet",
+    "character": "Blue Natsuki",
+    "variant": "battle_poses_sheet",
+    "width": 352,
+    "height": 178,
+    "description": "Folha com as 8 poses de batalha de Blue Natsuki: normal, attacking, angry, tired, exhausted, mercy_offer, trap_cold, hurt.",
+    "grid": {
+      "cols": 4,
+      "rows": 2,
+      "cellW": 83,
+      "cellH": 83,
+      "frames": 8
+    }
+  }
+]

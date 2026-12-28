@@ -1,0 +1,150 @@
+{
+  "format": "Procedural Web Audio API synthesis (no static MP3/WAV/OGG files exist in repository)",
+  "totalCharmSoundtrackThemes": 34,
+  "additionalAudioModules": [
+    "src/omegaFlowey/audio.ts",
+    "src/asrielFinaleV55/audio.ts",
+    "src/epilogueV56/audio.ts",
+    "src/timeline/menuMusic.ts",
+    "src/evolutionV60/audio.ts",
+    "src/death/deathSequence.ts"
+  ],
+  "tracks": [
+    {
+      "id": "ruins",
+      "title": "Ecos das Ruínas"
+    },
+    {
+      "id": "home",
+      "title": "Lareira Quieta"
+    },
+    {
+      "id": "snowdin",
+      "title": "Passos na Neve"
+    },
+    {
+      "id": "town",
+      "title": "Praça das Luzes"
+    },
+    {
+      "id": "grillbys",
+      "title": "Café da Esquina"
+    },
+    {
+      "id": "zack",
+      "title": "Postura de Duas Semanas!"
+    },
+    {
+      "id": "waterfall",
+      "title": "Águas que Ecoam"
+    },
+    {
+      "id": "undyne_house",
+      "title": "Cozinha em Chamas"
+    },
+    {
+      "id": "undyne",
+      "title": "Lança da Justiça"
+    },
+    {
+      "id": "undyne_undying",
+      "title": "Determinação Imortal"
+    },
+    {
+      "id": "hotland",
+      "title": "Engrenagens de Magma"
+    },
+    {
+      "id": "lab",
+      "title": "Notas da Alphys"
+    },
+    {
+      "id": "core",
+      "title": "Pulso do Núcleo"
+    },
+    {
+      "id": "mettaton",
+      "title": "Drama Ao Vivo!"
+    },
+    {
+      "id": "mettaton_ex_boss",
+      "title": "Brilho em Alta Tensão"
+    },
+    {
+      "id": "mettaton_neo",
+      "title": "Último Holofote"
+    },
+    {
+      "id": "muffet",
+      "title": "Valsa da Vitrine"
+    },
+    {
+      "id": "date",
+      "title": "Encontro Fora do Roteiro"
+    },
+    {
+      "id": "new_home",
+      "title": "Memórias de um Lar"
+    },
+    {
+      "id": "judgement",
+      "title": "Corredor do Silêncio"
+    },
+    {
+      "id": "blue_boss",
+      "title": "Última Promessa de Blue"
+    },
+    {
+      "id": "asgore",
+      "title": "Peso da Coroa"
+    },
+    {
+      "id": "flowey",
+      "title": "Sorriso de Pétalas"
+    },
+    {
+      "id": "omega_flowey",
+      "title": "Estática do Caos"
+    },
+    {
+      "id": "asriel_hopes",
+      "title": "Céu Aberto"
+    },
+    {
+      "id": "his_theme",
+      "title": "Uma Canção Para Você"
+    },
+    {
+      "id": "surface_sunset",
+      "title": "Horizonte Dourado"
+    },
+    {
+      "id": "credits",
+      "title": "Até Logo, Subterrâneo"
+    },
+    {
+      "id": "battle",
+      "title": "Encontro no Caminho"
+    },
+    {
+      "id": "boss",
+      "title": "Coração em Alerta"
+    },
+    {
+      "id": "tense",
+      "title": "Ar Pesado"
+    },
+    {
+      "id": "gaster",
+      "title": "Entre Códigos"
+    },
+    {
+      "id": "true_lab",
+      "title": "Sala Esquecida"
+    },
+    {
+      "id": "black_cat",
+      "title": "Ronronar nos Bastidores"
+    }
+  ]
+}
