@@ -12,9 +12,11 @@ import {
   guardAutoSaveWrite,
   hasAnyRecoverableSave,
   inspectAllSaveSources,
+  isValidSlotId,
   loadSaveFromKey,
   onSavePersisted,
   readSaveHistory,
+  readSlotSave,
   repairMissingPrimaryMirror,
   wouldSilentlyDowngradeSave,
   type GuardedWriteResult,
@@ -22,6 +24,13 @@ import {
   type SaveInspectionEntry,
   type SaveLike,
 } from './saveRecovery';
+import {
+  archiveAllSlots,
+  archiveBeforeOverwrite,
+  archiveRun,
+  inspectRunArchives,
+  slotForKey,
+} from './runArchive';
 
 export interface STSavePickerBinding {
   getActiveSlot: () => string;
@@ -54,6 +63,31 @@ export interface STSaveV703Api {
 
 let activeBinding: STSavePickerBinding | null = null;
 
+const currentSlot = (): string => {
+  try {
+    return activeBinding?.getActiveSlot?.() ?? getDefaultStorage()?.getItem(ACTIVE_SLOT_KEY) ?? 'slot_1';
+  } catch {
+    return 'slot_1';
+  }
+};
+
+const inspectWithArchives = (): SaveInspectionEntry[] => [
+  ...inspectAllSaveSources(getDefaultStorage()),
+  ...inspectRunArchives(getDefaultStorage()),
+];
+
+/** Carrega pelo seletor guardando antes a partida que ocupava o slot de destino. */
+function loadKeepingCurrent(key: string): boolean {
+  if (!activeBinding) return false;
+  const storage = getDefaultStorage();
+  // Lê antes de carregar: o motor pode gravar no slot durante o carregamento.
+  const slot = slotForKey(key, loadSaveFromKey(storage, key), currentSlot());
+  const previous = readSlotSave(storage, slot);
+  const loaded = activeBinding.loadByKey(key);
+  if (loaded) archiveRun(storage, slot, previous);
+  return loaded;
+}
+
 export const ST_SAVE_V703_API: STSaveV703Api = {
   version: '7.1.0-save-integrity',
   PRIMARY_SAVE_KEY,
@@ -65,26 +99,32 @@ export const ST_SAVE_V703_API: STSaveV703Api = {
   findBestSave: (preferredSlot?: string) => findBestRecoverableSave(getDefaultStorage(), preferredSlot),
   hasAnySave: (preferredSlot?: string) => hasAnyRecoverableSave(getDefaultStorage(), preferredSlot),
   loadFromKey: (key: string) => loadSaveFromKey(getDefaultStorage(), key),
-  backupBeforeReset: (preferredSlot?: string) => backupBeforeReset(getDefaultStorage(), preferredSlot),
+  backupBeforeReset: (preferredSlot?: string) => {
+    archiveAllSlots(getDefaultStorage());
+    return backupBeforeReset(getDefaultStorage(), preferredSlot);
+  },
   onSavePersisted: (save: SaveLike | null | undefined) => onSavePersisted(save, getDefaultStorage()),
-  guardAutoSave: (slotId: string, save: SaveLike, targetKey?: string) =>
-    guardAutoSaveWrite(getDefaultStorage(), slotId, save, targetKey),
+  guardAutoSave: (slotId: string, save: SaveLike, targetKey?: string) => {
+    const slot = isValidSlotId(slotId) ? slotId : slotForKey('', null, currentSlot());
+    archiveBeforeOverwrite(getDefaultStorage(), slot, save, targetKey);
+    return guardAutoSaveWrite(getDefaultStorage(), slotId, save, targetKey);
+  },
   wouldDowngrade: (existing: SaveLike | null | undefined, incoming: SaveLike | null | undefined) =>
     wouldSilentlyDowngradeSave(existing, incoming),
   readHistory: () => readSaveHistory(getDefaultStorage()),
   repairMissingPrimaryMirror: (preferredSlot?: string) => repairMissingPrimaryMirror(getDefaultStorage(), preferredSlot),
-  inspectAll: () => inspectAllSaveSources(getDefaultStorage()),
+  inspectAll: () => inspectWithArchives(),
   bindEngine: (binding: STSavePickerBinding) => {
     activeBinding = binding;
   },
   openSlotPicker: () => {
-    const entries = inspectAllSaveSources(getDefaultStorage());
+    const entries = inspectWithArchives();
     const activeSlot = activeBinding?.getActiveSlot?.() ?? 'slot_1';
     openSlotPickerModal({
       entries,
       activeSlot,
       getRoomName: activeBinding?.getRoomName,
-      onSelectKey: (key: string) => (activeBinding ? activeBinding.loadByKey(key) : false),
+      onSelectKey: loadKeepingCurrent,
     });
   },
   closeSlotPicker: () => closeSlotPickerModal(),
