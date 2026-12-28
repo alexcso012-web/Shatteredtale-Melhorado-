@@ -372,6 +372,8 @@ export interface DirectorState {
   pendingWorldCues: string[];
   /** V7.0.1: Single-source-of-truth active character ownership registry */
   characterOwners: Record<string, CharacterInstanceRecord>;
+  /** V7.1: Characters currently owned exclusively by a live cinematic overlay (per roomId) */
+  overlayOwnedChars: Record<string, string[]>;
   stats: DirectorStats;
 }
 

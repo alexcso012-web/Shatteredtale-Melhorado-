@@ -11,6 +11,7 @@ import {
   computeFacingToward,
   computeHopOffset,
   easeOutCubic,
+  isOverlayOwned,
   lerp,
 } from './choreography';
 import type { ActorState, Dir, DirectorState, EmoteKind, SurpriseKind } from './types';
@@ -906,8 +907,17 @@ export function drawTorielRescueScene(ctx: Ctx, progress: number, t: number): bo
     drawDustPuff(ctx, fx + 12, fy, (p * 3) % 1, 1, '#ffcf70');
   }
 
-  // Flowey recoiling and tumbling left with panic dust!
-  if (p > 0.46) {
+  // V7.1: SINGLE continuous Flowey instance across the entire [0, 1] rescue sequence!
+  // Before impact: waits and recoils with shock as the fireball closes in (no gap, no duplicate).
+  // After impact: jolts backward and tumbles left with panic dust.
+  if (p <= 0.46) {
+    const startled = p > 0.28;
+    const shakeX = startled ? Math.round(Math.sin(t * 72) * 1.4) : 0;
+    vis.drawFlowey(ctx, 138 + shakeX, 88, t * (startled ? 4 : 1.5), startled ? 'hesitant' : 'wicked');
+    if (startled) {
+      drawEmoteBubble(ctx, 146, 80, '!', p - 0.28, t);
+    }
+  } else {
     const flT = (p - 0.46) / 0.54;
     const flX = Math.round(138 - easeOutCubic(flT) * 145);
     const flHop = Math.round(computeHopOffset(Math.min(1, flT * 1.4), 12));
@@ -1100,6 +1110,8 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
     .sort((a, b) => a.y - b.y);
   const drawnCharIds = new Set<string>();
   for (const a of roomActors) {
+    // V7.1: Never draw a Director actor while a live cinematic overlay owns that character
+    if (isOverlayOwned(state, a.characterId || a.sprite, roomId)) continue;
     if (!a.allowDuplicate) {
       const charKey = a.characterId || a.sprite;
       if (drawnCharIds.has(charKey)) continue;
@@ -1278,6 +1290,7 @@ export function hasActiveActorForObject(
   if (obj.id && state.suppressNpcIds[obj.id]) return true;
   const charKey = NPC_SPRITE_TO_CHAR[obj.sprite];
   if (!charKey) return false;
+  if (isOverlayOwned(state, charKey, roomId)) return true;
   for (const a of state.actors) {
     if (a.done || a.renderState === 'released') continue;
     if (roomId && a.roomId !== roomId) continue;

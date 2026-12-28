@@ -29,6 +29,7 @@ const V56_ENTRY = path.join(ROOT, 'src/epilogueV56/index.ts');
 const BLUE_V59_ENTRY = path.join(ROOT, 'src/blueGenocideV59/index.ts');
 const EVO_V60_ENTRY = path.join(ROOT, 'src/evolutionV60/index.ts');
 const EVO_V70_ENTRY = path.join(ROOT, 'src/evolutionV70/index.ts');
+const SAVE_V703_ENTRY = path.join(ROOT, 'src/saveRecovery/index.ts');
 
 function replaceOnce(src, target, replacement, label) {
   const parts = src.split(target);
@@ -52,7 +53,7 @@ async function main() {
   }
 
   // 1. Bundle visual, scene director, battle FX, puzzles/chases, death, secret cat, charm, Omega Flowey, timeline, Chara & world expansion engines into compact IIFEs
-  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result, v55Result, v56Result, blueV59Result, evoV60Result, evoV70Result] = await Promise.all([
+  const [result, directorResult, battleFxResult, puzzlesResult, deathResult, secretCatResult, charmResult, omegaResult, timelineResult, charaResult, worldResult, v51Result, asgoreResult, v53Result, v55Result, v56Result, blueV59Result, evoV60Result, evoV70Result, saveV703Result] = await Promise.all([
     esbuild.build({
       entryPoints: [VISUALS_ENTRY],
       bundle: true,
@@ -224,6 +225,15 @@ async function main() {
       minify: true,
       write: false,
     }),
+    esbuild.build({
+      entryPoints: [SAVE_V703_ENTRY],
+      bundle: true,
+      format: 'iife',
+      platform: 'browser',
+      target: 'es2020',
+      minify: true,
+      write: false,
+    }),
   ]);
   const visualsBundle = result.outputFiles[0].text;
   const directorBundle = directorResult.outputFiles[0].text;
@@ -244,6 +254,7 @@ async function main() {
   const blueV59Bundle = blueV59Result.outputFiles[0].text;
   const evoV60Bundle = evoV60Result.outputFiles[0].text;
   const evoV70Bundle = evoV70Result.outputFiles[0].text;
+  const saveV703Bundle = saveV703Result.outputFiles[0].text;
 
   // 2. Read untouched original V4.2 HTML
   let html = fs.readFileSync(SRC_HTML, 'utf8');
@@ -258,6 +269,45 @@ async function main() {
   }
   body {
     background: radial-gradient(circle at 50% 35%, #160c24 0%, #07050c 72%);
+  }
+  .st-ending-overlay {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .st-ending-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(250, 204, 21, 0.55) rgba(255, 255, 255, 0.06);
+  }
+  @media (max-height: 300px) {
+    .st-ending-overlay {
+      align-items: flex-start !important;
+      padding: 4px !important;
+    }
+    .st-ending-card {
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    .st-ending-scroll {
+      overflow: visible !important;
+      padding: 8px !important;
+    }
+    .st-ending-actions {
+      position: sticky;
+      bottom: 0;
+      padding: 6px !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      gap: 4px !important;
+    }
+    .st-ending-btn {
+      width: auto !important;
+      min-height: 32px !important;
+      padding: 4px 8px !important;
+      font-size: 10px !important;
+    }
   }
 </style>`;
   html = replaceOnce(html, '</head>', `${extraCss}\n</head>`, '</head>');
@@ -302,9 +352,10 @@ async function main() {
   const safeBlueV59 = blueV59Bundle.replace(/<\/script>/gi, '<\\/script>');
   const safeEvoV60 = evoV60Bundle.replace(/<\/script>/gi, '<\\/script>');
   const safeEvoV70 = evoV70Bundle.replace(/<\/script>/gi, '<\\/script>');
+  const safeSaveV703 = saveV703Bundle.replace(/<\/script>/gi, '<\\/script>');
   html =
     html.slice(0, gameScriptIdx) +
-    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n<script id="st-v55-engine">${safeV55}</script>\n<script id="st-v56-engine">${safeV56}</script>\n<script id="st-blue-v59-engine">${safeBlueV59}</script>\n<script id="st-evolution-v60-engine">${safeEvoV60}</script>\n<script id="st-evolution-v70-engine">${safeEvoV70}</script>\n` +
+    `<script id="st-visual-engine">${safeBundle}</script>\n<script id="st-director-engine">${safeDirector}</script>\n<script id="st-battle-fx-engine">${safeBattleFx}</script>\n<script id="st-puzzles-engine">${safePuzzles}</script>\n<script id="st-death-engine">${safeDeath}</script>\n<script id="st-secret-cat-engine">${safeSecretCat}</script>\n<script id="st-charm-engine">${safeCharm}</script>\n<script id="st-omega-flowey-engine">${safeOmega}</script>\n<script id="st-timeline-engine">${safeTimeline}</script>\n<script id="st-chara-engine">${safeChara}</script>\n<script id="st-world-engine">${safeWorld}</script>\n<script id="st-v51-engine">${safeV51}</script>\n<script id="st-asgore-engine">${safeAsgore}</script>\n<script id="st-v53-engine">${safeV53}</script>\n<script id="st-v55-engine">${safeV55}</script>\n<script id="st-v56-engine">${safeV56}</script>\n<script id="st-blue-v59-engine">${safeBlueV59}</script>\n<script id="st-evolution-v60-engine">${safeEvoV60}</script>\n<script id="st-evolution-v70-engine">${safeEvoV70}</script>\n<script id="st-save-recovery-v703">${safeSaveV703}</script>\n` +
     html.slice(gameScriptIdx);
 
   // 7. Surgical hooks into ONLY visual draw functions
@@ -1307,7 +1358,7 @@ async function main() {
   html = replaceOnce(
     html,
     `startNewGame(e=!1){w.unlock(),this.stats=Xr(),`,
-    `startNewGame(e=!1){w.unlock(),!e&&window.__ST_TIMELINE__&&(()=>{let _f=this.flags||{},_st=this.stats||{},_pt=this.playTimeSeconds||0,_inMem=this.mode==="chapter_end"||_f.floweyMet||(_f.killsCount??0)>0||(_f.sparesCount??0)>0||_pt>15;if(!_inMem){let _sv=Ri(this.activeSlot)||Zr();if(_sv&&_sv.flags){_f={...Qa(),..._sv.flags},_st=_sv.stats||_st,_pt=_sv.playTimeSeconds||_pt}}if((this.mode==="chapter_end"||_f.act5Completed)&&(_f.act5Completed||_f.genocideCompleted||_f.barrierBroken||_f.omegaFloweyDefeated)){let _r=_f.genocideCompleted?"genocide":_f.barrierBroken||_f.act5Route==="true_pacifist"?"true_pacifist":"neutral";window.__ST_TIMELINE__.performRouteCompletionReset(_f,_st,_pt,_r)}else if(_f.floweyMet||(_f.killsCount??0)>0||(_f.sparesCount??0)>0||_pt>15){window.__ST_TIMELINE__.performManualReset(_f,_st,_pt)}})(),window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll(),window.__ST_V56__&&window.__ST_V56__.reset(),window.__ST_V55__&&window.__ST_V55__.reset(),window.__ST_DEATH__&&window.__ST_DEATH__.clear(),window.__ST_PUZZLES__&&window.__ST_PUZZLES__.stopChase(),this.cutscene=null,this.storyEncounter=null,this.wfBoat=null,this.wfSnailRace=null,this.wfUhPrecision=null,this.wfUhCooking=null,this.wfUhTeam=null,this.hlArtCanvas=null,this.hlDateTea=null,this.hlDatePasta=null,this.hlDateMettaton=null,this.fadeDir="none",this.fadeAlpha=0,this.pendingTransition=null,this.surpriseOverlayTimer=0,this.surpriseOverlayKind="none",this.touchHeld&&this.touchHeld.clear(),this._charaPendingRoomCheck=!1,this._lastCharaFx="none",this.stats=Xr(),`,
+    `startNewGame(e=!1){w.unlock(),!e&&window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.backupBeforeReset(this.activeSlot),!e&&window.__ST_TIMELINE__&&(()=>{let _f=this.flags||{},_st=this.stats||{},_pt=this.playTimeSeconds||0,_inMem=this.mode==="chapter_end"||_f.floweyMet||(_f.killsCount??0)>0||(_f.sparesCount??0)>0||_pt>15;if(!_inMem){let _sv=Ri(this.activeSlot)||Zr();if(_sv&&_sv.flags){_f={...Qa(),..._sv.flags},_st=_sv.stats||_st,_pt=_sv.playTimeSeconds||_pt}}if((this.mode==="chapter_end"||_f.act5Completed)&&(_f.act5Completed||_f.genocideCompleted||_f.barrierBroken||_f.omegaFloweyDefeated)){let _r=_f.genocideCompleted?"genocide":_f.barrierBroken||_f.act5Route==="true_pacifist"?"true_pacifist":"neutral";window.__ST_TIMELINE__.performRouteCompletionReset(_f,_st,_pt,_r)}else if(_f.floweyMet||(_f.killsCount??0)>0||(_f.sparesCount??0)>0||_pt>15){window.__ST_TIMELINE__.performManualReset(_f,_st,_pt)}})(),window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.clearAll(),window.__ST_V56__&&window.__ST_V56__.reset(),window.__ST_V55__&&window.__ST_V55__.reset(),window.__ST_DEATH__&&window.__ST_DEATH__.clear(),window.__ST_PUZZLES__&&window.__ST_PUZZLES__.stopChase(),this.cutscene=null,this.storyEncounter=null,this.wfBoat=null,this.wfSnailRace=null,this.wfUhPrecision=null,this.wfUhCooking=null,this.wfUhTeam=null,this.hlArtCanvas=null,this.hlDateTea=null,this.hlDatePasta=null,this.hlDateMettaton=null,this.fadeDir="none",this.fadeAlpha=0,this.pendingTransition=null,this.surpriseOverlayTimer=0,this.surpriseOverlayKind="none",this.touchHeld&&this.touchHeld.clear(),this._charaPendingRoomCheck=!1,this._lastCharaFx="none",this.stats=Xr(),`,
     'timeline route-completion & manual reset hook in startNewGame',
   );
 
@@ -2276,12 +2327,317 @@ async function main() {
     'v701 clear STDirector + v70 echo value reroll on startNewGame',
   );
 
+  // 30. V7.0.3 — Save Recovery, Throne Room Checkpoint Protection & Responsive Ending Screen
+  // 30a. Sync backup & throne_room checkpoint whenever saveNow() persists a valid save
+  html = replaceOnce(
+    html,
+    `Zh(this.activeSlot,e)}persistUndyneRetryFlag(e){`,
+    `Zh(this.activeSlot,e),window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.onSavePersisted(e)}persistUndyneRetryFlag(e){`,
+    'v703 backup & throne_room checkpoint sync on saveNow()',
+  );
+
+  // 30b. Keep eb() legacy mirror writes in sync with backup (non-destructive to other slots)
+  html = replaceOnce(
+    html,
+    `function eb(a){typeof window>"u"||!window.localStorage||window.localStorage.setItem(Yr,A3(a))}`,
+    `function eb(a){typeof window>"u"||!window.localStorage||(window.localStorage.setItem(Yr,A3(a)),window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.onSavePersisted(a))}`,
+    'v703 backup sync on eb()',
+  );
+
+  // 30c. Fix hasSave/saveSummary desync between Zr() (legacy mirror) and Ri(this.activeSlot) + backups
+  html = replaceOnce(
+    html,
+    `getSnapshot(){let e=Zr(),t=e?Ph(e.stats,{...Qa(),...e.flags}):null,`,
+    `getSnapshot(){let e=Ri(this.activeSlot)||Zr()||(window.__ST_SAVE_V703__?window.__ST_SAVE_V703__.findBestSave(this.activeSlot)?.save??null:null),t=e?Ph(e.stats,{...Qa(),...e.flags}):null,`,
+    'v703 unified hasSave/saveSummary lookup in getSnapshot()',
+  );
+
+  // 30d. Recover valid checkpoint non-destructively when continueGame() finds missing/corrupted active slot
+  html = replaceOnce(
+    html,
+    `continueGame(){let e=Ri(this.activeSlot);return e?(w.unlock(),this.loadFromSave(e),this.emitSnapshot(),!0):!1}`,
+    `continueGame(){let e=Ri(this.activeSlot);if(!e&&window.__ST_SAVE_V703__){let _rec=window.__ST_SAVE_V703__.findBestSave(this.activeSlot);_rec&&_rec.save&&(e={..._rec.save,slotId:_rec.save.slotId??this.activeSlot,memory:jh(_rec.save,_rec.save.slotId??this.activeSlot),version:fn})}return e?(w.unlock(),this.loadFromSave(e),this.emitSnapshot(),!0):!1}`,
+    'v703 non-destructive checkpoint fallback in continueGame()',
+  );
+
+  // 30e. Do not swallow Arrow/Space scroll keys while the ending screen (chapter_end) is open
+  html = replaceOnce(
+    html,
+    `let T=document.body.dataset.mode;if((["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","Tab"].includes(S.code)||T!=="title"&&(S.code==="Enter"||S.code==="Backspace"))&&S.preventDefault(),`,
+    `let T=document.body.dataset.mode;if(T==="chapter_end")return;if((["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","Tab"].includes(S.code)||T!=="title"&&(S.code==="Enter"||S.code==="Backspace"))&&S.preventDefault(),`,
+    'v703 allow native scrolling keys inside chapter_end dialog',
+  );
+
+  // 30f. Responsive, viewport-capped, vertically scrollable chapter_end overlay with fixed action bar
+  html = replaceOnce(
+    html,
+    `return(0,j.jsx)("div",{className:"fixed inset-0 z-30 flex items-center justify-center bg-[#08060c] px-4",role:"dialog","aria-modal":"true","aria-label":f?"Shatteredtale Conclu\\xEDdo":p?"Ato 4 Conclu\\xEDdo":m?"Ato 3 Conclu\\xEDdo":h?"Ato 2 Conclu\\xEDdo":"Cap\\xEDtulo 1 Conclu\\xEDdo",children:(0,j.jsxs)("div",{className:\`w-full max-w-lg border-2 p-7 text-center \${f?g==="true_pacifist"?"border-yellow-400/80 bg-[#14101f]":g==="genocide"?"border-red-600/80 bg-[#12060a]":"border-cyan-400/80 bg-[#0b131f]":"border-cyan-400/80 bg-[#0b131f]"}\`,children:[`,
+    `return(0,j.jsx)("div",{className:"st-ending-overlay fixed inset-0 z-30 flex items-center justify-center overflow-y-auto overscroll-contain bg-[#08060c] p-2 sm:p-4",role:"dialog","aria-modal":"true","aria-label":f?"Shatteredtale Conclu\\xEDdo":p?"Ato 4 Conclu\\xEDdo":m?"Ato 3 Conclu\\xEDdo":h?"Ato 2 Conclu\\xEDdo":"Cap\\xEDtulo 1 Conclu\\xEDdo",onWheel:e=>e.stopPropagation(),onTouchStart:e=>e.stopPropagation(),onTouchMove:e=>e.stopPropagation(),onPointerDown:e=>e.stopPropagation(),onKeyDown:e=>e.stopPropagation(),children:(0,j.jsxs)("div",{className:\`st-ending-card my-auto flex max-h-[calc(100dvh-16px)] w-full max-w-lg flex-col overflow-hidden border-2 text-center sm:max-h-[calc(100dvh-32px)] \${f?g==="true_pacifist"?"border-yellow-400/80 bg-[#14101f]":g==="genocide"?"border-red-600/80 bg-[#12060a]":"border-cyan-400/80 bg-[#0b131f]":"border-cyan-400/80 bg-[#0b131f]"}\`,children:[(0,j.jsxs)("div",{className:"st-ending-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6",style:{WebkitOverflowScrolling:"touch",touchAction:"pan-y"},children:[`,
+    'v703 responsive scrollable chapter_end outer + content container',
+  );
+  html = replaceOnce(
+    html,
+    `:_3(l.playTimeSeconds)})]})]}),(0,j.jsxs)("div",{className:"mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center",children:[a.hasSave&&(0,j.jsx)("button",{type:"button","data-start":"true",onClick:d,className:"cursor-pointer border-2 border-yellow-400 bg-[#170f21] px-4 py-2.5 font-pixel text-xs text-yellow-300 hover:bg-yellow-400/15",children:"Carregar \\xDAltimo Save"}),(0,j.jsx)("button",{type:"button",onClick:u,className:"cursor-pointer border border-purple-400 bg-[#140d1f] px-4 py-2.5 font-pixel text-xs text-purple-200 hover:bg-purple-400/15",children:"Jogar Novamente"}),(0,j.jsx)("button",{type:"button",onClick:s,className:"cursor-pointer border border-stone-600 bg-[#120c1a] px-4 py-2.5 font-pixel text-xs text-stone-300 hover:border-white",children:"T\\xEDtulo"})]})]})})`,
+    `:_3(l.playTimeSeconds)})]})]})]}),(0,j.jsxs)("div",{className:"st-ending-actions shrink-0 border-t border-white/15 bg-black/40 p-2.5 sm:p-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3",children:[a.hasSave&&(0,j.jsx)("button",{type:"button","data-start":"true",onClick:d,className:"st-ending-btn min-h-[40px] w-full cursor-pointer border-2 border-yellow-400 bg-[#170f21] px-3 py-2 font-pixel text-[11px] text-yellow-300 hover:bg-yellow-400/15 sm:w-auto sm:px-4 sm:py-2.5 sm:text-xs",children:"Carregar \\xDAltimo Save"}),(0,j.jsx)("button",{type:"button",onClick:u,className:"st-ending-btn min-h-[40px] w-full cursor-pointer border border-purple-400 bg-[#140d1f] px-3 py-2 font-pixel text-[11px] text-purple-200 hover:bg-purple-400/15 sm:w-auto sm:px-4 sm:py-2.5 sm:text-xs",children:"Jogar Novamente"}),(0,j.jsx)("button",{type:"button",onClick:s,className:"st-ending-btn min-h-[40px] w-full cursor-pointer border border-stone-600 bg-[#120c1a] px-3 py-2 font-pixel text-[11px] text-stone-300 hover:border-white sm:w-auto sm:px-4 sm:py-2.5 sm:text-xs",children:"T\\xEDtulo"})]})]})})`,
+    'v703 fixed touch-friendly chapter_end action bar',
+  );
+
+  // 30g. Add non-destructive loadSaveByKey(key) method on game engine for the Slots / Recuperar Save picker
+  html = replaceOnce(
+    html,
+    `getActiveSaveSlotId(){return this.activeSlot}`,
+    `loadSaveByKey(e){if(!window.__ST_SAVE_V703__)return!1;let _s=window.__ST_SAVE_V703__.loadFromKey(e);if(!_s)return!1;let _sl=e.endsWith("_slot_1")?"slot_1":e.endsWith("_slot_2")?"slot_2":e.endsWith("_slot_3")?"slot_3":(_s.slotId==="slot_1"||_s.slotId==="slot_2"||_s.slotId==="slot_3"?_s.slotId:this.activeSlot),_hyd={..._s,slotId:_sl,memory:jh(_s,_sl),version:fn};return w.unlock(),this.activeSlot=_sl,Xh(_sl),this.loadFromSave(_hyd),this.emitSnapshot(),!0}getActiveSaveSlotId(){return this.activeSlot}`,
+    'v703 loadSaveByKey() method on engine',
+  );
+
+  // 30h. Bind window.__ST_SAVE_V703__ to active engine instance and guard global keydown while modal is open
+  html = replaceOnce(
+    html,
+    `let h=new zd(S=>{o(S)});e.current=h,`,
+    `let h=new zd(S=>{o(S)});e.current=h,window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.bindEngine({getActiveSlot:()=>h.getActiveSaveSlotId(),loadByKey:k=>{let _ok=h.loadSaveByKey(k);return _ok&&a.current?.focus(),_ok},getRoomName:id=>h.rooms?.[id]?.name}),`,
+    'v703 bindEngine on boot',
+  );
+  html = replaceOnce(
+    html,
+    `let T=document.body.dataset.mode;if(T==="chapter_end")return;`,
+    `if(document.getElementById("st-slot-picker-modal"))return;let T=document.body.dataset.mode;if(T==="chapter_end")return;`,
+    'v703 pause global keydown while slot picker modal is open',
+  );
+
+  // 30i. Visible "Slots / Recuperar Save" button in Pause Menu
+  html = replaceOnce(
+    html,
+    `c&&(0,j.jsx)("button",{type:"button",onClick:c,className:"cursor-pointer border border-cyan-500/40 bg-[#0d1420] px-4 py-2 text-[11px] text-cyan-300 hover:border-cyan-300",children:"Mem\\xF3ria Narrativa (Dev)"}),`,
+    `(typeof window<"u"&&window.__ST_SAVE_V703__)&&(0,j.jsx)("button",{type:"button",onClick:()=>window.__ST_SAVE_V703__.openSlotPicker(),className:"cursor-pointer border border-yellow-400/80 bg-[#1a1226] px-4 py-2.5 text-xs font-pixel text-yellow-300 hover:bg-yellow-400/15",children:"Slots / Recuperar Save"}),c&&(0,j.jsx)("button",{type:"button",onClick:c,className:"cursor-pointer border border-cyan-500/40 bg-[#0d1420] px-4 py-2 text-[11px] text-cyan-300 hover:border-cyan-300",children:"Mem\\xF3ria Narrativa (Dev)"}),`,
+    'v703 Slots / Recuperar Save button in Pause Menu',
+  );
+
+  // 30j. Visible "Slots / Saves" button on Title Screen (both hasSave and !hasSave branches!)
+  html = replaceOnce(
+    html,
+    `onClick:()=>setCfgOpen(v=>!v),className:"min-w-[152px] cursor-pointer border-2 border-stone-500 bg-[#120c1a]/90 px-4 py-2.5 font-pixel text-xs text-stone-200 transition-colors hover:border-cyan-300 hover:text-cyan-200 whitespace-nowrap",children:"Configura\\xE7\\xF5es"})`,
+    `onClick:()=>setCfgOpen(v=>!v),className:"min-w-[152px] cursor-pointer border-2 border-stone-500 bg-[#120c1a]/90 px-4 py-2.5 font-pixel text-xs text-stone-200 transition-colors hover:border-cyan-300 hover:text-cyan-200 whitespace-nowrap",children:"Configura\\xE7\\xF5es"}),(0,ee.jsx)("button",{type:"button",onClick:()=>window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.openSlotPicker(),className:"min-w-[152px] cursor-pointer border-2 border-yellow-400/80 bg-[#1a1226]/90 px-4 py-2.5 font-pixel text-xs text-yellow-300 transition-colors hover:bg-yellow-400/15 whitespace-nowrap",children:"Slots / Saves"})`,
+    'v703 Slots / Saves button on Title Screen (hasSave branch)',
+  );
+  html = replaceOnce(
+    html,
+    `onClick:()=>setCfgOpen(v=>!v),className:"min-w-[152px] cursor-pointer border-2 border-stone-500 bg-[#120c1a]/90 px-4 py-3 font-pixel text-xs text-stone-200 transition-colors hover:border-cyan-300 hover:text-cyan-200 whitespace-nowrap",children:"Configura\\xE7\\xF5es"})`,
+    `onClick:()=>setCfgOpen(v=>!v),className:"min-w-[152px] cursor-pointer border-2 border-stone-500 bg-[#120c1a]/90 px-4 py-3 font-pixel text-xs text-stone-200 transition-colors hover:border-cyan-300 hover:text-cyan-200 whitespace-nowrap",children:"Configura\\xE7\\xF5es"}),(0,ee.jsx)("button",{type:"button",onClick:()=>window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.openSlotPicker(),className:"min-w-[152px] cursor-pointer border-2 border-yellow-400/80 bg-[#1a1226]/90 px-4 py-3 font-pixel text-xs text-yellow-300 transition-colors hover:bg-yellow-400/15 whitespace-nowrap",children:"Slots / Saves"})`,
+    'v703 Slots / Saves button on Title Screen (!hasSave branch)',
+  );
+
+  // 31. V7.1 — Integridade Definitiva de Saves, Desduplicação Flowey/Director & Polimento Mobile/Áudio
+  // 31a. Route Zh(slotId, save) through verified write + pre-backup + silent-downgrade guard
+  html = replaceOnce(
+    html,
+    `function Zh(a,e){let t=Zu();if(!t)return;let o={...e,version:fn,slotId:a},n=JSON.stringify(o);t.setItem(db(a),n),a===Yh()&&t.setItem(Yr,n)}`,
+    `function Zh(a,e){let t=Zu();if(!t)return;let o={...e,version:fn,slotId:a};if(window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.guardAutoSave){window.__ST_SAVE_V703__.guardAutoSave(a,o,db(a));return}try{let n=JSON.stringify(o);t.setItem(db(a),n),a===Yh()&&t.setItem(Yr,n)}catch{}}`,
+    'v71 guarded write + silent-downgrade block in Zh()',
+  );
+
+  // 31b. Route eb(save) legacy mirror writes through verified write + silent-downgrade guard
+  html = replaceOnce(
+    html,
+    `function eb(a){typeof window>"u"||!window.localStorage||(window.localStorage.setItem(Yr,A3(a)),window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.onSavePersisted(a))}`,
+    `function eb(a){if(typeof window>"u"||!window.localStorage)return;if(window.__ST_SAVE_V703__&&window.__ST_SAVE_V703__.guardAutoSave){window.__ST_SAVE_V703__.guardAutoSave(Yh(),a,Yr);return}try{window.localStorage.setItem(Yr,A3(a))}catch{}}`,
+    'v71 guarded write + silent-downgrade block in eb()',
+  );
+
+  // 31c. On reveal_toriel_rescue, release any lingering Flowey actor & claim exclusive overlay ownership
+  html = replaceOnce(
+    html,
+    `case"reveal_toriel_rescue":this.floweyPostBattleHidden=!0,this.torielFireballTimer=1.05,w.playAttackSlash();break;`,
+    `case"reveal_toriel_rescue":this.floweyPostBattleHidden=!0,this.torielFireballTimer=1.05,window.__ST_DIRECTOR__&&(window.__ST_DIRECTOR__.releaseCharacter&&window.__ST_DIRECTOR__.releaseCharacter("flowey",this.roomId,"flowey_npc"),window.__ST_DIRECTOR__.setOverlayOwnedChars&&window.__ST_DIRECTOR__.setOverlayOwnedChars(this.roomId,["flowey","toriel"])),w.playAttackSlash();break;`,
+    'v71 release Flowey actor & claim overlay ownership on reveal_toriel_rescue',
+  );
+
+  // 31d. Release overlay ownership cleanly when torielFireballTimer completes
+  html = replaceOnce(
+    html,
+    `this.torielFireballTimer>0&&(this.torielFireballTimer=Math.max(0,this.torielFireballTimer-e)),`,
+    `this.torielFireballTimer>0&&(this.torielFireballTimer=Math.max(0,this.torielFireballTimer-e),this.torielFireballTimer===0&&window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.setOverlayOwnedChars&&window.__ST_DIRECTOR__.setOverlayOwnedChars(this.roomId,[])),`,
+    'v71 release overlay ownership when torielFireballTimer ends',
+  );
+
+  // 31e. Suppress static flowey_npc in renderOverworld() while Toriel rescue fireball overlay runs
+  html = replaceOnce(
+    html,
+    `this.surpriseOverlayTimer>0&&this.surpriseOverlayKind==="brothers_bridge"&&(l.id==="blue_bridge_npc"||l.id==="zack_bridge_npc")`,
+    `(this.torielFireballTimer>0&&l.sprite==="flowey")||(this.surpriseOverlayTimer>0&&this.surpriseOverlayKind==="brothers_bridge"&&(l.id==="blue_bridge_npc"||l.id==="zack_bridge_npc"))`,
+    'v71 suppress static flowey_npc during toriel rescue fireball overlay',
+  );
+
+  // 31f. Suppress hardcoded Flowey draw during torielFireballTimer
+  html = replaceOnce(
+    html,
+    `this.roomId==="ruins_flowey"&&this.mode==="dialogue"&&this.activeDialogueEventId==="flowey_after_tutorial_rescue"&&!this.floweyPostBattleHidden&&!this.flags.torielMet`,
+    `this.roomId==="ruins_flowey"&&this.mode==="dialogue"&&this.activeDialogueEventId==="flowey_after_tutorial_rescue"&&!this.floweyPostBattleHidden&&!this.flags.torielMet&&this.torielFireballTimer<=0`,
+    'v71 suppress hardcoded Flowey draw during toriel rescue fireball overlay',
+  );
+
+  // 31g. Guard hlBlueWalkActive Grillby draw against active STDirector Blue actor duplication
+  html = replaceOnce(
+    html,
+    `if(this.flags.hlBlueWalkActive&&this.roomId==="snowdin_grillbys"&&sp(e,this.hlBlueWalkX+8,this.hlBlueWalkY+18,this.hlBlueWalkFacing,this.hlBlueWalkPhase,this.totalTime),`,
+    `if(this.flags.hlBlueWalkActive&&this.roomId==="snowdin_grillbys"&&!(window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.hasActiveActor&&window.__ST_DIRECTOR__.hasActiveActor("blue",this.roomId))&&sp(e,this.hlBlueWalkX+8,this.hlBlueWalkY+18,this.hlBlueWalkFacing,this.hlBlueWalkPhase,this.totalTime),`,
+    'v71 deduplicate hlBlueWalkActive Blue sprite against STDirector',
+  );
+
+  // 31h. End active directed scene when entering any battle so holdOnEnd actors never linger behind battles
+  html = replaceOnce(
+    html,
+    `startBattle(e,t){let o=br[e];this.mode="battle",`,
+    `startBattle(e,t){window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.onSceneEnd&&window.__ST_DIRECTOR__.onSceneEnd();let o=br[e];this.mode="battle",`,
+    'v71 end directed scene on startBattle',
+  );
+
+  // 31i. Reset torielFireballTimer on startNewGame & returnToTitle, and clear dialogue audio track on returnToTitle
+  html = replaceOnce(
+    html,
+    `this.floweyPostBattleHidden=!1,this.alertFlashTimer=0,this.pendingEncounterEnemy=null,this.heldKeys.clear()`,
+    `this.floweyPostBattleHidden=!1,this.torielFireballTimer=0,this.alertFlashTimer=0,this.pendingEncounterEnemy=null,this.heldKeys.clear()`,
+    'v71 reset torielFireballTimer in startNewGame',
+  );
+  html = replaceOnce(
+    html,
+    `returnToTitle(){window.__ST_EVO_V60__&&window.__ST_EVO_V60__.reset();`,
+    `returnToTitle(){try{w.clearSceneTrack("dialogue")}catch{}this.torielFireballTimer=0;this.floweyPostBattleHidden=!1;window.__ST_EVO_V60__&&window.__ST_EVO_V60__.reset();`,
+    'v71 clean dialogue audio track & timers on returnToTitle',
+  );
+
+  // 31j. Clear Reset vs Continue vs Slots labeling + narrow mobile button wrapping + V7.1 title
+  html = replaceOnce(
+    html,
+    `children:"Reset"})`,
+    `title:"Cria backup autom\\xE1tico antes de iniciar um novo jogo",children:"Novo Jogo (Reset)"})`,
+    'v71 clarify Novo Jogo (Reset) button copy & backup tooltip',
+  );
+  html = replaceOnce(
+    html,
+    `<title>Shatteredtale V7.0 — Evolução Profunda</title>`,
+    `<title>Shatteredtale V7.1 — Integridade e Polimento</title>`,
+    'v71 document title',
+  );
+
+  // 32. V7.1.1 — Correção do Encontro Blue Natsuki × Undyne (Terraço Estrelado MTT)
+  // 32a. Remove chicken-and-egg lock on blueUndyneBond/alphysDateRecruited inside dn(a)
+  //      so any 0-kill Pacifist player who spared Undyne (and didn't kill Zack/Toriel/RG/Muffet)
+  //      can recruit Alphys as matchmaker and play the canonical Blue Natsuki × Undyne date.
+  html = replaceOnce(
+    html,
+    `function dn(a){return a.killsCount>0||a.undyneOutcome!=="spared"||a.zackOutcome==="killed"||a.torielOutcome==="killed"||a.rgOutcome==="killed"||a.muffetOutcome==="killed"?!1:a.blueUndyneBond>=1||a.alphysDateRecruited}`,
+    `function dn(a){return!(a.killsCount>0||a.undyneOutcome!=="spared"||a.zackOutcome==="killed"||a.torielOutcome==="killed"||a.rgOutcome==="killed"||a.muffetOutcome==="killed")}`,
+    'v711 unlock Blue × Undyne date in dn(a) without bond chicken-and-egg lock',
+  );
+
+  // 32b. Distinguish undyne_pending from kills/bond in Q8(a)
+  html = replaceOnce(
+    html,
+    `function Q8(a){return a.undyneOutcome==="killed"?"undyne":a.zackOutcome==="killed"?"zack":a.torielOutcome==="killed"?"toriel":a.killsCount>0||a.rgOutcome==="killed"||a.muffetOutcome==="killed"?"kills":"bond"}`,
+    `function Q8(a){return a.undyneOutcome==="killed"?"undyne":a.zackOutcome==="killed"?"zack":a.torielOutcome==="killed"?"toriel":a.killsCount>0||a.rgOutcome==="killed"||a.muffetOutcome==="killed"?"kills":a.undyneOutcome!=="spared"?"undyne_pending":"bond"}`,
+    'v711 return truthful cancellation reason in Q8(a)',
+  );
+
+  // 32c. Give distinct, truthful Alphys dialogue for every Q8(e) reason (NEVER blame kills when killsCount === 0)
+  html = replaceOnce(
+    html,
+    `case"talk_alphys_resort_date":{let n=dn(e);if(e.blueUndyneDateDone)return[{text:"* A-ai meu Deus, voc\\xEA viu o jeito que os dois olharam um pro outro l\\xE1 no terra\\xE7o?! E-eu juro que N\\xC3O anotei tudo em um caderno novo... talvez s\\xF3 alguns rascunhos!",speaker:"Alphys",portrait:"alphys_blush",voice:"alphys"}];if(!n){let r=Q8(e);return r==="undyne"?[{text:"* ...Eu fiquei esperando a liga\\xE7\\xE3o da Undyne desde Waterfall. Os sensores perderam o sinal dela l\\xE1 no pico.",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* Eu ia... eu tinha organizado at\\xE9 umas lanternas no terra\\xE7o caso o Blue aparecesse, sabe? Esquece. N\\xE3o tem clima para nada disso agora.",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]:r==="zack"?[{text:"* ...O Blue n\\xE3o atende nenhuma chamada desde Snowdin, e eu recebi relatos horr\\xEDveis sobre o Zack.",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* N\\xE3o existe encontro nenhum quando algu\\xE9m desapareceu daquele jeito. S\\xF3... siga para o CORE.",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]:[{text:"* A-ah, Frisk... eu cheguei a reservar o Terra\\xE7o Estrelado l\\xE1 em cima para tentar aproximar o Blue e a Undyne...",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* Mas com os relatos de monstros abatidos pelo caminho, os dois est\\xE3o tensos demais. O encontro foi cancelado \\u2014 o clima esfriou totalmente.",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]}return[{text:"* F-Frisk!! Que bom que voc\\xEA chegou no sagu\\xE3o sem ferir ningu\\xE9m! Eu... eu tomei uma decis\\xE3o corajosa!!",speaker:"Alphys",portrait:"alphys_excited",voice:"alphys"},{text:"* A Undyne vive treinando at\\xE9 cair, e o Blue finge que n\\xE3o liga pra nada, mas os dois passam o tempo todo preocupados um com o outro! S\\xF3 falta um empurr\\xE3ozinho!",speaker:"Alphys",portrait:"alphys_blush",voice:"alphys"},{text:"* Suba pela porta norte logo ali atr\\xE1s at\\xE9 o Terra\\xE7o Estrelado MTT! Me ajude a preparar os detalhes para esse encontro acontecer!",speaker:"Alphys",portrait:"alphys_excited",voice:"alphys",onCompleteAction:"recruit_alphys_for_date"}]}`,
+    `case"talk_alphys_resort_date":{let n=dn(e);if(e.blueUndyneDateDone)return[{text:"* A-ai meu Deus, voc\\xEA viu o jeito que os dois olharam um pro outro l\\xE1 no terra\\xE7o?! E-eu juro que N\\xC3O anotei tudo em um caderno novo... talvez s\\xF3 alguns rascunhos!",speaker:"Alphys",portrait:"alphys_blush",voice:"alphys"}];if(!n){let r=Q8(e);return r==="undyne"?[{text:"* ...Eu fiquei esperando a liga\\xE7\\xE3o da Undyne desde Waterfall. Os sensores perderam o sinal dela l\\xE1 no pico.",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* Eu ia... eu tinha organizado at\\xE9 umas lanternas no terra\\xE7o caso o Blue aparecesse, sabe? Esquece. N\\xE3o tem clima para nada disso agora.",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]:r==="zack"?[{text:"* ...O Blue n\\xE3o atende nenhuma chamada desde Snowdin, e eu recebi relatos horr\\xEDveis sobre o Zack.",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* N\\xE3o existe encontro nenhum quando algu\\xE9m desapareceu daquele jeito. S\\xF3... siga para o CORE.",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]:r==="toriel"?[{text:"* A-ah, Frisk... eu cheguei a reservar o Terra\\xE7o Estrelado l\\xE1 em cima para o Blue e a Undyne...",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* Mas o sil\\xEAncio vindo das Ru\\xEDnas deixou o Blue e eu muito abalados sobre o que aconteceu com a Toriel. N\\xE3o tem clima para o encontro agora.",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]:r==="undyne_pending"?[{text:"* A-ah, Frisk! Eu reservei o Terra\\xE7o Estrelado l\\xE1 em cima para tentar aproximar o Blue e a Undyne!",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* Mas a Undyne ainda est\\xE1 tensa desde Waterfall e n\\xE3o confirmou a paz com voc\\xEA! Se voc\\xEA conseguir se acertar com ela sem ferir ningu\\xE9m, o encontro acontece!",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]:r==="kills"?[{text:"* A-ah, Frisk... eu cheguei a reservar o Terra\\xE7o Estrelado l\\xE1 em cima para tentar aproximar o Blue e a Undyne...",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* Mas com os relatos de monstros abatidos pelo caminho, os dois est\\xE3o tensos demais. O encontro foi cancelado \\u2014 o clima esfriou totalmente.",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]:[{text:"* E-ei, Frisk! Eu ainda quero preparar o Terra\\xE7o Estrelado para o encontro do Blue e da Undyne!",speaker:"Alphys",portrait:"alphys_nervous",voice:"alphys"},{text:"* Fala com eles de novo e sobe pela porta norte logo ali atr\\xE1s quando quiser come\\xE7ar!",speaker:"Alphys",portrait:"alphys_shy",voice:"alphys"}]}return[{text:"* F-Frisk!! Que bom que voc\\xEA chegou no sagu\\xE3o sem ferir ningu\\xE9m! Eu... eu tomei uma decis\\xE3o corajosa!!",speaker:"Alphys",portrait:"alphys_excited",voice:"alphys"},{text:"* A Undyne vive treinando at\\xE9 cair, e o Blue finge que n\\xE3o liga pra nada, mas os dois passam o tempo todo preocupados um com o outro! S\\xF3 falta um empurr\\xE3ozinho!",speaker:"Alphys",portrait:"alphys_blush",voice:"alphys"},{text:"* Suba pela porta norte logo ali atr\\xE1s at\\xE9 o Terra\\xE7o Estrelado MTT! Me ajude a preparar os detalhes para esse encontro acontecer!",speaker:"Alphys",portrait:"alphys_excited",voice:"alphys",onCompleteAction:"recruit_alphys_for_date"}]}`,
+    'v711 truthful dialogue branches for every Q8(e) reason in talk_alphys_resort_date',
+  );
+
+  // 32d. Refresh room objects immediately upon recruiting Alphys for the Blue × Undyne date
+  //      and clear leftover dialogue state when launching the selected date minigame.
+  html = replaceOnce(
+    html,
+    `case"recruit_alphys_for_date":this.flags.alphysDateRecruited=!0,this.flags.blueUndyneBond=Math.max(this.flags.blueUndyneBond,1);break;`,
+    `case"recruit_alphys_for_date":this.flags.alphysDateRecruited=!0,this.flags.blueUndyneBond=Math.max(this.flags.blueUndyneBond,1),this.rooms=M(this.flags);break;`,
+    'v711 refresh rooms on recruit_alphys_for_date',
+  );
+  html = replaceOnce(
+    html,
+    `case"hl_date_launch_selected_mg":this.mode="overworld",this.flags.datePrepActivity==="spaghetti"?this.hlDatePasta=Sf():this.flags.datePrepActivity==="mettaton"?this.hlDateMettaton=Af():this.hlDateTea=kf();break;`,
+    `case"hl_date_launch_selected_mg":this.dialogueQueue=[],this.activeDialogueEventId="",w.clearSceneTrack("dialogue"),this.mode="overworld",this.flags.datePrepActivity==="spaghetti"?this.hlDatePasta=Sf():this.flags.datePrepActivity==="mettaton"?this.hlDateMettaton=Af():this.hlDateTea=kf(),this.emitSnapshot();break;`,
+    'v711 clear dialogue track/queue cleanly when launching date minigame',
+  );
+
+  html = replaceOnce(
+    html,
+    `<title>Shatteredtale V7.1 — Integridade e Polimento</title>`,
+    `<title>Shatteredtale V7.1.2 — Correção Abate Asgore e Pacifista</title>`,
+    'v712 document title',
+  );
+
+  // 33. V7.1.2 — Correção definitiva do falso "abate" na luta contra Asgore (Rota Neutra -> Pacifista Verdadeira)
+  //     Root cause: Asgore destroys the MERCY button in Neutral, forcing HP -> 0 -> resolveBattleVictory("killed"),
+  //     which only excluded "dummy" and "napstablook". That falsely bumped killsCount 0 -> 1, logged "asgore_boss"
+  //     in killedLog/enemyEncounters, flipped friskUndyneTrust to "betrayed", made Ph() add +12 fake XP (LV 1 -> 2),
+  //     locked True Lab / Blue × Undyne date, and made Flowey claim the player killed someone!
+  // 33a. Exclude scripted Neutral finale battles from Ci()/ib()/recordEnemyEncounter() kill counters
+  html = replaceOnce(
+    html,
+    `ju=new Set(["dummy","napstablook","flowey_tutorial","amalgamate_endogeny"])`,
+    `ju=new Set(["dummy","napstablook","flowey_tutorial","amalgamate_endogeny","asgore_boss","omega_flowey_boss"])`,
+    'v712 exclude asgore_boss & omega_flowey_boss from Ci()/recordEnemyEncounter() kill counts',
+  );
+
+  // 33b. Exclude asgore_boss, omega_flowey_boss, and flowey_tutorial from killsCount, killedLog, enemyEncounters, and XP reward
+  html = replaceOnce(
+    html,
+    `t.enemyId!=="dummy"&&t.enemyId!=="napstablook"&&(this.flags.killsCount+=1,Ui(this.flags,t.enemyId,"killed"),this.memory.recordEnemyEncounter({enemyId:t.enemyId,outcome:"killed",roomId:this.roomId,flags:this.flags}),`,
+    `t.enemyId!=="dummy"&&t.enemyId!=="napstablook"&&t.enemyId!=="asgore_boss"&&t.enemyId!=="omega_flowey_boss"&&t.enemyId!=="flowey_tutorial"&&(this.flags.killsCount+=1,Ui(this.flags,t.enemyId,"killed"),this.memory.recordEnemyEncounter({enemyId:t.enemyId,outcome:"killed",roomId:this.roomId,flags:this.flags}),`,
+    'v712 prevent asgore_boss/omega_flowey_boss/flowey_tutorial from incrementing killsCount or marking betrayed',
+  );
+  html = replaceOnce(
+    html,
+    `let d=t.enemyId==="napstablook"||t.enemyId==="dummy"?0:`,
+    `let d=t.enemyId==="napstablook"||t.enemyId==="dummy"||t.enemyId==="asgore_boss"||t.enemyId==="omega_flowey_boss"||t.enemyId==="flowey_tutorial"?0:`,
+    'v712 ensure scripted finale battles always grant 0 XP',
+  );
+
+  // 33c. Fix Flowey's after-call dialogue in Fh() so 0-kill players are never accused of hurting/killing anyone
+  html = replaceOnce(
+    html,
+    `if(_>=4)m.push({speaker:"Flowey",portrait:"flowey_wicked",text:"* ...De novo? Voc\\xEA completou esse mesmo ciclo mais uma vez s\\xF3 pra ouvir o que muda no telefone? Ha. Eu nem tenho mais paci\\xEAncia pra explicar o final verdadeiro.",isFloweyAfterCall:!0,sceneBeat:"flowey_after",accent:"#ffe44d"});else if(_>=2)m.push({speaker:"Flowey",portrait:"flowey_hesitant",text:\`* ...J\\xE1 s\\xE3o \${_+1} finais neutros que voc\\xEA v\\xEA. Voc\\xEA gosta mesmo de colecionar consequ\\xEAncias, n\\xE9? Talvez, se parasse de machucar os outros... ou falasse com a Alphys...\`,isFloweyAfterCall:!0,sceneBeat:"flowey_after",accent:"#ffe44d"});else if(_===1)m.push({speaker:"Flowey",portrait:"flowey_hesitant",text:"* Ei. Eu lembro da sua \\xFAltima chamada neutra. Mudou alguma coisa desta vez... mas a Barreira continua inteira. Se quer o final de verdade, tenta um caminho sem mortes.",isFloweyAfterCall:!0,sceneBeat:"flowey_after",accent:"#ffe44d"});else{let b=a.commonKills>0||a.bossKills>0;m.push({speaker:"Flowey",portrait:b?"flowey_wicked":"flowey_hesitant",text:b?"* ...Por que me poupou se voc\\xEA deixou gente pra tr\\xE1s? Que seja. Se quer mesmo um final diferente, tente voltar... sem tirar nenhuma vida.":"* ...Voc\\xEA n\\xE3o machucou quase ningu\\xE9m, e ainda me poupou. Eu... n\\xE3o entendo. Volta e tenta falar mais com a Undyne e a Alphys. Talvez exista algo melhor.",isFloweyAfterCall:!0,sceneBeat:"flowey_after",accent:"#ffe44d"})}`,
+    `let _hasKills=a.commonKills>0||a.bossKills>0;if(_>=4)m.push({speaker:"Flowey",portrait:"flowey_wicked",text:"* ...De novo? Voc\\xEA completou esse mesmo ciclo mais uma vez s\\xF3 pra ouvir o que muda no telefone? Ha. Eu nem tenho mais paci\\xEAncia pra explicar o final verdadeiro.",isFloweyAfterCall:!0,sceneBeat:"flowey_after",accent:"#ffe44d"});else if(_>=2)m.push({speaker:"Flowey",portrait:"flowey_hesitant",text:_hasKills?\`* ...J\\xE1 s\\xE3o \${_+1} finais neutros que voc\\xEA v\\xEA. Voc\\xEA gosta mesmo de colecionar consequ\\xEAncias, n\\xE9? Talvez, se parasse de machucar os outros... ou falasse com a Alphys...\`:(\`* ...J\\xE1 s\\xE3o \${_+1} finais neutros sem ferir ningu\\xE9m. Se quer o final de verdade, talvez esteja na hora de falar com o Blue, a Undyne e a Alphys...\`),isFloweyAfterCall:!0,sceneBeat:"flowey_after",accent:"#ffe44d"});else if(_===1)m.push({speaker:"Flowey",portrait:"flowey_hesitant",text:_hasKills?"* Ei. Eu lembro da sua \\xFAltima chamada neutra. Mudou alguma coisa desta vez... mas a Barreira continua inteira. Se quer o final de verdade, tenta um caminho sem mortes.":"* Ei. Voc\\xEA passou por tudo isso de novo sem tirar nenhuma vida... mas a Barreira continua inteira. Volta l\\xE1, aproxima o Blue e a Undyne e conversa com a Alphys!",isFloweyAfterCall:!0,sceneBeat:"flowey_after",accent:"#ffe44d"});else m.push({speaker:"Flowey",portrait:_hasKills?"flowey_wicked":"flowey_hesitant",text:_hasKills?"* ...Por que me poupou se voc\\xEA deixou gente pra tr\\xE1s? Que seja. Se quer mesmo um final diferente, tente voltar... sem tirar nenhuma vida.":"* ...Voc\\xEA n\\xE3o machucou ningu\\xE9m, e ainda me poupou. Eu... n\\xE3o entendo. Volta e tenta falar mais com o Blue, a Undyne e a Alphys. Talvez exista algo melhor.",isFloweyAfterCall:!0,sceneBeat:"flowey_after",accent:"#ffe44d"})`,
+    'v712 make Flowey after-call lines truthful when 0 kills occurred',
+  );
+
+  // 33d. Automatic, strictly safe save-repair helper for Pacifist saves corrupted solely by the asgore_boss bug
+  //      (so players do NOT have to replay the entire campaign to reach True Pacifist!)
+  html = replaceOnce(
+    html,
+    `function dn(a){`,
+    `function stRepairSpuriousStoryKills(a,e,t){if(!a)return!1;let o=new Set(["asgore_boss","omega_flowey_boss","flowey_tutorial","dummy","napstablook"]);if((a.killsRuins??0)>0||(a.killsSnowdin??0)>0||(a.killsWaterfall??0)>0||(a.killsHotland??0)>0)return!1;for(let u of["torielOutcome","doggoOutcome","dogsCoupleOutcome","lesserDogOutcome","greaterDogOutcome","zackOutcome","madDummyOutcome","undyneOutcome","rgOutcome","muffetOutcome","mettatonOutcome","wfShyrenOutcome"])if(a[u]==="killed")return!1;let n=(a.killedLog??"").split(",").map(u=>u.trim()).filter(Boolean),r=n.filter(u=>o.has(u));if(n.some(u=>!o.has(u)))return!1;let s=Array.isArray(e?.enemyEncounters)?e.enemyEncounters:[],d=s.filter(u=>u&&u.outcome==="killed");if(d.some(u=>!o.has(u.enemyId)))return!1;let c=Math.max(r.length,d.length);if(c===0)return!1;let l=Number(a.killsCount??0),f=Number(t?.xp??t?.exp??0);if(l>c||f>c*12)return!1;let p=n.filter(u=>!o.has(u));a.killedLog=p.join(","),a.killsCount=0,a.statsExp=0,a.statsLv=1,t&&(t.xp=0,t.lv=1),Array.isArray(e?.enemyEncounters)&&(e.enemyEncounters=s.filter(u=>!(u&&u.outcome==="killed"&&o.has(u.enemyId))));let m=e?.friskUndyneTrust;if(m&&m.stage==="betrayed"){let u=Array.isArray(m.events)?m.events:[],g=u.filter(v=>typeof v!="string"||!v.startsWith("betrayed_by_kill:")||!o.has(v.slice(17).split("@")[0]));g.some(v=>typeof v=="string"&&v.startsWith("betrayed_by_kill:"))||(m.events=g,m.stage=typeof m.trustedAtStep=="number"?"trusted":a.undyneOutcome==="spared"?"spared":"none",delete m.betrayedAtStep,a.friskUndyneTrust=m.stage)}let h=e?.neutralEnding;if(!h&&a.neutralEndingJson)try{h=JSON.parse(a.neutralEndingJson)}catch{}return h&&(Number(h.bossKills??0)>0||Number(h.commonKills??0)===0&&h.id==="neutral_betrayed_undyne")&&(a.neutralEndingId="",a.neutralEndingJson="",e&&(e.neutralEnding=null)),!0}function dn(a){`,
+    'v712 add stRepairSpuriousStoryKills pure repair helper',
+  );
+
+  // 33e. Run stRepairSpuriousStoryKills automatically inside loadFromSave() before Ph() / sanitizeSaveFlags() / M()
+  html = replaceOnce(
+    html,
+    `this.memory=new hn(t,this.activeSlot),this.memory.restoreLostSoulActsFromJson(this.flags.asrielLostSoulActsJson,this.flags.asrielLostSoulsMask??0),this.memory.syncFromFlags(this.flags,e.roomId),`,
+    `this.memory=new hn(t,this.activeSlot);let _stStats=e.stats?{...e.stats}:{...this.stats},_stRepaired=stRepairSpuriousStoryKills(this.flags,this.memory.data,_stStats);this.memory.restoreLostSoulActsFromJson(this.flags.asrielLostSoulActsJson,this.flags.asrielLostSoulsMask??0),this.memory.syncFromFlags(this.flags,e.roomId),_stRepaired&&(window.__ST_V51__&&window.__ST_V51__.sanitizeSaveFlags(this.flags,_stStats),window.__ST_V53__&&window.__ST_V53__.sanitizeFlags(this.flags,_stStats)),`,
+    'v712 invoke automatic save repair in loadFromSave() before stats/rooms recompute',
+  );
+  html = replaceOnce(
+    html,
+    `this.stats=Ph({...e.stats},this.flags),this.rooms=M(this.flags),`,
+    `this.stats=Ph(_stStats,this.flags),this.rooms=M(this.flags),`,
+    'v712 feed repaired _stStats into Ph()',
+  );
+  html = replaceOnce(
+    html,
+    `this.navHoldDir=null,this.mode="overworld",this.updateRoomMusic()}retryAfterGameOver()`,
+    `this.navHoldDir=null,this.mode="overworld",_stRepaired&&this.saveNow(),this.updateRoomMusic()}retryAfterGameOver()`,
+    'v712 persist repaired save via guarded saveNow() when corruption was healed',
+  );
+
   fs.writeFileSync(OUT_HTML, html, 'utf8');
-  // Preserve prior versioned deliverables (V5.2–V7.0.1) untouched! Write new V7.0.2 standalone HTML.
-  const V702_HTML = path.join(ROOT, 'shatteredtale-refined V7.0.2.html');
-  fs.writeFileSync(V702_HTML, html, 'utf8');
+  // Preserve ALL prior versioned deliverables (V5.2–V7.1.1) untouched! Write new V7.1.2 standalone HTML.
+  const V712_HTML = path.join(ROOT, 'shatteredtale-refined V7.1.2.html');
+  fs.writeFileSync(V712_HTML, html, 'utf8');
   console.log(
-    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V702_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB; evoV70 ${(evoV70Bundle.length / 1024).toFixed(1)} KB)`,
+    `[build-refined-html] Built ${path.relative(ROOT, OUT_HTML)} & ${path.relative(ROOT, V712_HTML)} (${(html.length / 1024).toFixed(1)} KB; visuals ${(visualsBundle.length / 1024).toFixed(1)} KB; director ${(directorBundle.length / 1024).toFixed(1)} KB; battleFx ${(battleFxBundle.length / 1024).toFixed(1)} KB; puzzles ${(puzzlesBundle.length / 1024).toFixed(1)} KB; death ${(deathBundle.length / 1024).toFixed(1)} KB; secretCat ${(secretCatBundle.length / 1024).toFixed(1)} KB; charm ${(charmBundle.length / 1024).toFixed(1)} KB; omegaFlowey ${(omegaBundle.length / 1024).toFixed(1)} KB; timeline ${(timelineBundle.length / 1024).toFixed(1)} KB; chara ${(charaBundle.length / 1024).toFixed(1)} KB; world ${(worldBundle.length / 1024).toFixed(1)} KB; v51 ${(v51Bundle.length / 1024).toFixed(1)} KB; asgore ${(asgoreBundle.length / 1024).toFixed(1)} KB; v53 ${(v53Bundle.length / 1024).toFixed(1)} KB; v55 ${(v55Bundle.length / 1024).toFixed(1)} KB; v56 ${(v56Bundle.length / 1024).toFixed(1)} KB; blueV59 ${(blueV59Bundle.length / 1024).toFixed(1)} KB; evoV61 ${(evoV60Bundle.length / 1024).toFixed(1)} KB; evoV70 ${(evoV70Bundle.length / 1024).toFixed(1)} KB; saveV71 ${(saveV703Bundle.length / 1024).toFixed(1)} KB)`,
   );
 }
 

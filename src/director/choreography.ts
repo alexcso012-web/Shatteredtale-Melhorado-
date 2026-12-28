@@ -250,6 +250,7 @@ export function createDirectorState(): DirectorState {
     actionLockTimer: 0,
     pendingWorldCues: [],
     characterOwners: {},
+    overlayOwnedChars: {},
     stats: {
       scenesTriggered: 0,
       lineCuesTriggered: 0,
@@ -270,6 +271,7 @@ export function clearDirectorState(state: DirectorState): void {
   }
   state.actors = [];
   state.characterOwners = {};
+  state.overlayOwnedChars = {};
   state.lastEmotes = {};
   state.npcFacing = {};
   state.roomNpcAnchors = {};
@@ -448,8 +450,81 @@ export function registerLiveAnchor(
 }
 
 /**
- * V6.1/V6.2: Returns true when an active (non-finished) directed actor for `sprite` is
- * currently running in `roomId`, allowing static & hardcoded draws to suppress duplicates.
+ * V7.1: Returns true when a live cinematic overlay (such as Toriel's rescue fireball)
+ * currently owns exclusive rendering rights for `sprite` inside `roomId`.
+ */
+export function isOverlayOwned(
+  state: DirectorState,
+  sprite: string,
+  roomId?: string,
+): boolean {
+  if (!sprite || !state.overlayOwnedChars) return false;
+  const charKey = resolveCharacterId({ sprite });
+  if (roomId) {
+    const list = state.overlayOwnedChars[roomId];
+    return Array.isArray(list) && (list.includes(charKey) || list.includes(sprite));
+  }
+  for (const list of Object.values(state.overlayOwnedChars)) {
+    if (Array.isArray(list) && (list.includes(charKey) || list.includes(sprite))) return true;
+  }
+  return false;
+}
+
+/**
+ * V7.1: Claims or releases exclusive cinematic-overlay ownership for a list of characters
+ * in a room. When cleared (`chars.length === 0`), ownership returns cleanly to the overworld.
+ */
+export function setOverlayOwnedChars(
+  state: DirectorState,
+  roomId: string,
+  chars: ReadonlyArray<string>,
+): void {
+  if (!roomId) return;
+  if (!state.overlayOwnedChars) state.overlayOwnedChars = {};
+  if (chars.length === 0) {
+    delete state.overlayOwnedChars[roomId];
+    return;
+  }
+  const canon = Array.from(new Set(chars.map((c) => resolveCharacterId({ sprite: c }))));
+  state.overlayOwnedChars[roomId] = canon;
+}
+
+/**
+ * V7.1: Immediately releases any active, fading, or exiting directed actor matching
+ * `sprite` (canonical identity) in `roomId`, optionally suppressing its static NPC ID
+ * so a cinematic overlay can take over with strictly ONE visual instance.
+ */
+export function releaseCharacter(
+  state: DirectorState,
+  sprite: string,
+  roomId?: string,
+  suppressNpcId?: string,
+): number {
+  const charKey = resolveCharacterId({ sprite });
+  let removed = 0;
+  const kept: ActorState[] = [];
+  for (const a of state.actors) {
+    const sameRoom = !roomId || a.roomId === roomId;
+    const sameChar = a.characterId === charKey || a.sprite === sprite || a.sprite === charKey;
+    if (sameRoom && sameChar) {
+      a.renderState = 'released';
+      a.done = true;
+      removed += 1;
+      continue;
+    }
+    kept.push(a);
+  }
+  state.actors = kept;
+  if (suppressNpcId) {
+    state.suppressNpcIds[suppressNpcId] = true;
+  }
+  syncCharacterOwners(state);
+  return removed;
+}
+
+/**
+ * V6.1/V6.2/V7.1: Returns true when an active (non-finished) directed actor OR a live
+ * cinematic overlay currently owns `sprite` in `roomId`, suppressing duplicate draws.
  */
 export function hasActiveActor(
   state: DirectorState,
@@ -457,6 +532,7 @@ export function hasActiveActor(
   roomId?: string,
 ): boolean {
   if (!sprite) return false;
+  if (isOverlayOwned(state, sprite, roomId)) return true;
   const charKey = resolveCharacterId({ sprite });
   for (const a of state.actors) {
     if (a.done || a.renderState === 'released') continue;
@@ -1306,6 +1382,7 @@ export function handleRoomTransition(
   state.playerPoseTimer = 0;
   state.playerEmote = null;
   state.suppressNpcIds = {};
+  if (state.overlayOwnedChars) delete state.overlayOwnedChars[fromRoom];
   state.actionLockTimer = 0;
   state.pendingWorldCues = [];
 
@@ -1626,8 +1703,9 @@ export function updateDirector(
   state.actors = state.actors.filter((a) => !a.done && a.renderState !== 'released');
   syncCharacterOwners(state);
 
-  // Release suppressed static NPC IDs once no actors remain for the active/exiting room
-  if (state.actors.length === 0 && Object.keys(state.suppressNpcIds).length > 0 && !state.activeEventId) {
+  // Release suppressed static NPC IDs once no actors OR overlays remain for the room
+  const hasAnyOverlay = Boolean(state.overlayOwnedChars && Object.keys(state.overlayOwnedChars).length > 0);
+  if (state.actors.length === 0 && !hasAnyOverlay && Object.keys(state.suppressNpcIds).length > 0 && !state.activeEventId) {
     state.suppressNpcIds = {};
   }
 }

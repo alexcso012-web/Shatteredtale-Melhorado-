@@ -15,9 +15,12 @@ import {
   hasActiveActor,
   isDialogueLocked,
   isNpcSuppressed,
+  isOverlayOwned,
   onDialogueLineAdvance,
   registerLiveAnchor,
   registerRoomNpcAnchors,
+  releaseCharacter,
+  setOverlayOwnedChars,
   startTorielBasementExit,
   SURPRISE_DURATIONS,
   triggerDirectedScene,
@@ -95,6 +98,9 @@ export interface STDirectorAPI {
     objects: ReadonlyArray<{ x: number; y: number; w: number; h: number; sprite: string }>,
   ) => void;
   registerLiveAnchor: (roomId: string, sprite: ActorSprite, x: number, y: number) => void;
+  releaseCharacter: (sprite: string, roomId?: string, suppressNpcId?: string) => number;
+  setOverlayOwnedChars: (roomId: string, chars: ReadonlyArray<string>) => void;
+  isOverlayOwned: (sprite: string, roomId?: string) => boolean;
   hasActiveActor: (sprite: string, roomId?: string) => boolean;
   drawObjectWithFacing: (
     ctx: CanvasRenderingContext2D,
@@ -119,7 +125,7 @@ export interface STDirectorAPI {
 const state: DirectorState = createDirectorState();
 
 export const STDirector: STDirectorAPI = {
-  version: '7.0.1-integrity',
+  version: '7.1.0-integrity',
   durations: SURPRISE_DURATIONS,
   getDuration(kind: string, fallback: number): number {
     return SURPRISE_DURATIONS[kind] ?? fallback;
@@ -187,6 +193,15 @@ export const STDirector: STDirectorAPI = {
   },
   registerLiveAnchor(roomId, sprite, x, y): void {
     registerLiveAnchor(state, roomId, sprite, x, y);
+  },
+  releaseCharacter(sprite, roomId, suppressNpcId): number {
+    return releaseCharacter(state, sprite, roomId, suppressNpcId);
+  },
+  setOverlayOwnedChars(roomId, chars): void {
+    setOverlayOwnedChars(state, roomId, chars);
+  },
+  isOverlayOwned(sprite, roomId): boolean {
+    return isOverlayOwned(state, sprite, roomId);
   },
   hasActiveActor(sprite, roomId): boolean {
     return hasActiveActor(state, sprite, roomId);
