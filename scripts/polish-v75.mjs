@@ -1,5 +1,6 @@
 // V7.5: salas do True Lab sem `triggers` travavam o jogo; mantém a cópia V7.1.2 sincronizada (teste E).
 import fs from 'node:fs';
+import './polish-v76.mjs';
 const file = 'public/shatteredtale-refined.html';
 let html = fs.readFileSync(file, 'utf8');
 if (!html.includes('_stRooms')) {
