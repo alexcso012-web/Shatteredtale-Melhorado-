@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/build-refined-html.mjs && node scripts/polish-v72.mjs && node scripts/polish-v73.mjs && vite --port=3000 --host=0.0.0.0",
-    "build": "node scripts/build-refined-html.mjs && node scripts/polish-v72.mjs && node scripts/polish-v73.mjs && vite build",
+    "dev": "node scripts/build-refined-html.mjs && node scripts/polish-v72.mjs && node scripts/polish-v73.mjs && node scripts/polish-v74.mjs && vite --port=3000 --host=0.0.0.0",
+    "build": "node scripts/build-refined-html.mjs && node scripts/polish-v72.mjs && node scripts/polish-v73.mjs && node scripts/polish-v74.mjs && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
