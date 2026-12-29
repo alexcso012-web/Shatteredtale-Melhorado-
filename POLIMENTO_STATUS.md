@@ -1,22 +1,19 @@
-# Status do polimento (29/12/2026, V7.6)
+# Status do polimento (29/12/2026, V7.7)
 
 ## Concluído
-- Proteção da partida anterior após Reset/rollback.
-- Texto maior; botões com novo visual (preto, borda branca, destaque amarelo).
-- Luz, cor, partículas e fade por região; sombras sob objetos sólidos.
-- Inimigos com animação de respiração e tremor ao sofrer dano; efeito extra nos golpes.
-- Sons de passos e cliques, no volume de Efeitos.
-- Temas sintetizados: Ruins, Snowdin, Waterfall, Hotland, New Home (não avaliados de ouvido).
-- Correções: sala muda; volume dos efeitos cômicos; 8 salas do True Lab que quebravam; instalação (`.npmrc`).
+- Proteção de saves, texto legível, visual dos botões.
+- Luz, partículas, fade, sombras e pequenos objetos nas paredes por região.
+- Expressões antes idênticas de Zack, Blue, Alphys, Undyne e Asgore; Asriel warm/sad sem retrato genérico.
+- Inimigos animados, efeito nos golpes, passos e cliques, temas por região.
+- 8 salas do True Lab que travavam, sala muda, volume dos efeitos cômicos, instalação.
 
 ## Verificado
-- `npm run build`, `npm run lint`, 163/163 testes.
-- 159 salas carregadas no navegador sem erro (carga apenas; saves montados para o teste).
-- Menu, diálogo e primeira batalha em captura de tela.
+- Build, lint, 163/163 testes.
+- 159 salas carregadas sem erro; nenhuma faixa sem definição registrada na carga.
 
-## Pendente (não implementado)
-- Sprites novos, expressões faciais e poses.
-- Redesign do layout de menus e da interface de batalha.
-- Geometria e objetos novos nos cenários.
-- Revisão das demais faixas.
-- Partida completa, demais batalhas, celular físico, saves reais do dono.
+## Pendente
+- Novas poses e sprites de corpo (mapa e batalha).
+- Retratos próprios para cerca de 26 ids que dividem um retrato genérico (falta referência visual aprovada).
+- Novo layout dos menus e da interface de batalha.
+- Geometria (formato) das salas.
+- Partida completa, demais batalhas, celular físico, saves reais do dono, avaliação de ouvido das músicas.
