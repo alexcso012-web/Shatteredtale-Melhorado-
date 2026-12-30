@@ -4,23 +4,27 @@ const file = 'public/shatteredtale-refined.html';
 let html = fs.readFileSync(file, 'utf8');
 function runtime() {
   const V = window.__ST_VISUALS__, wrap = (n, f) => { const o = V[n]; V[n] = (...a) => f(o, ...a); };
+  // o jogo faz `if (V.draw...()) return;`: todo wrapper PRECISA devolver o resultado,
+  // senão o desenho antigo de reserva é pintado por cima da arte atual.
   wrap('drawBattleEnemy', (draw, g, id, cx, cy, t, hurt, ...r) => {
     if (/omega|blue/i.test(id)) return draw(g, id, cx, cy, t, hurt, ...r);
     const now = performance.now() / 1000, k = 1 + 0.025 * Math.sin(now * 2.4);
     g.save(); g.translate(cx + (hurt > 0 ? Math.sin(now * 60) * 3 : 0), cy); g.scale(2 - k, k); g.translate(-cx, -cy);
-    draw(g, id, cx, cy, t, hurt, ...r); g.restore();
+    const done = draw(g, id, cx, cy, t, hurt, ...r); g.restore();
+    return done;
   });
   wrap('drawSlashEffect', (draw, g, cx, cy, timer, dmg, miss) => {
-    draw(g, cx, cy, timer, dmg, miss);
-    if (timer <= 0 || miss) return;
+    const done = draw(g, cx, cy, timer, dmg, miss);
+    if (timer <= 0 || miss) return done;
     const r = 14 + (performance.now() / 12) % 16;
     g.save(); g.strokeStyle = '#fff3b0'; g.lineWidth = 2;
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * (r + 7), cy + Math.sin(a) * (r + 7)); g.stroke(); }
     g.restore();
+    return done;
   });
   wrap('drawObject', (draw, g, o, ...r) => {
     if (o.solid) { g.save(); g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(o.x + o.w / 2 + 2, o.y + o.h - 1, o.w * 0.55, 4, 0, 0, 7); g.fill(); g.restore(); }
-    draw(g, o, ...r);
+    return draw(g, o, ...r);
   });
   let ac;
   const blip = (freq, dur, vol) => {
