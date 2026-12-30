@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import './polish-v76.mjs';
 import './polish-v77.mjs';
 import './polish-v78.mjs';
+import './polish-v79.mjs';
 const file = 'public/shatteredtale-refined.html';
 let html = fs.readFileSync(file, 'utf8');
 if (!html.includes('_stRooms')) {

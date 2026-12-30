@@ -1,13 +1,15 @@
 # Status (30/12/2026)
 
 ## Feito
-- Correção dos sprites (`polish-v76.mjs`) integrada a um HTML com as camadas V7.2 a V7.8, montado fora do `npm run build`.
+- Sprites antigos por cima dos atuais: corrigido (V7.6).
+- V7.9: Toriel permanece em cena durante a fala do resgate; faixa de eco quebra em duas linhas.
 
-## Testado (renderização e navegador)
-- 17 inimigos e 25 objetos iguais ao V7.1.2; 5 temas executam; Novo Jogo abre a introdução em 390x780.
+## Testado no navegador
+- Começo até o resgate: Flowey não duplicou; uma Toriel, que sai ao fim do diálogo.
+- Faixa de eco: NÃO confirmada visualmente (não apareceu nas novas execuções).
 
 ## Não testado
-- Build, lint, suíte, batalhas jogadas, salas, saves, áudio de ouvido.
+- Build, lint, suíte, outras salas, saves, epílogo, batalhas jogadas.
 
 ## Próximo passo
-- `npm install && npm run build && npm run lint` e testes; depois varredura das salas e cenários região por região.
+- Reproduzir o retorno ao início após o epílogo (saves); depois varrer salas e cenários região por região.
