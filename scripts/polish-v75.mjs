@@ -5,6 +5,7 @@ import './polish-v77.mjs';
 import './polish-v78.mjs';
 import './polish-v79.mjs';
 import './polish-v80.mjs';
+import './polish-v81.mjs';
 const file = 'public/shatteredtale-refined.html';
 let html = fs.readFileSync(file, 'utf8');
 if (!html.includes('_stRooms')) {
