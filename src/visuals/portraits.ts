@@ -1257,10 +1257,13 @@ export function drawPortrait(
     drawFrame(ctx, sx, sy, '#131624', '#63c5e8');
     outlineRect(ctx, sx + 9, sy + 27, 20, 10, '#4d7ad6', OUTLINE.dark);
     rect(ctx, sx + 10, sy + 30, 18, 2, '#f0d846');
-    // Cat & dog ears!
-    rect(ctx, sx + 8, y + 8, 4, 6, '#f7f8fc');
-    rect(ctx, sx + 26, y + 8, 4, 6, '#f7f8fc');
+    // Cat top ears + side dog ears (fixed sy offset!)
+    outlineRect(ctx, sx + 8, sy + 7, 5, 6, '#f7f8fc', OUTLINE.dark);
+    outlineRect(ctx, sx + 25, sy + 7, 5, 6, '#f7f8fc', OUTLINE.dark);
     outlinedEllipse(ctx, sx + 19, sy + 18, 10, 8, '#f7f8fc', OUTLINE.dark);
+    // Side floppy hair/ears framing face
+    outlineRect(ctx, sx + 5, sy + 16, 4, 8, '#8d96ad', OUTLINE.dark);
+    outlineRect(ctx, sx + 29, sy + 16, 4, 8, '#8d96ad', OUTLINE.dark);
     rect(ctx, sx + 9, sy + 12, 20, 4, '#8d96ad');
     rect(ctx, sx + 13, sy + 17, 2, 2, OUTLINE.dark);
     rect(ctx, sx + 23, sy + 17, 2, 2, OUTLINE.dark);
@@ -1271,54 +1274,119 @@ export function drawPortrait(
 
   if (id === 'frisk') {
     drawFrame(ctx, sx, sy, '#12101f', '#3c62bd');
-    outlineRect(ctx, sx + 8, sy + 27, 22, 10, CHAR.frisk.shirt, OUTLINE.dark);
-    rect(ctx, sx + 9, sy + 31, 20, 3, CHAR.frisk.stripe);
+    // Layered blue/magenta striped sweater with shading
+    outlineRect(ctx, sx + 7, sy + 27, 24, 10, CHAR.frisk.shirt, OUTLINE.dark);
+    rect(ctx, sx + 8, sy + 28, 4, 8, CHAR.frisk.shirtShade);
+    rect(ctx, sx + 26, sy + 28, 4, 8, CHAR.frisk.shirtShade);
+    rect(ctx, sx + 8, sy + 30, 22, 2, CHAR.frisk.stripe);
+    rect(ctx, sx + 8, sy + 34, 22, 2, CHAR.frisk.stripe);
+    // Warm ochre face with subtle chin shade (fixed sx/sy offset!)
     outlinedEllipse(ctx, sx + 19, sy + 17, 9, 8.5, CHAR.frisk.skin, OUTLINE.dark);
-    rect(ctx, x + 9, y + 7, 20, 6, CHAR.frisk.hair);
-    rect(ctx, x + 8, y + 11, 4, 12, CHAR.frisk.hair);
-    rect(ctx, x + 26, y + 11, 4, 12, CHAR.frisk.hair);
-    rect(ctx, sx + 13, sy + 17, 3, 1, OUTLINE.dark);
-    rect(ctx, sx + 22, sy + 17, 3, 1, OUTLINE.dark);
-    rect(ctx, sx + 17, sy + 21, 4, 1, OUTLINE.dark);
+    rect(ctx, sx + 13, sy + 23, 12, 2, CHAR.frisk.skinShade);
+    // Layered chestnut-auburn bob hair with warm highlights (hcyewqa71m9h1 ref!)
+    outlineRect(ctx, sx + 8, sy + 6, 22, 7, CHAR.frisk.hair, OUTLINE.plum);
+    rect(ctx, sx + 7, sy + 11, 5, 13, CHAR.frisk.hair);
+    rect(ctx, sx + 26, sy + 11, 5, 13, CHAR.frisk.hair);
+    rect(ctx, sx + 6, sy + 12, 1, 11, OUTLINE.plum);
+    rect(ctx, sx + 31, sy + 12, 1, 11, OUTLINE.plum);
+    rect(ctx, sx + 11, sy + 8, 6, 2, CHAR.frisk.hairHi);
+    rect(ctx, sx + 20, sy + 9, 4, 1, CHAR.frisk.hairHi);
+    // Bangs
+    rect(ctx, sx + 12, sy + 12, 3, 2, CHAR.frisk.hair);
+    rect(ctx, sx + 17, sy + 12, 4, 2, CHAR.frisk.hair);
+    rect(ctx, sx + 23, sy + 12, 3, 2, CHAR.frisk.hair);
+    // Calm determined eyes & gentle mouth
+    rect(ctx, sx + 13, sy + 17, 3, 1, OUTLINE.plum);
+    rect(ctx, sx + 22, sy + 17, 3, 1, OUTLINE.plum);
+    rect(ctx, sx + 17, sy + 21, 4, 1, OUTLINE.plum);
     return true;
   }
 
   if (id === 'doggo' || id === 'lesser_dog' || id === 'dog_couple' || id === 'greater_dog') {
     drawFrame(ctx, sx, sy, '#141724', '#8596ba');
-    outlineRect(ctx, sx + 6, sy + 26, 26, 11, id === 'greater_dog' ? '#8c96ad' : '#3a425e', OUTLINE.dark);
     if (id === 'dog_couple') {
-      outlinedEllipse(ctx, sx + 13, sy + 19, 6, 6, '#e8ecf5', OUTLINE.dark);
-      outlinedEllipse(ctx, sx + 25, sy + 19, 6, 6, '#f0d8d8', OUTLINE.dark);
-      rect(ctx, sx + 11, sy + 18, 2, 2, OUTLINE.dark);
-      rect(ctx, sx + 25, sy + 18, 2, 2, OUTLINE.dark);
+      // Dogamy & Dogaressa — two distinct hooded Royal Guard dogs!
+      // Dogamy (left, slightly taller, cool slate fur)
+      outlineRect(ctx, sx + 3, sy + 26, 15, 11, '#4b556e', OUTLINE.dark);
+      rect(ctx, sx + 4, sy + 27, 4, 9, '#677494');
+      outlineRect(ctx, sx + 4, sy + 8, 4, 6, '#e6eaf2', OUTLINE.dark);
+      outlineRect(ctx, sx + 12, sy + 8, 4, 6, '#e6eaf2', OUTLINE.dark);
+      outlinedEllipse(ctx, sx + 11, sy + 19, 6.5, 6.5, '#f0f3fa', OUTLINE.dark);
+      rect(ctx, sx + 5, sy + 20, 12, 3, '#d6dceb');
+      rect(ctx, sx + 8, sy + 17, 2, 2, OUTLINE.dark);
+      rect(ctx, sx + 13, sy + 17, 2, 2, OUTLINE.dark);
+      rect(ctx, sx + 10, sy + 20, 3, 2, OUTLINE.dark);
+      // Dogaressa (right, warm cream fur + pink bow collar!)
+      outlineRect(ctx, sx + 20, sy + 26, 15, 11, '#6e4054', OUTLINE.dark);
+      rect(ctx, sx + 24, sy + 27, 7, 2, '#f28ca6');
+      outlineRect(ctx, sx + 21, sy + 9, 4, 6, '#fae8e3', OUTLINE.dark);
+      outlineRect(ctx, sx + 29, sy + 9, 4, 6, '#fae8e3', OUTLINE.dark);
+      outlinedEllipse(ctx, sx + 27, sy + 20, 6.5, 6.2, '#fff4ee', OUTLINE.dark);
+      rect(ctx, sx + 21, sy + 21, 12, 3, '#e8cfc8');
+      rect(ctx, sx + 24, sy + 18, 2, 2, OUTLINE.dark);
+      rect(ctx, sx + 29, sy + 18, 2, 2, OUTLINE.dark);
+      rect(ctx, sx + 26, sy + 21, 3, 2, OUTLINE.dark);
+      drawBlush(ctx, sx + 22, sy + 21, '#f28aa0');
+      // Cute heart floating between them!
+      px(ctx, sx + 18, sy + 11, '#ff5c8d');
+      px(ctx, sx + 20, sy + 11, '#ff5c8d');
+      rect(ctx, sx + 18, sy + 12, 3, 1, '#ff5c8d');
+      px(ctx, sx + 19, sy + 13, '#ff5c8d');
       return true;
     }
+    outlineRect(ctx, sx + 5, sy + 26, 28, 11, id === 'greater_dog' ? '#8c96ad' : '#3a425e', OUTLINE.dark);
+    rect(ctx, sx + 7, sy + 27, 6, 8, id === 'greater_dog' ? '#bcc6db' : '#525d82');
+    rect(ctx, sx + 12, sy + 26, 14, 3, '#e3e7f2');
+    // Outlined pointed ears
+    outlineRect(ctx, sx + 8, sy + 7, 5, 8, '#f2f4fa', OUTLINE.dark);
+    outlineRect(ctx, sx + 25, sy + 7, 5, 8, '#f2f4fa', OUTLINE.dark);
+    px(ctx, sx + 10, sy + 10, '#f2b8c6');
+    px(ctx, sx + 27, sy + 10, '#f2b8c6');
     outlinedEllipse(ctx, sx + 19, sy + 18, 10, 9, '#f2f4fa', OUTLINE.dark);
-    rect(ctx, sx + 9, sy + 8, 4, 7, '#f2f4fa');
-    rect(ctx, sx + 25, sy + 8, 4, 7, '#f2f4fa');
+    rect(ctx, sx + 12, sy + 22, 14, 3, '#d6dce8');
     if (id === 'doggo') {
-      rect(ctx, sx + 11, sy + 15, 6, 3, '#100c14');
-      rect(ctx, sx + 21, sy + 15, 6, 3, '#100c14');
+      // Shady sunglasses / intense squint!
+      rect(ctx, sx + 10, sy + 15, 8, 3, '#100c14');
+      rect(ctx, sx + 20, sy + 15, 8, 3, '#100c14');
+      rect(ctx, sx + 18, sy + 16, 2, 1, '#100c14');
       px(ctx, sx + 13, sy + 16, '#59e8ff');
       px(ctx, sx + 23, sy + 16, '#59e8ff');
     } else {
       rect(ctx, sx + 14, sy + 16, 2, 2, OUTLINE.dark);
       rect(ctx, sx + 22, sy + 16, 2, 2, OUTLINE.dark);
+      px(ctx, sx + 14, sy + 16, '#ffffff');
+      px(ctx, sx + 22, sy + 16, '#ffffff');
     }
     rect(ctx, sx + 17, sy + 20, 4, 2, OUTLINE.dark);
-    if (id === 'greater_dog') rect(ctx, sx + 18, sy + 22, 2, 2, '#f2728d');
+    if (id === 'greater_dog') rect(ctx, sx + 18, sy + 22, 3, 3, '#f2728d');
     return true;
   }
 
   if (id === 'rg01' || id === 'rg02') {
-    drawFrame(ctx, sx, sy, '#181422', '#c88040');
-    outlineRect(ctx, sx + 7, sy + 26, 24, 11, '#a6b0c7', OUTLINE.dark);
-    // Knight helmet with plume
-    outlinedEllipse(ctx, sx + 19, sy + 16, 10, 10, '#bcc6db', OUTLINE.dark);
-    rect(ctx, sx + 16, sy + 3, 6, 5, id === 'rg01' ? '#eb4338' : '#3d8ee8');
-    rect(ctx, sx + 11, sy + 15, 16, 4, '#141724');
+    const is01 = id === 'rg01';
+    const crest = is01 ? '#eb4338' : '#3d8ee8';
+    drawFrame(ctx, sx, sy, '#181422', is01 ? '#eb4338' : '#4fa3f5');
+    // Broad sculpted knight pauldrons & chestplate
+    outlineRect(ctx, sx + 4, sy + 26, 30, 11, '#8c96b0', OUTLINE.dark);
+    rect(ctx, sx + 6, sy + 27, 8, 8, '#bcc6db');
+    rect(ctx, sx + 24, sy + 27, 8, 8, '#5a637a');
+    rect(ctx, sx + 16, sy + 27, 6, 8, '#2b3248');
+    rect(ctx, sx + 18, sy + 28, 2, 6, crest);
+    // Helmet plume crest
+    outlineRect(ctx, sx + 15, sy + 2, 8, 7, crest, OUTLINE.dark);
+    rect(ctx, sx + 17, sy + 3, 3, 4, is01 ? '#ff8e7a' : '#8fd1ff');
+    // Classic Royal Guard full helm with angular visor & cheek guards
+    outlinedEllipse(ctx, sx + 19, sy + 17, 10, 10, '#aeb8cf', OUTLINE.dark);
+    rect(ctx, sx + 11, sy + 9, 8, 4, '#dce4f5');
+    rect(ctx, sx + 19, sy + 10, 8, 12, '#7d88a3');
+    // T-shaped glowing visor slit
+    rect(ctx, sx + 11, sy + 15, 16, 4, '#121521');
+    rect(ctx, sx + 17, sy + 15, 4, 9, '#121521');
     px(ctx, sx + 14, sy + 16, '#ffe44d');
     px(ctx, sx + 23, sy + 16, '#ffe44d');
+    // Rivets
+    px(ctx, sx + 11, sy + 22, '#dce4f5');
+    px(ctx, sx + 26, sy + 22, '#5a637a');
     return true;
   }
 
@@ -1327,7 +1395,7 @@ export function drawPortrait(
     outlinedEllipse(ctx, sx + 19, sy + 22, 12, 15, '#1b2033', OUTLINE.dark);
     outlinedEllipse(ctx, sx + 19, sy + 16, 7, 8, '#0b0d17', '#2c3452');
     px(ctx, sx + 16, sy + 15, '#89b4ff');
-    px(ctx, x + 22, y + 15, '#89b4ff');
+    px(ctx, sx + 22, sy + 15, '#89b4ff');
     return true;
   }
 

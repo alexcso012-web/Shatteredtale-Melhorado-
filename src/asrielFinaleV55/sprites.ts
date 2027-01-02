@@ -1,14 +1,10 @@
 /**
- * Shatteredtale V5.5 — Expressive Pixel-Art Sprite & VFX Renderers.
- *
- * Crisp, readable 320x240 pixel-art sprites for every actor in the finale:
- *   - Frisk, Toriel, Asgore, Undyne, Zack, Blue Natsuki, Alphys
- *   - Flowey (with animated petals, menacing grin, maniacal laugh)
- *   - Asriel Child (front, back, crying, hugging)
- *   - Asriel God of Hyperdeath (Phase 1) & Angel of Death (Phase 2 giant prism wings!)
- *   - Spared Monsters (Monster Kid, Muffet, Mettaton, Froggit, My Lady & Black Cat)
+ * Shatteredtale V7.1.2 — Remastered Asriel Finale Pixel-Art Sprites.
+ * Upgraded from flat un-outlined rectangles to crisp PixelBuf composite-outlined
+ * sprites matching the main remastered cast palette and relative height hierarchy.
  */
-
+import { CHAR, OUTLINE } from '../visuals/palette';
+import { PixelBuf, linePx, px, rect } from '../visuals/pixel';
 import type { ActorId, ActorState, Expression } from './types';
 
 function drawSoulHeart(
@@ -53,7 +49,7 @@ export function drawActor(
   ctx.fill();
 
   const expr = actor.expr;
-  const flip = actor.facing === 'left' ? -1 : 1;
+  const flip = actor.facing === 'left';
 
   if (actor.id === 'frisk') {
     drawFrisk(ctx, x, y, expr, t, actor.facing === 'back');
@@ -107,31 +103,34 @@ function drawFrisk(
   t: number,
   back: boolean,
 ): void {
-  const breathe = Math.sin(t * 2.6) * 0.6;
-  // Legs
-  ctx.fillStyle = '#2d4678';
-  ctx.fillRect(x - 4, y + 6, 3, 5);
-  ctx.fillRect(x + 1, y + 6, 3, 5);
-  // Striped sweater
-  ctx.fillStyle = '#4074d6';
-  ctx.fillRect(x - 6, y - 4 + breathe, 12, 10);
-  ctx.fillStyle = '#c94c8a';
-  ctx.fillRect(x - 6, y - 1 + breathe, 12, 2);
-  ctx.fillRect(x - 6, y + 2 + breathe, 12, 2);
-  // Head
-  ctx.fillStyle = '#ffe066';
-  ctx.fillRect(x - 6, y - 15 + breathe, 12, 11);
-  // Hair
-  ctx.fillStyle = '#4a2b18';
-  ctx.fillRect(x - 7, y - 17 + breathe, 14, 6);
-  ctx.fillRect(x - 7, y - 13 + breathe, 2, 7);
-  ctx.fillRect(x + 5, y - 13 + breathe, 2, 7);
+  const breathe = Math.round(Math.sin(t * 2.6) * 0.5);
+  const b = new PixelBuf(24, 34);
+  const ox = 12;
+  const oy = 21;
+  // Boots & legs
+  b.rect(ox - 4, oy + 6, 3, 5, CHAR.frisk.pants);
+  b.rect(ox + 1, oy + 6, 3, 5, CHAR.frisk.pants);
+  b.rect(ox - 4, oy + 10, 3, 2, CHAR.frisk.boots);
+  b.rect(ox + 1, oy + 10, 3, 2, CHAR.frisk.boots);
+  // Blue & magenta striped sweater
+  b.rect(ox - 6, oy - 3 + breathe, 12, 9, CHAR.frisk.shirt);
+  b.rect(ox - 6, oy + breathe, 12, 2, CHAR.frisk.stripe);
+  b.rect(ox - 6, oy + 3 + breathe, 12, 1, CHAR.frisk.stripe);
+  b.rect(ox - 5, oy - 3 + breathe, 2, 8, CHAR.frisk.shirtShade);
+  // Warm ochre head & auburn bob hair
+  b.ellipse(ox, oy - 9 + breathe, 5.5, 5.2, CHAR.frisk.skin);
+  b.rect(ox - 6, oy - 15 + breathe, 12, 5, CHAR.frisk.hair);
+  b.rect(ox - 7, oy - 12 + breathe, 3, 7, CHAR.frisk.hair);
+  b.rect(ox + 4, oy - 12 + breathe, 3, 7, CHAR.frisk.hair);
+  b.rect(ox - 3, oy - 14 + breathe, 4, 2, CHAR.frisk.hairHi);
+  if (back) b.rect(ox - 5, oy - 11 + breathe, 10, 6, CHAR.frisk.hair);
+  b.outline(OUTLINE.plum);
+  b.blit(ctx, x - ox, y - oy, 1);
   if (!back) {
-    ctx.fillStyle = '#24140d';
-    ctx.fillRect(x - 4, y - 10 + breathe, 3, 1);
-    ctx.fillRect(x + 1, y - 10 + breathe, 3, 1);
+    rect(ctx, x - 4, y - 9 + breathe, 3, 1, OUTLINE.plum);
+    rect(ctx, x + 1, y - 9 + breathe, 3, 1, OUTLINE.plum);
     if (expr === 'shocked' || expr === 'worried') {
-      ctx.fillRect(x - 1, y - 7 + breathe, 2, 1);
+      rect(ctx, x - 1, y - 6 + breathe, 2, 1, OUTLINE.plum);
     }
   }
 }
@@ -142,41 +141,33 @@ function drawToriel(
   y: number,
   expr: Expression,
   t: number,
-  flip: number,
+  flip: boolean,
 ): void {
-  const b = Math.sin(t * 2.2) * 0.7;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(flip, 1);
-  // Robe
-  ctx.fillStyle = '#5c2d91';
-  ctx.fillRect(-10, -10 + b, 20, 22);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-6, -10 + b, 12, 22);
-  // Delta Rune emblem
-  ctx.fillStyle = '#5c2d91';
-  ctx.fillRect(-3, -4 + b, 6, 2);
-  ctx.fillRect(-2, -1 + b, 4, 2);
-  // Head + ears
-  ctx.fillStyle = '#fff5f0';
-  ctx.fillRect(-7, -23 + b, 14, 13);
-  ctx.fillRect(-10, -21 + b, 4, 9);
-  ctx.fillRect(6, -21 + b, 4, 9);
-  // Small horns
-  ctx.fillStyle = '#e8dfd5';
-  ctx.fillRect(-5, -26 + b, 2, 4);
-  ctx.fillRect(3, -26 + b, 2, 4);
-  // Eyes
-  ctx.fillStyle = expr === 'angry' || expr === 'fierce' ? '#a0182a' : '#4a1b2d';
+  const bv = Math.round(Math.sin(t * 2.2) * 0.6);
+  const b = new PixelBuf(30, 44);
+  const ox = 15;
+  const oy = 31;
+  // Draped violet Delta Rune gown
+  b.poly([[ox - 8, oy - 9 + bv], [ox + 8, oy - 9 + bv], [ox + 11, oy + 11], [ox - 11, oy + 11]], CHAR.toriel.robe);
+  b.poly([[ox - 5, oy - 9 + bv], [ox + 5, oy - 9 + bv], [ox + 6, oy + 11], [ox - 6, oy + 11]], CHAR.toriel.robeWhite);
+  b.rect(ox - 3, oy - 4 + bv, 6, 2, CHAR.toriel.gold);
+  b.rect(ox - 2, oy - 1 + bv, 4, 2, CHAR.toriel.gold);
+  // Ears, horns & gentle goat head
+  b.ellipse(ox - 8, oy - 15 + bv, 2.5, 5.5, CHAR.toriel.furShade);
+  b.ellipse(ox + 8, oy - 15 + bv, 2.5, 5.5, CHAR.toriel.furShade);
+  b.rect(ox - 5, oy - 26 + bv, 2, 4, CHAR.toriel.horn);
+  b.rect(ox + 3, oy - 26 + bv, 2, 4, CHAR.toriel.horn);
+  b.ellipse(ox, oy - 17 + bv, 6.8, 6.5, CHAR.toriel.fur);
+  b.outline(OUTLINE.dark);
+  b.blit(ctx, x - ox, y - oy, 1, flip);
+  const ec = expr === 'angry' || expr === 'fierce' ? '#a0182a' : CHAR.toriel.eye;
   const eh = expr === 'warm' || expr === 'happy' ? 1 : 2;
-  ctx.fillRect(-4, -18 + b, 2, eh);
-  ctx.fillRect(2, -18 + b, 2, eh);
+  rect(ctx, x - 4, y - 18 + bv, 2, eh, ec);
+  rect(ctx, x + 2, y - 18 + bv, 2, eh, ec);
   if (expr === 'angry' || expr === 'fierce') {
-    ctx.fillStyle = '#5c2d91';
-    ctx.fillRect(-5, -20 + b, 4, 1);
-    ctx.fillRect(1, -20 + b, 4, 1);
+    rect(ctx, x - 5, y - 20 + bv, 4, 1, CHAR.toriel.robe);
+    rect(ctx, x + 1, y - 20 + bv, 4, 1, CHAR.toriel.robe);
   }
-  ctx.restore();
 }
 
 function drawAsgore(
@@ -185,41 +176,32 @@ function drawAsgore(
   y: number,
   expr: Expression,
   t: number,
-  flip: number,
+  flip: boolean,
 ): void {
-  const b = Math.sin(t * 1.8) * 0.6;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(flip, 1);
-  // Crimson royal cape
-  ctx.fillStyle = '#6c162b';
-  ctx.fillRect(-14, -16 + b, 28, 28);
-  // Armor
-  ctx.fillStyle = '#3b3c4a';
-  ctx.fillRect(-10, -14 + b, 20, 24);
-  ctx.fillStyle = '#d9b54a';
-  ctx.fillRect(-11, -15 + b, 22, 4);
-  // Mane & head
-  ctx.fillStyle = '#d9a441';
-  ctx.fillRect(-11, -28 + b, 22, 16);
-  ctx.fillStyle = '#fff3e8';
-  ctx.fillRect(-7, -26 + b, 14, 12);
-  // Crown
-  ctx.fillStyle = '#ffe04d';
-  ctx.fillRect(-6, -32 + b, 12, 4);
-  ctx.fillRect(-6, -34 + b, 2, 2);
-  ctx.fillRect(-1, -35 + b, 2, 3);
-  ctx.fillRect(4, -34 + b, 2, 2);
-  // Horns
-  ctx.fillStyle = '#e8dcc8';
-  ctx.fillRect(-10, -33 + b, 3, 7);
-  ctx.fillRect(7, -33 + b, 3, 7);
-  // Eyes
-  ctx.fillStyle = '#1b1414';
+  const bv = Math.round(Math.sin(t * 1.8) * 0.5);
+  const b = new PixelBuf(36, 52);
+  const ox = 18;
+  const oy = 39;
+  // Sweeping royal cape
+  b.poly([[ox - 12, oy - 15 + bv], [ox + 12, oy - 15 + bv], [ox + 15, oy + 12], [ox - 15, oy + 12]], CHAR.asgore.cape);
+  b.poly([[ox - 9, oy - 13 + bv], [ox + 9, oy - 13 + bv], [ox + 8, oy + 11], [ox - 8, oy + 11]], CHAR.asgore.armor);
+  b.rect(ox - 12, oy - 15 + bv, 24, 5, CHAR.asgore.crown);
+  // Golden mane, curved horns & crown
+  b.ellipse(ox, oy - 21 + bv, 10.5, 8.5, CHAR.asgore.mane);
+  b.poly([[ox - 7, oy - 26 + bv], [ox - 12, oy - 35 + bv], [ox - 6, oy - 31 + bv]], CHAR.asgore.horn);
+  b.poly([[ox + 7, oy - 26 + bv], [ox + 12, oy - 35 + bv], [ox + 6, oy - 31 + bv]], CHAR.asgore.horn);
+  b.rect(ox - 6, oy - 32 + bv, 12, 4, CHAR.asgore.crown);
+  b.rect(ox - 6, oy - 34 + bv, 2, 2, CHAR.asgore.crown);
+  b.rect(ox - 1, oy - 35 + bv, 2, 3, CHAR.asgore.crown);
+  b.rect(ox + 4, oy - 34 + bv, 2, 2, CHAR.asgore.crown);
+  // Face & golden beard
+  b.ellipse(ox, oy - 21 + bv, 6.8, 5.5, CHAR.asgore.fur);
+  b.rect(ox - 5, oy - 17 + bv, 10, 4, CHAR.asgore.mane);
+  b.outline(OUTLINE.dark);
+  b.blit(ctx, x - ox, y - oy, 1, flip);
   const eh = expr === 'shocked' ? 3 : expr === 'sad' ? 1 : 2;
-  ctx.fillRect(-4, -22 + b, 2, eh);
-  ctx.fillRect(2, -22 + b, 2, eh);
-  ctx.restore();
+  rect(ctx, x - 4, y - 22 + bv, 2, eh, '#1b1414');
+  rect(ctx, x + 2, y - 22 + bv, 2, eh, '#1b1414');
 }
 
 function drawUndyne(
@@ -228,39 +210,37 @@ function drawUndyne(
   y: number,
   expr: Expression,
   t: number,
-  flip: number,
+  flip: boolean,
 ): void {
-  const b = Math.sin(t * 3.1) * 0.8;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(flip, 1);
-  // Ponytail
-  ctx.fillStyle = '#d93829';
-  ctx.fillRect(-11, -25 + b, 7, 10 + Math.sin(t * 5) * 1.5);
-  // Body tank/armor
-  ctx.fillStyle = '#1e2436';
-  ctx.fillRect(-7, -10 + b, 14, 20);
-  ctx.fillStyle = '#38b6ff';
-  ctx.fillRect(-5, -10 + b, 10, 8);
-  // Head
-  ctx.fillStyle = '#3aa0e8';
-  ctx.fillRect(-6, -22 + b, 12, 12);
-  // Eyepatch
-  ctx.fillStyle = '#12121a';
-  ctx.fillRect(-5, -19 + b, 5, 4);
-  ctx.fillRect(-6, -20 + b, 12, 1);
-  // Fierce yellow eye
-  ctx.fillStyle = '#ffe94d';
-  ctx.fillRect(1, -18 + b, 3, 3);
-  // Grin / blush
+  const bv = Math.round(Math.sin(t * 3.1) * 0.7);
+  const b = new PixelBuf(32, 42);
+  const ox = 16;
+  const oy = 29;
+  const pw = Math.round(Math.sin(t * 5) * 1.5);
+  // Fiery ponytail
+  b.poly([[ox - 4, oy - 21 + bv], [ox - 13, oy - 24 + bv], [ox - 14, oy - 13 + bv + pw], [ox - 7, oy - 14 + bv]], CHAR.undyne.hair);
+  // Armor torso & greaves
+  b.rect(ox - 5, oy + 2, 4, 9, '#222638');
+  b.rect(ox + 1, oy + 2, 4, 9, '#222638');
+  b.poly([[ox - 7, oy - 9 + bv], [ox + 7, oy - 9 + bv], [ox + 5, oy + 3 + bv], [ox - 5, oy + 3 + bv]], CHAR.undyne.armor);
+  b.rect(ox - 5, oy - 9 + bv, 10, 3, CHAR.undyne.armorHi);
+  // Head & ear fins
+  b.poly([[ox - 5, oy - 18 + bv], [ox - 10, oy - 16 + bv], [ox - 5, oy - 13 + bv]], CHAR.undyne.scaleShade);
+  b.poly([[ox + 5, oy - 18 + bv], [ox + 10, oy - 16 + bv], [ox + 5, oy - 13 + bv]], CHAR.undyne.scaleShade);
+  b.ellipse(ox, oy - 16 + bv, 6, 5.8, CHAR.undyne.scale);
+  b.rect(ox - 6, oy - 22 + bv, 12, 4, CHAR.undyne.hair);
+  b.outline(OUTLINE.dark);
+  b.blit(ctx, x - ox, y - oy, 1, flip);
+  // Eyepatch & fiery eye
+  const dir = flip ? -1 : 1;
+  rect(ctx, x - 5 * dir - (flip ? 5 : 0), y - 18 + bv, 5, 4, CHAR.undyne.patch);
+  rect(ctx, x - 6, y - 19 + bv, 12, 1, CHAR.undyne.patch);
+  rect(ctx, x + (flip ? -4 : 1), y - 17 + bv, 3, 3, CHAR.undyne.eye);
   if (expr === 'blush' || expr === 'warm') {
-    ctx.fillStyle = '#ff6688';
-    ctx.fillRect(-5, -14 + b, 3, 2);
-    ctx.fillRect(2, -14 + b, 3, 2);
+    rect(ctx, x - 5, y - 13 + bv, 3, 2, CHAR.undyne.blush);
+    rect(ctx, x + 2, y - 13 + bv, 3, 2, CHAR.undyne.blush);
   }
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-3, -13 + b, 6, expr === 'shocked' ? 3 : 2);
-  ctx.restore();
+  rect(ctx, x - 3, y - 12 + bv, 6, expr === 'shocked' ? 3 : 2, '#ffffff');
 }
 
 function drawZack(
@@ -269,31 +249,31 @@ function drawZack(
   y: number,
   expr: Expression,
   t: number,
-  flip: number,
+  flip: boolean,
 ): void {
-  const b = Math.sin(t * 3.8) * 1.0;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(flip, 1);
-  // Energetic crimson scarf
-  ctx.fillStyle = '#ff5733';
-  ctx.fillRect(-8, -11 + b, 16, 4);
-  ctx.fillRect(6, -9 + b, 4, 9);
-  // Battle armor vest
-  ctx.fillStyle = '#f2f2f8';
-  ctx.fillRect(-7, -8 + b, 14, 17);
-  ctx.fillStyle = '#ffba33';
-  ctx.fillRect(-7, -8 + b, 14, 3);
-  // Head
-  ctx.fillStyle = '#fff5f0';
-  ctx.fillRect(-6, -21 + b, 12, 12);
-  ctx.fillStyle = '#2d2438';
-  ctx.fillRect(-4, -17 + b, 2, expr === 'shocked' ? 3 : 2);
-  ctx.fillRect(2, -17 + b, 2, expr === 'shocked' ? 3 : 2);
-  // Proud grin
-  ctx.fillStyle = '#d93829';
-  ctx.fillRect(-4, -12 + b, 8, 2);
-  ctx.restore();
+  const bv = Math.round(Math.sin(t * 3.8) * 0.8);
+  const b = new PixelBuf(30, 42);
+  const ox = 15;
+  const oy = 29;
+  // Flowing scarf tail
+  b.poly([[ox + 5, oy - 10 + bv], [ox + 13, oy - 7 + bv], [ox + 11, oy + 2 + bv], [ox + 6, oy - 2 + bv]], CHAR.zack.scarf);
+  // Boots & greaves
+  b.rect(ox - 5, oy + 3, 4, 8, CHAR.zack.scarf);
+  b.rect(ox + 1, oy + 3, 4, 8, CHAR.zack.scarf);
+  // White Royal Guard armor + gold trim
+  b.poly([[ox - 7, oy - 8 + bv], [ox + 7, oy - 8 + bv], [ox + 5, oy + 3 + bv], [ox - 5, oy + 3 + bv]], CHAR.zack.armor);
+  b.rect(ox - 7, oy - 8 + bv, 14, 3, CHAR.zack.gold);
+  // Red scarf collar
+  b.rect(ox - 8, oy - 11 + bv, 16, 4, CHAR.zack.scarf);
+  b.rect(ox - 6, oy - 10 + bv, 12, 1, CHAR.zack.scarfHi);
+  // Head & spiky brown hair
+  b.ellipse(ox, oy - 17 + bv, 5.8, 5.5, CHAR.zack.skin);
+  b.poly([[ox - 6, oy - 19 + bv], [ox - 7, oy - 24 + bv], [ox, oy - 27 + bv], [ox + 6, oy - 24 + bv], [ox + 6, oy - 19 + bv]], CHAR.zack.hair);
+  b.outline(OUTLINE.dark);
+  b.blit(ctx, x - ox, y - oy, 1, flip);
+  rect(ctx, x - 4, y - 17 + bv, 2, expr === 'shocked' ? 3 : 2, '#2d2438');
+  rect(ctx, x + 2, y - 17 + bv, 2, expr === 'shocked' ? 3 : 2, '#2d2438');
+  rect(ctx, x - 4, y - 13 + bv, 8, 2, '#d93829');
 }
 
 function drawBlue(
@@ -302,40 +282,40 @@ function drawBlue(
   y: number,
   expr: Expression,
   t: number,
-  flip: number,
+  flip: boolean,
 ): void {
-  const b = Math.sin(t * 2.0) * 0.5;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(flip, 1);
-  // Signature royal blue hoodie (Blue Natsuki)
-  ctx.fillStyle = '#2659d4';
-  ctx.fillRect(-8, -10 + b, 16, 18);
-  ctx.fillStyle = '#d9ecff';
-  ctx.fillRect(-5, -9 + b, 10, 14);
-  ctx.fillStyle = '#182440';
-  ctx.fillRect(-6, 8, 5, 4);
-  ctx.fillRect(1, 8, 5, 4);
-  // Head
-  ctx.fillStyle = '#eef4ff';
-  ctx.fillRect(-7, -22 + b, 14, 12);
-  // Cyan glowing eye quirk
-  ctx.fillStyle = '#1b1d2e';
-  ctx.fillRect(-5, -18 + b, 3, expr === 'smirk' ? 2 : 3);
-  ctx.fillRect(2, -18 + b, 3, 3);
-  if (expr === 'angry' || expr === 'fierce' || expr === 'determined') {
-    ctx.fillStyle = '#38f0ff';
-    ctx.fillRect(2, -18 + b, 3, 3);
-  }
-  // Small smirk/smile
-  ctx.fillStyle = '#1b1d2e';
-  ctx.fillRect(-3, -13 + b, 6, 1);
+  const bv = Math.round(Math.sin(t * 2.0) * 0.5);
+  const b = new PixelBuf(30, 40);
+  const ox = 15;
+  const oy = 27;
+  // Legs & white sneakers
+  b.rect(ox - 5, oy + 5, 4, 5, CHAR.blue.pants);
+  b.rect(ox + 1, oy + 5, 4, 5, CHAR.blue.pants);
+  b.rect(ox - 6, oy + 9, 5, 3, CHAR.blue.boot);
+  b.rect(ox + 1, oy + 9, 5, 3, CHAR.blue.boot);
+  // Signature royal blue hoodie + open white shirt
+  b.poly([[ox - 8, oy - 8 + bv], [ox + 8, oy - 8 + bv], [ox + 7, oy + 6 + bv], [ox - 7, oy + 6 + bv]], CHAR.blue.jacket);
+  b.rect(ox - 4, oy - 8 + bv, 8, 13, CHAR.blue.shirt);
+  b.rect(ox - 7, oy - 10 + bv, 14, 3, CHAR.blue.scarfDark);
+  // Wolf ears
+  b.poly([[ox - 6, oy - 18 + bv], [ox - 6, oy - 25 + bv], [ox - 2, oy - 20 + bv]], CHAR.blue.hair);
+  b.poly([[ox + 6, oy - 18 + bv], [ox + 6, oy - 25 + bv], [ox + 2, oy - 20 + bv]], CHAR.blue.hair);
+  b.set(ox - 4, oy - 22 + bv, CHAR.blue.earInner);
+  b.set(ox + 4, oy - 22 + bv, CHAR.blue.earInner);
+  // Head & swept hair
+  b.ellipse(ox, oy - 16 + bv, 6.2, 5.5, CHAR.blue.skin);
+  b.rect(ox - 6, oy - 21 + bv, 12, 4, CHAR.blue.hair);
+  b.rect(ox - 7, oy - 19 + bv, 2, 6, CHAR.blue.hair);
+  b.rect(ox + 5, oy - 19 + bv, 2, 6, CHAR.blue.hair);
+  b.outline(OUTLINE.dark);
+  b.blit(ctx, x - ox, y - oy, 1, flip);
+  rect(ctx, x - 5, y - 16 + bv, 3, expr === 'smirk' ? 2 : 3, '#1b1d2e');
+  rect(ctx, x + 2, y - 16 + bv, 3, 3, expr === 'angry' || expr === 'fierce' || expr === 'determined' ? '#38f0ff' : '#1b1d2e');
+  rect(ctx, x - 3, y - 12 + bv, 6, 1, '#1b1d2e');
   if (expr === 'blush' || expr === 'warm') {
-    ctx.fillStyle = '#75d8ff';
-    ctx.fillRect(-6, -14 + b, 2, 1);
-    ctx.fillRect(4, -14 + b, 2, 1);
+    rect(ctx, x - 6, y - 13 + bv, 2, 1, CHAR.blue.blush);
+    rect(ctx, x + 4, y - 13 + bv, 2, 1, CHAR.blue.blush);
   }
-  ctx.restore();
 }
 
 function drawAlphys(
@@ -344,28 +324,27 @@ function drawAlphys(
   y: number,
   expr: Expression,
   t: number,
-  flip: number,
+  flip: boolean,
 ): void {
-  const b = Math.sin(t * 2.5) * 0.6;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(flip, 1);
-  // Lab coat
-  ctx.fillStyle = '#f2f2f5';
-  ctx.fillRect(-7, -7 + b, 14, 17);
-  // Yellow head
-  ctx.fillStyle = '#f5d442';
-  ctx.fillRect(-7, -18 + b, 14, 11);
-  ctx.fillRect(-9, -20 + b, 4, 4);
-  ctx.fillRect(5, -20 + b, 4, 4);
-  // Glasses
-  ctx.fillStyle = '#242430';
-  ctx.fillRect(-6, -15 + b, 5, 4);
-  ctx.fillRect(1, -15 + b, 5, 4);
-  ctx.fillStyle = expr === 'happy' || expr === 'warm' ? '#ffffff' : '#d8f0ff';
-  ctx.fillRect(-5, -14 + b, 3, 2);
-  ctx.fillRect(2, -14 + b, 3, 2);
-  ctx.restore();
+  const bv = Math.round(Math.sin(t * 2.5) * 0.5);
+  const b = new PixelBuf(26, 34);
+  const ox = 13;
+  const oy = 21;
+  // Short lab coat & tail
+  b.poly([[ox + 5, oy + 4], [ox + 11, oy + 6], [ox + 9, oy + 10], [ox + 4, oy + 9]], CHAR.alphys.scaleShade);
+  b.poly([[ox - 6, oy - 3 + bv], [ox + 6, oy - 3 + bv], [ox + 7, oy + 10], [ox - 7, oy + 10]], CHAR.alphys.coat);
+  b.rect(ox - 2, oy - 3 + bv, 4, 12, '#3a66bd');
+  // Head & dino spikes
+  b.poly([[ox - 5, oy - 14 + bv], [ox - 3, oy - 19 + bv], [ox - 1, oy - 15 + bv]], CHAR.alphys.scale);
+  b.poly([[ox + 1, oy - 15 + bv], [ox + 3, oy - 19 + bv], [ox + 5, oy - 14 + bv]], CHAR.alphys.scale);
+  b.ellipse(ox, oy - 10 + bv, 6.2, 5.2, CHAR.alphys.scale);
+  b.outline(OUTLINE.dark);
+  b.blit(ctx, x - ox, y - oy, 1, flip);
+  // Round glasses
+  rect(ctx, x - 6, y - 12 + bv, 5, 4, CHAR.alphys.glasses);
+  rect(ctx, x + 1, y - 12 + bv, 5, 4, CHAR.alphys.glasses);
+  rect(ctx, x - 5, y - 11 + bv, 3, 2, expr === 'happy' || expr === 'warm' ? '#ffffff' : CHAR.alphys.lens);
+  rect(ctx, x + 2, y - 11 + bv, 3, 2, expr === 'happy' || expr === 'warm' ? '#ffffff' : CHAR.alphys.lens);
 }
 
 export function drawFloweySprite(
@@ -376,50 +355,46 @@ export function drawFloweySprite(
   t: number,
   scale = 1,
 ): void {
+  const b = new PixelBuf(30, 32);
+  const ox = 15;
+  const oy = 18;
+  // Stem & leaves
+  b.rect(ox - 2, oy, 4, 11, CHAR.flowey.stem);
+  b.ellipse(ox - 5, oy + 9, 3.5, 1.8, CHAR.flowey.stemDark);
+  b.ellipse(ox + 5, oy + 9, 3.5, 1.8, CHAR.flowey.stemDark);
+  // 6 golden petals
+  const sway = Math.sin(t * (expr === 'laugh' || expr === 'wicked' ? 14 : 3)) * 0.08;
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2 + sway;
+    const px_ = ox + Math.cos(a) * 8.5;
+    const py_ = oy - 6 + Math.sin(a) * 7.5;
+    b.ellipse(px_, py_, 4.8, 4.4, CHAR.flowey.petal);
+    b.set(Math.round(px_ - 1), Math.round(py_ - 1), CHAR.flowey.petalHi);
+  }
+  b.ellipse(ox, oy - 6, 6.8, 6.2, CHAR.flowey.face);
+  b.outline(OUTLINE.dark);
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-  // Stem
-  ctx.fillStyle = '#2e8b3d';
-  ctx.fillRect(-2, -2, 4, 13);
-  ctx.fillRect(-6, 7, 5, 3);
-  ctx.fillRect(2, 7, 5, 3);
-  // 6 golden petals
-  const sway = Math.sin(t * (expr === 'laugh' || expr === 'wicked' ? 14 : 3)) * 1.4;
-  ctx.fillStyle = '#ffd93b';
-  for (let i = 0; i < 6; i += 1) {
-    const a = (i / 6) * Math.PI * 2 + sway * 0.05;
-    ctx.beginPath();
-    ctx.ellipse(Math.cos(a) * 9, -9 + Math.sin(a) * 8, 5.5, 4, a, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // White face
-  ctx.fillStyle = '#fffdf0';
-  ctx.beginPath();
-  ctx.arc(0, -9, 7, 0, Math.PI * 2);
-  ctx.fill();
-  // Face expressions
-  ctx.fillStyle = '#120d16';
+  b.blit(ctx, -ox, -oy, 1);
   if (expr === 'wicked' || expr === 'laugh') {
-    ctx.fillRect(-4, -12, 2, 4);
-    ctx.fillRect(2, -12, 2, 4);
-    ctx.fillStyle = expr === 'laugh' ? '#ff2244' : '#120d16';
-    ctx.fillRect(-5, -6, 10, expr === 'laugh' ? 5 : 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-4, -6, 2, 2);
-    ctx.fillRect(2, -6, 2, 2);
+    rect(ctx, -4, -9, 2, 4, '#120d16');
+    rect(ctx, 2, -9, 2, 4, '#120d16');
+    rect(ctx, -5, -3, 10, expr === 'laugh' ? 5 : 2, expr === 'laugh' ? '#ff2244' : '#120d16');
+    rect(ctx, -4, -3, 2, 2, '#ffffff');
+    rect(ctx, 2, -3, 2, 2, '#ffffff');
   } else if (expr === 'worried' || expr === 'shocked') {
-    ctx.fillRect(-4, -12, 3, 3);
-    ctx.fillRect(1, -12, 3, 3);
-    ctx.fillRect(-2, -6, 4, 2);
+    rect(ctx, -4, -9, 3, 3, '#120d16');
+    rect(ctx, 1, -9, 3, 3, '#120d16');
+    rect(ctx, -2, -3, 4, 2, '#120d16');
   } else if (expr === 'angry') {
-    ctx.fillRect(-4, -11, 3, 2);
-    ctx.fillRect(1, -11, 3, 2);
-    ctx.fillRect(-3, -6, 6, 1);
+    rect(ctx, -4, -8, 3, 2, '#120d16');
+    rect(ctx, 1, -8, 3, 2, '#120d16');
+    rect(ctx, -3, -3, 6, 1, '#120d16');
   } else {
-    ctx.fillRect(-3, -12, 2, 3);
-    ctx.fillRect(1, -12, 2, 3);
-    ctx.fillRect(-3, -7, 6, 1);
+    rect(ctx, -3, -9, 2, 3, '#120d16');
+    rect(ctx, 1, -9, 2, 3, '#120d16');
+    rect(ctx, -3, -4, 6, 1, '#120d16');
   }
   ctx.restore();
 }
@@ -432,79 +407,62 @@ export function drawAsrielChild(
   t: number,
   fromBack = false,
   scale = 1,
-  armRaise = 0, // 0..1 body-recovery observation / hug pose!
+  armRaise = 0,
 ): void {
-  const b = Math.sin(t * 2.2) * 0.7;
+  const bv = Math.round(Math.sin(t * 2.2) * 0.6);
+  const b = new PixelBuf(32, 42);
+  const ox = 16;
+  const oy = 27;
+  // Legs
+  b.rect(ox - 5, oy + 6, 4, 6, '#2d2438');
+  b.rect(ox + 1, oy + 6, 4, 6, '#2d2438');
+  // Green & yellow striped sweater
+  b.rect(ox - 7, oy - 5 + bv, 14, 11, CHAR.asriel.sweater);
+  b.rect(ox - 7, oy - 1 + bv, 14, 3, CHAR.asriel.sweaterStripe);
+  // Arms lifting for inspect/hug!
+  const armY = Math.round(oy - 5 + bv - armRaise * 7);
+  b.rect(ox - 10, armY, 3, 8, CHAR.asriel.sweater);
+  b.rect(ox + 7, armY, 3, 8, CHAR.asriel.sweater);
+  b.rect(ox - 10, armY + (armRaise > 0.4 ? -2 : 7), 3, 3, CHAR.asriel.fur);
+  b.rect(ox + 7, armY + (armRaise > 0.4 ? -2 : 7), 3, 3, CHAR.asriel.fur);
+  // Floppy ears & tiny horns
+  const earSway = Math.round(Math.sin(t * 2.5) * 0.8);
+  b.ellipse(ox - 9, oy - 11 + bv + earSway, 2.8, 6, CHAR.asriel.furShade);
+  b.ellipse(ox + 9, oy - 11 + bv - earSway, 2.8, 6, CHAR.asriel.furShade);
+  b.rect(ox - 5, oy - 22 + bv, 2, 3, '#e8dfd5');
+  b.rect(ox + 3, oy - 22 + bv, 2, 3, '#e8dfd5');
+  // Head
+  b.ellipse(ox, oy - 12 + bv, 7, 6.8, CHAR.asriel.fur);
+  b.outline(OUTLINE.dark);
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-
-  // Legs
-  ctx.fillStyle = '#2d2438';
-  ctx.fillRect(-5, 6, 4, 6);
-  ctx.fillRect(1, 6, 4, 6);
-
-  // Iconic green & yellow striped sweater
-  ctx.fillStyle = '#3c9a42';
-  ctx.fillRect(-7, -6 + b, 14, 12);
-  ctx.fillStyle = '#ffe15d';
-  ctx.fillRect(-7, -2 + b, 14, 3);
-
-  // Arms (can lift up to inspect hands or embrace Frisk!)
-  ctx.fillStyle = '#3c9a42';
-  const armY = -6 + b - armRaise * 7;
-  ctx.fillRect(-10, armY, 3, 8);
-  ctx.fillRect(7, armY, 3, 8);
-  ctx.fillStyle = '#fff5f0';
-  ctx.fillRect(-10, armY + (armRaise > 0.4 ? -2 : 7), 3, 3);
-  ctx.fillRect(7, armY + (armRaise > 0.4 ? -2 : 7), 3, 3);
-
-  // Long floppy goat ears
-  ctx.fillStyle = '#fff5f0';
-  const earSway = Math.sin(t * 2.5) * 1.1;
-  ctx.fillRect(-11, -18 + b + earSway * 0.4, 4, 11);
-  ctx.fillRect(7, -18 + b - earSway * 0.4, 4, 11);
-
-  // Head
-  ctx.fillRect(-7, -20 + b, 14, 14);
-  // Tiny horns
-  ctx.fillStyle = '#e8dfd5';
-  ctx.fillRect(-5, -23 + b, 2, 3);
-  ctx.fillRect(3, -23 + b, 2, 3);
-
+  b.blit(ctx, -ox, -oy, 1);
   if (!fromBack) {
-    // Eyes
-    ctx.fillStyle = '#1b1422';
     if (expr === 'crying') {
-      ctx.fillRect(-4, -14 + b, 3, 2);
-      ctx.fillRect(1, -14 + b, 3, 2);
-      // Animated tears streaming down!
-      ctx.fillStyle = '#75e6ff';
-      const ty = (t * 22) % 8;
-      ctx.fillRect(-4, -12 + b + ty, 2, 3);
-      ctx.fillRect(2, -12 + b + ((ty + 4) % 8), 2, 3);
-      ctx.fillStyle = '#1b1422';
-      ctx.fillRect(-2, -9 + b, 4, 2);
+      rect(ctx, -4, -13 + bv, 3, 2, '#1b1422');
+      rect(ctx, 1, -13 + bv, 3, 2, '#1b1422');
+      const ty = Math.round((t * 22) % 8);
+      rect(ctx, -4, -11 + bv + ty, 2, 3, '#75e6ff');
+      rect(ctx, 2, -11 + bv + ((ty + 4) % 8), 2, 3, '#75e6ff');
+      rect(ctx, -2, -8 + bv, 4, 2, '#1b1422');
     } else if (expr === 'warm' || expr === 'happy' || expr === 'saved') {
-      ctx.fillRect(-4, -14 + b, 3, 1);
-      ctx.fillRect(1, -14 + b, 3, 1);
-      ctx.fillRect(-3, -10 + b, 6, 1);
+      rect(ctx, -4, -13 + bv, 3, 1, '#1b1422');
+      rect(ctx, 1, -13 + bv, 3, 1, '#1b1422');
+      rect(ctx, -3, -9 + bv, 6, 1, '#1b1422');
     } else if (expr === 'shocked') {
-      ctx.fillRect(-4, -15 + b, 3, 4);
-      ctx.fillRect(1, -15 + b, 3, 4);
-      ctx.fillRect(-1, -9 + b, 2, 2);
+      rect(ctx, -4, -14 + bv, 3, 4, '#1b1422');
+      rect(ctx, 1, -14 + bv, 3, 4, '#1b1422');
+      rect(ctx, -1, -8 + bv, 2, 2, '#1b1422');
     } else {
-      ctx.fillRect(-4, -15 + b, 2, 3);
-      ctx.fillRect(2, -15 + b, 2, 3);
-      ctx.fillRect(-2, -9 + b, 4, 1);
+      rect(ctx, -4, -14 + bv, 2, 3, '#1b1422');
+      rect(ctx, 2, -14 + bv, 2, 3, '#1b1422');
+      rect(ctx, -2, -8 + bv, 4, 1, '#1b1422');
     }
   }
   ctx.restore();
 }
 
-/**
- * Draws Asriel Dreemurr — Phase 1 (God of Hyperdeath) & Phase 2 (Final Angel of Death!).
- */
 export function drawAsrielBoss(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -520,9 +478,8 @@ export function drawAsrielBoss(
   ctx.save();
   ctx.translate(cx, cy + hover);
 
-  // Massive radiant prism wings in Phase 2 (Angel of Death)!
   if (phase === 2) {
-    for (let side of [-1, 1]) {
+    for (const side of [-1, 1]) {
       for (let f = 0; f < 5; f += 1) {
         const wingAngle = side * (0.28 + f * 0.22) + Math.sin(t * 2.5 + f) * 0.08;
         ctx.save();
@@ -539,14 +496,12 @@ export function drawAsrielBoss(
       }
     }
     ctx.globalAlpha = 1;
-    // Giant halo ring behind head
     ctx.strokeStyle = rc;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(0, -12, 34, 42, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else {
-    // Phase 1 royal shoulder aura
     const grad = ctx.createRadialGradient(0, -6, 6, 0, -6, 48);
     grad.addColorStop(0, 'rgba(255,255,255,0.28)');
     grad.addColorStop(1, 'rgba(130,60,220,0)');
@@ -556,83 +511,55 @@ export function drawAsrielBoss(
     ctx.fill();
   }
 
-  // Royal robe
-  ctx.fillStyle = phase === 2 ? '#120820' : '#1b102c';
-  ctx.beginPath();
-  ctx.moveTo(-22, 26);
-  ctx.lineTo(-14, -10);
-  ctx.lineTo(14, -10);
-  ctx.lineTo(22, 26);
-  ctx.closePath();
-  ctx.fill();
+  const b = new PixelBuf(56, 80);
+  const ox = 28;
+  const oy = 46;
+  // Tapered royal robe
+  b.poly([[ox - 14, oy - 11], [ox + 14, oy - 11], [ox + 22, oy + 26], [ox - 22, oy + 26]], phase === 2 ? '#120820' : '#1b102c');
+  // Delta Rune mantle & collar
+  b.rect(ox - 16, oy - 12, 32, 7, phase === 2 ? rc : '#d8c3ff');
+  b.rect(ox - 3, oy - 4, 6, 19, '#ffffff');
+  b.rect(ox - 20, oy - 14, 7, 6, '#f8f2ff');
+  b.rect(ox + 13, oy - 14, 7, 6, '#f8f2ff');
+  // Sweeping curved horns & floppy ears
+  b.poly([[ox - 9, oy - 30], [ox - 19, oy - 43], [ox - 10, oy - 38], [ox - 4, oy - 31]], '#ebe4f8');
+  b.poly([[ox + 9, oy - 30], [ox + 19, oy - 43], [ox + 10, oy - 38], [ox + 4, oy - 31]], '#ebe4f8');
+  b.ellipse(ox - 13, oy - 20, 4, 8.5, CHAR.asriel.furShade);
+  b.ellipse(ox + 13, oy - 20, 4, 8.5, CHAR.asriel.furShade);
+  b.ellipse(ox, oy - 22, 10.5, 10, '#ffffff');
+  b.outline(OUTLINE.battle);
+  b.blit(ctx, -ox, -oy, 1);
 
-  // Delta Rune mantle
-  ctx.fillStyle = phase === 2 ? rc : '#d8c3ff';
-  ctx.fillRect(-16, -12, 32, 8);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-3, -4, 6, 18);
-
-  // Shoulders / spiked pauldrons
-  ctx.fillStyle = '#f8f2ff';
-  ctx.fillRect(-20, -14, 7, 6);
-  ctx.fillRect(13, -14, 7, 6);
-
-  // Head + sweeping horns
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-10, -32, 20, 20);
-  // Long curved horns
-  ctx.fillStyle = '#ebe4f8';
-  ctx.fillRect(-16, -42, 6, 12);
-  ctx.fillRect(10, -42, 6, 12);
-  // Floppy ears
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-17, -28, 7, 16);
-  ctx.fillRect(10, -28, 7, 16);
-
-  // Face lines (classic Dreemurr cheek markings)
-  ctx.fillStyle = '#0c0814';
-  ctx.fillRect(-7, -20, 2, 7);
-  ctx.fillRect(5, -20, 2, 7);
-
-  // Eyes & emotion
+  // Cheek markings & expressive eyes
+  rect(ctx, -7, -20, 2, 7, '#0c0814');
+  rect(ctx, 5, -20, 2, 7, '#0c0814');
   if (isCrying || expr === 'crying') {
-    ctx.fillRect(-6, -25, 4, 2);
-    ctx.fillRect(2, -25, 4, 2);
-    ctx.fillStyle = '#70ecff';
-    const ty = (t * 28) % 14;
-    ctx.fillRect(-5, -23 + ty, 2, 4);
-    ctx.fillRect(3, -23 + ((ty + 7) % 14), 2, 4);
-    ctx.fillStyle = '#0c0814';
-    ctx.fillRect(-3, -16, 6, 2);
+    rect(ctx, -6, -25, 4, 2, '#0c0814');
+    rect(ctx, 2, -25, 4, 2, '#0c0814');
+    const ty = Math.round((t * 28) % 14);
+    rect(ctx, -5, -23 + ty, 2, 4, '#70ecff');
+    rect(ctx, 3, -23 + ((ty + 7) % 14), 2, 4, '#70ecff');
+    rect(ctx, -3, -16, 6, 2, '#0c0814');
   } else if (expr === 'smug' || expr === 'proud') {
-    ctx.fillStyle = '#0c0814';
-    ctx.fillRect(-6, -26, 4, 3);
-    ctx.fillRect(2, -26, 4, 3);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-4, -17, 8, 2);
+    rect(ctx, -6, -26, 4, 3, '#0c0814');
+    rect(ctx, 2, -26, 4, 3, '#0c0814');
+    rect(ctx, -4, -17, 8, 2, '#ffffff');
   } else if (expr === 'angry' || expr === 'fierce') {
-    ctx.fillStyle = phase === 2 ? rc : '#ff4d79';
-    ctx.fillRect(-6, -26, 4, 4);
-    ctx.fillRect(2, -26, 4, 4);
-    ctx.fillStyle = '#0c0814';
-    ctx.fillRect(-4, -17, 8, 3);
+    rect(ctx, -6, -26, 4, 4, phase === 2 ? rc : '#ff4d79');
+    rect(ctx, 2, -26, 4, 4, phase === 2 ? rc : '#ff4d79');
+    rect(ctx, -4, -17, 8, 3, '#0c0814');
   } else if (expr === 'shocked') {
-    ctx.fillStyle = '#0c0814';
-    ctx.fillRect(-6, -27, 4, 5);
-    ctx.fillRect(2, -27, 4, 5);
-    ctx.fillRect(-2, -16, 4, 3);
+    rect(ctx, -6, -27, 4, 5, '#0c0814');
+    rect(ctx, 2, -27, 4, 5, '#0c0814');
+    rect(ctx, -2, -16, 4, 3, '#0c0814');
   } else {
-    ctx.fillStyle = '#0c0814';
-    ctx.fillRect(-6, -25, 4, 3);
-    ctx.fillRect(2, -25, 4, 3);
-    ctx.fillRect(-3, -16, 6, 1);
+    rect(ctx, -6, -25, 4, 3, '#0c0814');
+    rect(ctx, 2, -25, 4, 3, '#0c0814');
+    rect(ctx, -3, -16, 6, 1, '#0c0814');
   }
   ctx.restore();
 }
 
-/**
- * Draws a spared secondary monster silhouette cheering along the edge of the Barrier!
- */
 export function drawSparedMonster(
   ctx: CanvasRenderingContext2D,
   kind: string,
@@ -640,47 +567,53 @@ export function drawSparedMonster(
   y: number,
   t: number,
 ): void {
-  const hop = Math.abs(Math.sin(t * 4.5 + x * 0.1)) * 2.5;
+  const hop = Math.round(Math.abs(Math.sin(t * 4.5 + x * 0.1)) * 2.5);
+  const b = new PixelBuf(20, 26);
+  const ox = 10;
+  const oy = 18;
+  if (kind === 'monster_kid') {
+    b.ellipse(ox, oy - 7, 4.8, 4.2, '#f5d44e');
+    b.rect(ox - 5, oy - 3, 10, 6, '#e6b83e');
+    b.rect(ox - 5, oy - 1, 10, 2, '#9e6b2b');
+    b.rect(ox - 4, oy + 3, 3, 3, '#c99b24');
+    b.rect(ox + 1, oy + 3, 3, 3, '#c99b24');
+  } else if (kind === 'muffet') {
+    b.ellipse(ox - 5, oy - 10, 2.5, 2.5, '#2a163b');
+    b.ellipse(ox + 5, oy - 10, 2.5, 2.5, '#2a163b');
+    b.ellipse(ox, oy - 8, 4.5, 4, '#c79cf2');
+    b.poly([[ox - 5, oy - 4], [ox + 5, oy - 4], [ox + 6, oy + 4], [ox - 6, oy + 4]], '#8a2d5e');
+  } else if (kind === 'mettaton') {
+    b.rect(ox - 5, oy - 10, 10, 12, '#ff66b2');
+    b.rect(ox - 4, oy - 7, 8, 4, '#252236');
+    b.rect(ox - 3, oy + 2, 2, 4, '#3a3d4d');
+    b.rect(ox + 1, oy + 2, 2, 4, '#3a3d4d');
+  } else if (kind === 'mylady') {
+    b.poly([[ox - 4, oy - 4], [ox + 4, oy - 4], [ox + 5, oy + 5], [ox - 5, oy + 5]], CHAR.mylady.dress);
+    b.ellipse(ox, oy - 9, 4, 3.8, CHAR.mylady.skin);
+    b.rect(ox - 4, oy - 12, 8, 3, CHAR.mylady.hair);
+  } else if (kind === 'black_cat') {
+    b.poly([[ox - 4, oy - 6], [ox - 3, oy - 10], [ox - 1, oy - 7]], '#1a1829');
+    b.poly([[ox + 4, oy - 6], [ox + 3, oy - 10], [ox + 1, oy - 7]], '#1a1829');
+    b.ellipse(ox, oy - 2, 4.5, 4, '#1a1829');
+  } else {
+    b.ellipse(ox, oy - 3, 5.5, 4.5, '#e8ecf5');
+    b.ellipse(ox - 3, oy - 7, 2, 2, '#ffffff');
+    b.ellipse(ox + 3, oy - 7, 2, 2, '#ffffff');
+  }
+  b.outline(OUTLINE.dark);
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y - hop));
-  if (kind === 'monster_kid') {
-    ctx.fillStyle = '#e6c246';
-    ctx.fillRect(-5, -10, 10, 9);
-    ctx.fillStyle = '#9e6b2b';
-    ctx.fillRect(-5, -3, 10, 3);
-  } else if (kind === 'muffet') {
-    ctx.fillStyle = '#9f6be8';
-    ctx.fillRect(-6, -12, 12, 10);
-    ctx.fillStyle = '#331a48';
-    ctx.fillRect(-5, -2, 10, 8);
-  } else if (kind === 'mettaton') {
-    ctx.fillStyle = '#ff66b2';
-    ctx.fillRect(-6, -12, 12, 12);
-    ctx.fillStyle = '#38f0ff';
-    ctx.fillRect(-4, -9, 8, 3);
-  } else if (kind === 'mylady') {
-    ctx.fillStyle = '#c94c76';
-    ctx.fillRect(-5, -8, 10, 10);
-    ctx.fillStyle = '#ffe0c2';
-    ctx.fillRect(-4, -15, 8, 7);
-    ctx.strokeStyle = '#ffe46b';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.ellipse(0, -18, 5, 1.8, 0, 0, Math.PI * 2);
-    ctx.stroke();
+  b.blit(ctx, -ox, -oy, 1);
+  if (kind === 'mylady') {
+    linePx(ctx, -4, -15, 4, -15, CHAR.mylady.halo);
   } else if (kind === 'black_cat') {
-    ctx.fillStyle = '#14141e';
-    ctx.fillRect(-4, -6, 8, 6);
-    ctx.fillStyle = '#ffd94a';
-    ctx.fillRect(-2, -4, 2, 2);
-    ctx.fillRect(1, -4, 2, 2);
-  } else {
-    // Generic cheerful Froggit / Snowdrake
-    ctx.fillStyle = '#c8c8dc';
-    ctx.fillRect(-5, -9, 10, 9);
-    ctx.fillStyle = '#181822';
-    ctx.fillRect(-3, -6, 2, 2);
-    ctx.fillRect(1, -6, 2, 2);
+    px(ctx, -2, -3, '#ffd94a');
+    px(ctx, 1, -3, '#ffd94a');
+  } else if (kind === 'mettaton') {
+    rect(ctx, -3, -6, 6, 2, '#38f0ff');
+  } else if (kind === 'froggit' || kind === 'snowdrake' || kind === 'monster_kid') {
+    px(ctx, -2, -7, OUTLINE.dark);
+    px(ctx, 2, -7, OUTLINE.dark);
   }
   ctx.restore();
 }

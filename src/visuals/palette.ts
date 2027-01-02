@@ -5,12 +5,12 @@
  */
 
 export const OUTLINE = {
-  dark: '#110818',
-  plum: '#1a0c24',
-  navy: '#0a1020',
-  umber: '#1d100a',
-  charcoal: '#0f1118',
-  battle: '#07040b',
+  dark: '#180c22',
+  plum: '#24112e',
+  navy: '#0d152a',
+  umber: '#28140d',
+  charcoal: '#12131f',
+  battle: '#08050d',
 } as const;
 
 export const BIOME = {

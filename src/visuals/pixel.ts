@@ -495,3 +495,204 @@ export function textOutlined(
   ctx.fillText(text, rx, ry);
   ctx.restore();
 }
+
+/**
+ * Compact pixel-grid sprite buffer with automatic 4-neighbor composite outlining
+ * and horizontal span-merged fillRect blitting.
+ * Works cleanly on both real CanvasRenderingContext2D and lightweight Node mock contexts.
+ */
+export class PixelBuf {
+  readonly w: number;
+  readonly h: number;
+  private readonly data: Array<string | null>;
+
+  constructor(w: number, h: number) {
+    this.w = w;
+    this.h = h;
+    this.data = new Array(w * h).fill(null);
+  }
+
+  set(x: number, y: number, color: string): void {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix < 0 || iy < 0 || ix >= this.w || iy >= this.h) return;
+    this.data[iy * this.w + ix] = color;
+  }
+
+  get(x: number, y: number): string | null {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    if (ix < 0 || iy < 0 || ix >= this.w || iy >= this.h) return null;
+    return this.data[iy * this.w + ix];
+  }
+
+  rect(x: number, y: number, w: number, h: number, color: string): void {
+    const x0 = Math.round(x);
+    const y0 = Math.round(y);
+    const x1 = x0 + Math.round(w);
+    const y1 = y0 + Math.round(h);
+    for (let py = y0; py < y1; py++) {
+      if (py < 0 || py >= this.h) continue;
+      for (let px_ = x0; px_ < x1; px_++) {
+        if (px_ < 0 || px_ >= this.w) continue;
+        this.data[py * this.w + px_] = color;
+      }
+    }
+  }
+
+  ellipse(cx: number, cy: number, rx: number, ry: number, color: string): void {
+    const icx = Math.round(cx);
+    const icy = Math.round(cy);
+    const irx = Math.max(0.5, rx);
+    const iry = Math.max(0.5, ry);
+    const xs = Math.floor(-irx);
+    const xe = Math.ceil(irx);
+    const ys = Math.floor(-iry);
+    const ye = Math.ceil(iry);
+    for (let dy = ys; dy <= ye; dy++) {
+      const py = icy + dy;
+      if (py < 0 || py >= this.h) continue;
+      for (let dx = xs; dx <= xe; dx++) {
+        const px_ = icx + dx;
+        if (px_ < 0 || px_ >= this.w) continue;
+        const nx = dx / irx;
+        const ny = dy / iry;
+        if (nx * nx + ny * ny <= 1.0) {
+          this.data[py * this.w + px_] = color;
+        }
+      }
+    }
+  }
+
+  line(x0: number, y0: number, x1: number, y1: number, color: string, thick = 1): void {
+    let ix0 = Math.round(x0);
+    let iy0 = Math.round(y0);
+    const ix1 = Math.round(x1);
+    const iy1 = Math.round(y1);
+    const dx = Math.abs(ix1 - ix0);
+    const dy = Math.abs(iy1 - iy0);
+    const sx = ix0 < ix1 ? 1 : -1;
+    const sy = iy0 < iy1 ? 1 : -1;
+    let err = dx - dy;
+    const t = Math.max(1, Math.round(thick));
+    while (true) {
+      if (t === 1) this.set(ix0, iy0, color);
+      else this.rect(ix0, iy0, t, t, color);
+      if (ix0 === ix1 && iy0 === iy1) break;
+      const e2 = 2 * err;
+      if (e2 > -dy) {
+        err -= dy;
+        ix0 += sx;
+      }
+      if (e2 < dx) {
+        err += dx;
+        iy0 += sy;
+      }
+    }
+  }
+
+  poly(pts: ReadonlyArray<readonly [number, number]>, color: string): void {
+    if (pts.length < 3) return;
+    let minY = this.h;
+    let maxY = 0;
+    for (const [, py] of pts) {
+      const ry = Math.round(py);
+      if (ry < minY) minY = ry;
+      if (ry > maxY) maxY = ry;
+    }
+    minY = Math.max(0, minY);
+    maxY = Math.min(this.h - 1, maxY);
+    for (let y = minY; y <= maxY; y++) {
+      const sy = y + 0.5;
+      const xs: number[] = [];
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const x1 = pts[i][0];
+        const y1 = pts[i][1];
+        const x2 = pts[j][0];
+        const y2 = pts[j][1];
+        if ((y1 <= sy && y2 > sy) || (y2 <= sy && y1 > sy)) {
+          xs.push(x1 + ((sy - y1) * (x2 - x1)) / (y2 - y1));
+        }
+      }
+      xs.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < xs.length; k += 2) {
+        const start = Math.max(0, Math.round(xs[k]));
+        const end = Math.min(this.w - 1, Math.round(xs[k + 1]));
+        for (let x = start; x <= end; x++) {
+          this.data[y * this.w + x] = color;
+        }
+      }
+    }
+  }
+
+  grid(rows: readonly string[], palette: PaletteMap, ox = 0, oy = 0, flipX = false): void {
+    const h = rows.length;
+    if (h === 0) return;
+    const w = rows[0].length;
+    for (let r = 0; r < h; r++) {
+      const row = rows[r];
+      for (let c = 0; c < row.length; c++) {
+        const ch = flipX ? row[w - 1 - c] : row[c];
+        const col = palette[ch];
+        if (col) this.set(ox + c, oy + r, col);
+      }
+    }
+  }
+
+  /** Apply a clean 1px composite 4-neighbor outline around all filled pixels */
+  outline(color: string, includeCorners = false): void {
+    const toMark: number[] = [];
+    const w = this.w;
+    const h = this.h;
+    const d = this.data;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = y * w + x;
+        if (d[idx] !== null) continue;
+        const n =
+          (x > 0 && d[idx - 1] !== null) ||
+          (x + 1 < w && d[idx + 1] !== null) ||
+          (y > 0 && d[idx - w] !== null) ||
+          (y + 1 < h && d[idx + w] !== null);
+        const diag =
+          includeCorners &&
+          ((x > 0 && y > 0 && d[idx - w - 1] !== null) ||
+            (x + 1 < w && y > 0 && d[idx - w + 1] !== null) ||
+            (x > 0 && y + 1 < h && d[idx + w - 1] !== null) ||
+            (x + 1 < w && y + 1 < h && d[idx + w + 1] !== null));
+        if (n || diag) toMark.push(idx);
+      }
+    }
+    for (const idx of toMark) d[idx] = color;
+  }
+
+  /** Emit span-merged crisp pixel rectangles directly to ctx */
+  blit(ctx: Ctx, x: number, y: number, scale = 1, flipX = false): void {
+    const ox = Math.round(x);
+    const oy = Math.round(y);
+    const s = Math.max(1, Math.round(scale));
+    const w = this.w;
+    const h = this.h;
+    const d = this.data;
+    for (let py = 0; py < h; py++) {
+      let c = 0;
+      while (c < w) {
+        const srcC = flipX ? w - 1 - c : c;
+        const col = d[py * w + srcC];
+        if (!col) {
+          c++;
+          continue;
+        }
+        let span = 1;
+        while (c + span < w) {
+          const nextSrc = flipX ? w - 1 - (c + span) : c + span;
+          if (d[py * w + nextSrc] !== col) break;
+          span++;
+        }
+        ctx.fillStyle = col;
+        ctx.fillRect(ox + c * s, oy + py * s, span * s, s);
+        c += span;
+      }
+    }
+  }
+}
