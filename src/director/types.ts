@@ -374,6 +374,10 @@ export interface DirectorState {
   characterOwners: Record<string, CharacterInstanceRecord>;
   /** V7.1: Characters currently owned exclusively by a live cinematic overlay (per roomId) */
   overlayOwnedChars: Record<string, string[]>;
+  /** V7.2: Live speech activity synced from typewriter cadence (false during '...' silences or after line reveal) */
+  dialogueTypingActive: boolean;
+  /** V7.2: Last room speaker ID used to trigger subtle attentive turn reactions */
+  lastActiveSpeakerId: string;
   stats: DirectorStats;
 }
 

@@ -37,8 +37,10 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
       },
     ],
     beats: [
-      { lineIdx: 1, action: 'hop', actorId: 'flowey_intro_v62', hopHeight: 6, emote: 'note' },
-      { lineIdx: 3, action: 'shake', actorId: 'flowey_intro_v62', emote: 'angry', duration: 0.6 },
+      { lineIdx: 0, action: 'emerge', actorId: 'flowey_intro_v62', motion: 'emerge', duration: 0.55 },
+      { lineIdx: 1, action: 'hop', actorId: 'flowey_intro_v62', hopHeight: 6, emote: 'note', playerFacing: 'up' },
+      { lineIdx: 2, action: 'emote', actorId: 'flowey_intro_v62', emote: 'spark', duration: 0.7 },
+      { lineIdx: 3, action: 'shake', actorId: 'flowey_intro_v62', emote: 'angry', duration: 0.65, playerEmote: '!' },
     ],
   },
 
@@ -185,14 +187,19 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
         facing: 'up',
         motion: 'walk',
         holdOnEnd: true,
-        maxAge: 18,
+        maxAge: 20,
         waypoints: [
-          { x: 0, y: -26, speed: 24, pause: 0.55, face: 'down', emote: '...', emoteDuration: 0.9, relToPlayer: true },
+          { x: 0, y: -26, speed: 22, pause: 0.65, face: 'up', emote: '...', emoteDuration: 1.0, relToPlayer: true },
+          { x: 0, y: -24, speed: 18, pause: 0.35, face: 'down', relToPlayer: true },
+        ],
+        exitWaypoints: [
+          { x: 0, y: -44, speed: 24, pause: 0.25, face: 'up', targetAlpha: 0, relToPlayer: true },
         ],
       },
     ],
     beats: [
-      { lineIdx: 1, action: 'emote', actorId: 'toriel_gate', emote: 'sweat', duration: 0.8, playerFacing: 'up' },
+      { lineIdx: 0, action: 'emote', actorId: 'toriel_gate', emote: '...', duration: 0.9, playerFacing: 'up' },
+      { lineIdx: 1, action: 'emote', actorId: 'toriel_gate', emote: 'sweat', duration: 0.85, playerFacing: 'up' },
       { lineIdx: 2, action: 'face_player', actorId: 'toriel_gate' },
     ],
   },
@@ -436,9 +443,12 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
         initialEmote: 'note',
         initialEmoteDuration: 0.85,
         holdOnEnd: true,
-        maxAge: 20,
+        maxAge: 22,
         waypoints: [
           { x: -24, y: -6, speed: 28, pause: 0.5, face: 'right', relToPlayer: true },
+        ],
+        exitWaypoints: [
+          { x: -58, y: -6, speed: 30, pause: 0.1, face: 'left', targetAlpha: 0, relToPlayer: true },
         ],
       },
       {
@@ -451,13 +461,17 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
         initialEmote: 'star',
         initialEmoteDuration: 0.85,
         holdOnEnd: true,
-        maxAge: 20,
+        maxAge: 22,
         waypoints: [
           { x: 24, y: -6, speed: 74, pause: 0.25, face: 'left', emote: '!', motion: 'hop', hopHeight: 9, relToPlayer: true },
+        ],
+        exitWaypoints: [
+          { x: 64, y: -6, speed: 68, pause: 0.1, face: 'right', motion: 'dash', targetAlpha: 0, relToPlayer: true },
         ],
       },
     ],
     beats: [
+      { lineIdx: 0, action: 'face_actor', actorId: 'blue_home_v57', targetActorId: 'zack_home_v57' },
       { lineIdx: 1, action: 'hop', actorId: 'zack_home_v57', hopHeight: 8, emote: 'spark' },
       { lineIdx: 2, action: 'wave', actorId: 'blue_home_v57', emote: 'heart', duration: 0.9 },
     ],
@@ -1008,13 +1022,18 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
         holdOnEnd: true,
         maxAge: 26,
         waypoints: [
-          { x: 24, y: -10, speed: 30, pause: 0.3, face: 'left', emote: 'sweat', relToPlayer: true },
+          { x: 24, y: -10, speed: 30, pause: 0.35, face: 'left', emote: 'sweat', relToPlayer: true },
+          { x: 28, y: -10, speed: 22, pause: 0.25, face: 'left', relToPlayer: true },
+        ],
+        exitWaypoints: [
+          { x: 56, y: -14, speed: 36, pause: 0.1, face: 'right', targetAlpha: 0, relToPlayer: true },
         ],
       },
     ],
     beats: [
       { lineIdx: 0, action: 'recoil', actorId: 'alphys_intro_v62', emote: 'shock', playerFacing: 'right' },
       { lineIdx: 1, action: 'wave', actorId: 'alphys_intro_v62', emote: 'sweat', duration: 0.9 },
+      { lineIdx: 2, action: 'point', actorId: 'alphys_intro_v62', face: 'left', emote: 'spark', duration: 0.85 },
     ],
   },
 
@@ -1092,9 +1111,13 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
         holdOnEnd: true,
         maxAge: 22,
         waypoints: [
-          { x: 0, y: -22, speed: 28, pause: 0.4, face: 'down', emote: 'spark', relToPlayer: true },
+          { x: 0, y: -22, speed: 28, pause: 0.45, face: 'down', emote: 'spark', relToPlayer: true },
         ],
       },
+    ],
+    beats: [
+      { lineIdx: 0, action: 'face_player', actorId: 'muffet_v62', emote: 'note', playerFacing: 'up' },
+      { lineIdx: 1, action: 'hop', actorId: 'muffet_v62', hopHeight: 6, emote: 'spark' },
     ],
   },
 
@@ -1412,16 +1435,19 @@ export const DIRECTED_SCENES: Readonly<Record<string, DirectedSceneDef>> = {
         facing: 'up',
         motion: 'walk',
         initialEmote: '...',
-        initialEmoteDuration: 1.0,
+        initialEmoteDuration: 1.1,
         holdOnEnd: true,
-        maxAge: 20,
+        maxAge: 24,
         waypoints: [
-          { x: 0, y: -32, speed: 12, pause: 0.9, face: 'down', emote: '...', relToPlayer: true },
+          { x: 0, y: -32, speed: 14, pause: 0.95, face: 'up', emote: '...', emoteDuration: 1.0, relToPlayer: true },
+          { x: 0, y: -28, speed: 18, pause: 0.4, face: 'down', relToPlayer: true },
         ],
       },
     ],
     beats: [
+      { lineIdx: 0, action: 'emote', actorId: 'asgore_turn_v57', emote: '...', duration: 1.0, playerFacing: 'up' },
       { lineIdx: 1, action: 'face_player', actorId: 'asgore_turn_v57', emote: 'sweat', playerFacing: 'up' },
+      { lineIdx: 2, action: 'walk_to', actorId: 'asgore_turn_v57', x: 0, y: -24, relToPlayer: true, speed: 20, face: 'down' },
     ],
   },
 

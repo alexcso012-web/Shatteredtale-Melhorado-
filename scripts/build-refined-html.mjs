@@ -2225,7 +2225,7 @@ async function main() {
   html = replaceOnce(
     html,
     `if(this.consumePress("confirm")){if(!o){this.dialogueCharCount=t.text.length;return}`,
-    `if(this.consumePress("confirm")){if(o&&window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.isDialogueLocked&&window.__ST_DIRECTOR__.isDialogueLocked())return;if(!o){this.dialogueCharCount=t.text.length;return}`,
+    `if(this.consumePress("confirm")){if(o&&window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.isDialogueLocked&&window.__ST_DIRECTOR__.isDialogueLocked())return;if(!o){this.dialogueCharCount=t.text.length;window.__ST_EVO_V70__&&window.__ST_EVO_V70__.resetDialogueState();window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.setDialogueTypingState&&window.__ST_DIRECTOR__.setDialogueTypingState(!1);return}`,
     'v62 dialogue beat sync guard on confirm',
   );
 
@@ -2247,10 +2247,11 @@ async function main() {
   //     (ZERO changes to Blue Genocide battle, 26 rounds, Turn 16 break, False Mercy or V5.9 dialogues!)
 
   // 29a. Expressive dialogue typewriter + punctuation pauses + silent punctuation blips
+  //      V7.2: Forwards live `speakingActive` to STDirector so speaking mouth/ticks pause on '...' and line completion!
   html = replaceOnce(
     html,
     `if(this.dialogueCharCount<t.text.length&&(this.dialogueCharCount=Math.min(t.text.length,this.dialogueCharCount+e*42),this.voiceTick+=e,this.voiceTick>.055&&(this.voiceTick=0,w.playVoiceBlip(t.voice??"narrator")),this.consumePress("cancel"))){`,
-    `if(this.dialogueCharCount<t.text.length&&((()=>{if(window.__ST_EVO_V70__){let _vc=window.__ST_EVO_V70__.stepDialogue(t.text,this.dialogueCharCount,this.voiceTick,e,t.voice??"narrator");this.dialogueCharCount=_vc.nextCharCount,this.voiceTick=_vc.nextVoiceTick,_vc.shouldPlayBlip&&w.playVoiceBlip(t.voice??"narrator")}else{this.dialogueCharCount=Math.min(t.text.length,this.dialogueCharCount+e*42),this.voiceTick+=e,this.voiceTick>.055&&(this.voiceTick=0,w.playVoiceBlip(t.voice??"narrator"))}})(),this.consumePress("cancel"))){`,
+    `if(this.dialogueCharCount>=t.text.length){window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.setDialogueTypingState&&window.__ST_DIRECTOR__.setDialogueTypingState(!1)}if(this.dialogueCharCount<t.text.length&&((()=>{if(window.__ST_EVO_V70__){let _vc=window.__ST_EVO_V70__.stepDialogue(t.text,this.dialogueCharCount,this.voiceTick,e,t.voice??"narrator");this.dialogueCharCount=_vc.nextCharCount,this.voiceTick=_vc.nextVoiceTick,_vc.shouldPlayBlip&&w.playVoiceBlip(t.voice??"narrator"),window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.setDialogueTypingState&&window.__ST_DIRECTOR__.setDialogueTypingState(_vc.speakingActive)}else{this.dialogueCharCount=Math.min(t.text.length,this.dialogueCharCount+e*42),this.voiceTick+=e,this.voiceTick>.055&&(this.voiceTick=0,w.playVoiceBlip(t.voice??"narrator")),window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.setDialogueTypingState&&window.__ST_DIRECTOR__.setDialogueTypingState(this.dialogueCharCount<t.text.length)}})(),this.consumePress("cancel"))){window.__ST_EVO_V70__&&window.__ST_EVO_V70__.resetDialogueState();window.__ST_DIRECTOR__&&window.__ST_DIRECTOR__.setDialogueTypingState&&window.__ST_DIRECTOR__.setDialogueTypingState(!1);`,
     'v70 expressive dialogue cadence & silent punctuation blips',
   );
 

@@ -1050,6 +1050,57 @@ function drawHandshakeClasp(
 }
 
 /**
+ * V7.2: Per-character rig metrics calibrated directly to Turn 2 remastered
+ * overworld sprite pixel heights relative to `drawY` (feet baseline at `drawY + 20`).
+ */
+export interface CharRigMetrics {
+  /** Y offset from `drawY` to top of head / ears / horns / halo */
+  topY: number;
+  /** Y offset from `drawY` to mouth / lower face center */
+  mouthY: number;
+  /** Y offset from `drawY` to shoulder / arm attachment line */
+  shoulderY: number;
+  /** Half-width in px for clean side speaking ticks & sweat beads */
+  halfW: number;
+  /** Full visible height + margin for emerge/peek/sink clipping */
+  clipH: number;
+}
+
+export const CHAR_RIG_METRICS: Readonly<Record<string, CharRigMetrics>> = {
+  asgore: { topY: -15, mouthY: -4, shoulderY: 3, halfW: 13, clipH: 40 },
+  toriel: { topY: -11, mouthY: -2, shoulderY: 5, halfW: 10, clipH: 35 },
+  undyne: { topY: -9, mouthY: -1, shoulderY: 6, halfW: 10, clipH: 33 },
+  mettaton: { topY: -9, mouthY: -2, shoulderY: 5, halfW: 9, clipH: 33 },
+  zack: { topY: -7, mouthY: 1, shoulderY: 7, halfW: 10, clipH: 31 },
+  gaster: { topY: -6, mouthY: 2, shoulderY: 8, halfW: 9, clipH: 31 },
+  mylady: { topY: -6, mouthY: 2, shoulderY: 8, halfW: 9, clipH: 31 },
+  muffet: { topY: -3, mouthY: 4, shoulderY: 9, halfW: 10, clipH: 27 },
+  blue: { topY: -3, mouthY: 5, shoulderY: 10, halfW: 9, clipH: 27 },
+  alphys: { topY: 1, mouthY: 7, shoulderY: 11, halfW: 9, clipH: 23 },
+  napstablook: { topY: 2, mouthY: 8, shoulderY: 11, halfW: 8, clipH: 22 },
+  frisk: { topY: 3, mouthY: 9, shoulderY: 11, halfW: 8, clipH: 21 },
+  chara: { topY: 3, mouthY: 9, shoulderY: 11, halfW: 8, clipH: 21 },
+  kid: { topY: 4, mouthY: 9, shoulderY: 11, halfW: 8, clipH: 20 },
+  flowey: { topY: 5, mouthY: 10, shoulderY: 12, halfW: 8, clipH: 19 },
+  black_cat: { topY: 6, mouthY: 11, shoulderY: 13, halfW: 8, clipH: 18 },
+  froggit: { topY: 8, mouthY: 12, shoulderY: 14, halfW: 8, clipH: 16 },
+  annoying_dog: { topY: 9, mouthY: 13, shoulderY: 15, halfW: 9, clipH: 16 },
+};
+
+const DEFAULT_RIG_METRICS: CharRigMetrics = {
+  topY: 0,
+  mouthY: 8,
+  shoulderY: 11,
+  halfW: 9,
+  clipH: 28,
+};
+
+export function getCharRigMetrics(sprite?: string): CharRigMetrics {
+  if (!sprite) return DEFAULT_RIG_METRICS;
+  return CHAR_RIG_METRICS[sprite] ?? DEFAULT_RIG_METRICS;
+}
+
+/**
  * Draws protagonist (Frisk) real-time acting overlays directly on her overworld sprite
  * during directed cutscenes (extended handshake hand, reaching out to catch Monster Kid,
  * startled reaction emote) — ZERO duplicate Frisk!
@@ -1172,15 +1223,21 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
       }
     }
 
+    // V7.2: Per-character rig calibrated to Turn 2 remastered heights
+    const rig = getCharRigMetrics(a.characterId || a.sprite);
+    const isActivelySpeaking =
+      a.speaking && state.dialogueTypingActive !== false && !a.fadingOut && !a.exiting;
+
     // Recoil / shake, speaking bounce, slip wobble & glitch jitter offsets
     const shakeX = a.shakeTimer > 0 ? Math.round(Math.sin(t * 78) * a.shakeAmp) : 0;
     const slipWobble = a.motion === 'slip' ? Math.round(Math.sin(t * 28) * 1.8) : 0;
     const hangSway = a.motion === 'hang' ? Math.round(Math.sin(t * 6.5) * 1.6) : 0;
     const glitchX = a.motion === 'glitch' ? (Math.sin(t * 42) > 0.72 ? (Math.sin(t * 113) > 0 ? 3 : -3) : 0) : 0;
     const paceX = a.motion === 'pace' && a.walkPhase === 0 ? Math.round(Math.sin(t * 5.2) * 1.5) : 0;
-    const speakBob = a.speaking && !a.fadingOut && !a.exiting && a.walkPhase === 0 && a.hopTimer === 0 && a.jumpTimer === 0
-      ? (Math.sin(a.speakPhase) > 0.45 ? -1 : 0)
-      : 0;
+    const speakBob =
+      isActivelySpeaking && a.walkPhase === 0 && a.hopTimer === 0 && a.jumpTimer === 0
+        ? (Math.sin(a.speakPhase) > 0.45 ? -1 : 0)
+        : 0;
 
     const drawX = a.x + shakeX + slipWobble + hangSway + glitchX + paceX;
     const drawY = a.y + a.hopY + speakBob;
@@ -1197,17 +1254,17 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
 
     ctx.save();
     if (a.clipRatio < 0.99) {
-      const fullH = 30;
-      const fullW = 24;
+      const fullH = rig.clipH;
+      const fullW = Math.max(24, rig.halfW * 2 + 6);
       if (a.motion === 'peek') {
         const cw = Math.round(fullW * a.clipRatio);
         ctx.beginPath();
-        ctx.rect(Math.round(drawX - 3), Math.round(drawY - 8), cw, fullH + 8);
+        ctx.rect(Math.round(drawX + 9 - rig.halfW - 3), Math.round(drawY + rig.topY - 4), cw, fullH + 4);
         ctx.clip();
       } else {
         const ch = Math.round(fullH * a.clipRatio);
         ctx.beginPath();
-        ctx.rect(Math.round(drawX - 6), Math.round(drawY + 22 - ch), fullW + 12, ch);
+        ctx.rect(Math.round(drawX + 9 - rig.halfW - 4), Math.round(drawY + 22 - ch), fullW + 8, ch);
         ctx.clip();
       }
     }
@@ -1215,19 +1272,20 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
     drawSpriteWithSilhouette(ctx, drawChar, drawX, drawY, a.silhouette, glitchAlpha);
     ctx.restore();
 
-    // Subtle speaking mouth/talk indicator synced strictly to the active speaker!
-    if (a.speaking && !a.fadingOut && !a.exiting && a.alpha > 0.4 && a.silhouette < 0.5 && a.facing !== 'up') {
+    // Subtle speaking mouth/talk indicator synced strictly to live typing cadence!
+    // Pauses naturally during '...' silences and settles cleanly once the line finishes.
+    if (isActivelySpeaking && a.alpha > 0.4 && a.silhouette < 0.5 && a.facing !== 'up') {
       const mouthOpen = Math.sin(a.speakPhase) > 0.15;
       if (mouthOpen) {
         const mx = a.facing === 'left' ? Math.round(drawX + 6) : a.facing === 'right' ? Math.round(drawX + 10) : Math.round(drawX + 8);
-        const my = Math.round(drawY + 8);
+        const my = Math.round(drawY + rig.mouthY);
         r(ctx, mx, my, 2, 1, '#110818');
       }
-      // Subtle floating double-tick speaking accent near side of head (never bulky)
-      const tickX = a.facing === 'left' ? Math.round(drawX - 2) : Math.round(drawX + 18);
+      // Subtle floating double-tick speaking accent near side of head (cleared past taller/wider sprites)
+      const tickX = a.facing === 'left' ? Math.round(drawX + 9 - rig.halfW - 3) : Math.round(drawX + 9 + rig.halfW + 1);
       if (Math.sin(a.speakPhase * 0.7) > 0) {
-        r(ctx, tickX, Math.round(drawY + 2), 2, 1, '#fff7cf');
-        r(ctx, tickX, Math.round(drawY + 5), 1, 1, '#fff7cf');
+        r(ctx, tickX, Math.round(drawY + rig.mouthY - 4), 2, 1, '#fff7cf');
+        r(ctx, tickX, Math.round(drawY + rig.mouthY - 1), 1, 1, '#fff7cf');
       }
     }
 
@@ -1239,35 +1297,35 @@ export function drawActiveActors(ctx: Ctx, state: DirectorState, roomId: string,
         : undefined;
       const targetX = other ? other.x : a.facing === 'left' ? drawX - 18 : drawX + 18;
       const targetY = other ? other.y : drawY;
-      drawHandshakeClasp(ctx, drawX, drawY, targetX, targetY, getSleeveColor(a.sprite), getHandColor(a.sprite), t, p);
+      drawHandshakeClasp(ctx, drawX, drawY + (rig.shoulderY - 11), targetX, targetY, getSleeveColor(a.sprite), getHandColor(a.sprite), t, p);
     }
 
-    // Extended pointing or reaching arm gesture
+    // Extended pointing or reaching arm gesture anchored to character shoulder height
     if ((a.motion === 'point' || a.motion === 'reach') && a.alpha > 0.25) {
       const sx = a.facing === 'left' ? drawX + 4 : a.facing === 'right' ? drawX + 14 : drawX + 9;
-      const sy = drawY + (a.motion === 'point' ? 10 : 12);
+      const sy = drawY + rig.shoulderY + (a.motion === 'point' ? -1 : 1);
       const len = a.motion === 'point' ? 8 : 10;
       const bob = Math.round(Math.sin(t * 11) * 0.8);
       drawExtendedArm(ctx, sx, sy, a.facing, len, getSleeveColor(a.sprite), getHandColor(a.sprite), bob);
     }
 
-    // Raised waving hand micro-gesture
+    // Raised waving hand micro-gesture anchored to character head/shoulder
     if (a.waveTimer > 0 && a.alpha > 0.25) {
-      const wy = Math.round(drawY + 6 + Math.sin(t * 16) * 1.5);
-      const wx = a.facing === 'left' ? Math.round(drawX - 1) : Math.round(drawX + 16);
+      const wy = Math.round(drawY + rig.shoulderY - 3 + Math.sin(t * 16) * 1.5);
+      const wx = a.facing === 'left' ? Math.round(drawX + 9 - rig.halfW - 1) : Math.round(drawX + 9 + rig.halfW - 1);
       r(ctx, wx - 1, wy - 1, 4, 4, '#110818');
       r(ctx, wx, wy, 2, 2, getHandColor(a.sprite));
     }
 
-    // Nervous sweat bead during pacing or hanging
+    // Nervous sweat bead during pacing or hanging (cleared beside head top)
     if ((a.motion === 'pace' || a.motion === 'hang') && !a.emote && a.alpha > 0.3) {
       const sd = Math.round((t * 5) % 4);
-      r(ctx, Math.round(drawX + 14), Math.round(drawY + 1 + sd), 2, 3, '#58c9ff');
+      r(ctx, Math.round(drawX + 9 + rig.halfW - 2), Math.round(drawY + rig.topY + 2 + sd), 2, 3, '#58c9ff');
     }
 
-    // Emote bubble
+    // Emote bubble floats cleanly above top of head / ears / horns / halo!
     if (a.emote && a.emoteTimer > 0) {
-      drawEmoteBubble(ctx, drawX + 9, drawY - 2, a.emote, a.emoteAge, t);
+      drawEmoteBubble(ctx, drawX + 9, drawY + rig.topY - 2, a.emote, a.emoteAge, t);
     }
   }
 

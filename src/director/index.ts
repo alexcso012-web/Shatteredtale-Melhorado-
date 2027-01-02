@@ -20,6 +20,7 @@ import {
   registerLiveAnchor,
   registerRoomNpcAnchors,
   releaseCharacter,
+  setDialogueTypingState,
   setOverlayOwnedChars,
   startTorielBasementExit,
   SURPRISE_DURATIONS,
@@ -62,6 +63,7 @@ export interface STDirectorAPI {
     playerX: number,
     playerY: number,
   ) => void;
+  setDialogueTypingState: (active: boolean) => void;
   onSceneEnd: (eventId?: string) => void;
   onRoomChange: (fromRoom: string, toRoom: string, playerX: number, playerY: number) => void;
   clearAll: () => void;
@@ -125,7 +127,7 @@ export interface STDirectorAPI {
 const state: DirectorState = createDirectorState();
 
 export const STDirector: STDirectorAPI = {
-  version: '7.1.0-integrity',
+  version: '7.2.0-narrative-direction',
   durations: SURPRISE_DURATIONS,
   getDuration(kind: string, fallback: number): number {
     return SURPRISE_DURATIONS[kind] ?? fallback;
@@ -144,6 +146,9 @@ export const STDirector: STDirectorAPI = {
   },
   onDialogueLine(eventId, lineIdx, speaker, text, roomId, playerX, playerY): void {
     onDialogueLineAdvance(state, eventId, lineIdx, speaker, text, roomId, playerX, playerY);
+  },
+  setDialogueTypingState(active: boolean): void {
+    setDialogueTypingState(state, active);
   },
   onSceneEnd(eventId): void {
     endDirectedScene(state, eventId);

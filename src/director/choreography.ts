@@ -117,8 +117,50 @@ export function computeFacingToward(
 }
 
 /**
- * Advances an actor linearly toward `(targetX, targetY)`, syncing `facing` and
- * `walkPhase` strictly to actual distance moved, and clamping to `bounds`.
+ * V7.2: Undertale-inspired per-character locomotion personality profile.
+ * Subtle multipliers preserve authored timings while giving each cast member distinct weight.
+ */
+export interface ActorWalkStyle {
+  speedScale: number;
+  walkPhaseScale: number;
+  arrivalEaseDist: number;
+  speakRate: number;
+  turnPause: number;
+}
+
+export const ACTOR_WALK_STYLE: Readonly<Record<string, ActorWalkStyle>> = {
+  asgore: { speedScale: 0.86, walkPhaseScale: 0.82, arrivalEaseDist: 14, speakRate: 9.5, turnPause: 0.14 },
+  toriel: { speedScale: 0.94, walkPhaseScale: 0.9, arrivalEaseDist: 12, speakRate: 11, turnPause: 0.1 },
+  blue: { speedScale: 0.95, walkPhaseScale: 0.88, arrivalEaseDist: 10, speakRate: 10.5, turnPause: 0.08 },
+  zack: { speedScale: 1.14, walkPhaseScale: 1.16, arrivalEaseDist: 8, speakRate: 15, turnPause: 0.05 },
+  undyne: { speedScale: 1.12, walkPhaseScale: 1.12, arrivalEaseDist: 9, speakRate: 13.5, turnPause: 0.06 },
+  kid: { speedScale: 1.12, walkPhaseScale: 1.18, arrivalEaseDist: 7, speakRate: 15.5, turnPause: 0.05 },
+  alphys: { speedScale: 0.9, walkPhaseScale: 1.08, arrivalEaseDist: 10, speakRate: 12.5, turnPause: 0.11 },
+  mettaton: { speedScale: 1.06, walkPhaseScale: 1.04, arrivalEaseDist: 12, speakRate: 13, turnPause: 0.08 },
+  flowey: { speedScale: 1.02, walkPhaseScale: 1.0, arrivalEaseDist: 8, speakRate: 14, turnPause: 0.05 },
+  napstablook: { speedScale: 0.8, walkPhaseScale: 0.72, arrivalEaseDist: 14, speakRate: 8.5, turnPause: 0.12 },
+  gaster: { speedScale: 0.8, walkPhaseScale: 0.75, arrivalEaseDist: 14, speakRate: 7.5, turnPause: 0.14 },
+  muffet: { speedScale: 0.96, walkPhaseScale: 0.95, arrivalEaseDist: 11, speakRate: 12, turnPause: 0.09 },
+  mylady: { speedScale: 0.92, walkPhaseScale: 0.88, arrivalEaseDist: 12, speakRate: 10.5, turnPause: 0.1 },
+  chara: { speedScale: 0.9, walkPhaseScale: 0.85, arrivalEaseDist: 10, speakRate: 9, turnPause: 0.1 },
+};
+
+const DEFAULT_WALK_STYLE: ActorWalkStyle = {
+  speedScale: 1.0,
+  walkPhaseScale: 1.0,
+  arrivalEaseDist: 10,
+  speakRate: 12,
+  turnPause: 0.07,
+};
+
+export function getActorWalkStyle(sprite?: string): ActorWalkStyle {
+  if (!sprite) return DEFAULT_WALK_STYLE;
+  return ACTOR_WALK_STYLE[sprite] ?? DEFAULT_WALK_STYLE;
+}
+
+/**
+ * Advances an actor toward `(targetX, targetY)` with optional soft arrival deceleration,
+ * syncing `facing` and `walkPhase` strictly to actual distance moved, and clamping to `bounds`.
  */
 export function stepActorToward(
   actor: Pick<ActorState, 'x' | 'y' | 'facing' | 'walkPhase'>,
@@ -127,12 +169,22 @@ export function stepActorToward(
   speed: number,
   dt: number,
   bounds?: Bounds,
+  arrivalEaseDist = 0,
+  walkPhaseScale = 1,
 ): { arrived: boolean; moved: number } {
   const safeDt = Math.max(0, Math.min(0.05, dt));
   const dx = targetX - actor.x;
   const dy = targetY - actor.y;
   const dist = Math.hypot(dx, dy);
-  const maxStep = Math.max(0, speed) * safeDt;
+
+  // V7.2: Subtle ease-out deceleration inside the final `arrivalEaseDist` pixels
+  // (never drops below 32% of base speed so arrival is always crisp and deterministic).
+  let effectiveSpeed = Math.max(0, speed);
+  if (arrivalEaseDist > 0 && dist < arrivalEaseDist) {
+    const t = clamp01(dist / arrivalEaseDist);
+    effectiveSpeed *= 0.34 + 0.66 * (1 - (1 - t) * (1 - t));
+  }
+  const maxStep = effectiveSpeed * safeDt;
 
   if (dist <= 0.75 || dist <= maxStep) {
     const nx = bounds ? Math.max(bounds.minX, Math.min(bounds.maxX, targetX)) : targetX;
@@ -141,7 +193,7 @@ export function stepActorToward(
     actor.x = nx;
     actor.y = ny;
     if (moved > 0.1) {
-      actor.walkPhase += moved * 0.25;
+      actor.walkPhase += moved * 0.25 * walkPhaseScale;
       actor.facing = computeFacingToward(0, 0, dx, dy, actor.facing, 0.2);
     }
     return { arrived: true, moved };
@@ -157,7 +209,7 @@ export function stepActorToward(
   const moved = Math.hypot(nx - actor.x, ny - actor.y);
   actor.x = nx;
   actor.y = ny;
-  actor.walkPhase += moved * 0.25;
+  actor.walkPhase += moved * 0.25 * walkPhaseScale;
   actor.facing = computeFacingToward(0, 0, dx, dy, actor.facing, 0.2);
   return { arrived: false, moved };
 }
@@ -251,6 +303,8 @@ export function createDirectorState(): DirectorState {
     pendingWorldCues: [],
     characterOwners: {},
     overlayOwnedChars: {},
+    dialogueTypingActive: true,
+    lastActiveSpeakerId: '',
     stats: {
       scenesTriggered: 0,
       lineCuesTriggered: 0,
@@ -288,6 +342,16 @@ export function clearDirectorState(state: DirectorState): void {
   state.suppressNpcIds = {};
   state.actionLockTimer = 0;
   state.pendingWorldCues = [];
+  state.dialogueTypingActive = true;
+  state.lastActiveSpeakerId = '';
+}
+
+/**
+ * V7.2: Syncs live typewriter speech activity (from `evolutionV70.stepDialogue`) so
+ * actors pause speaking ticks/bobbing during `...` silences and right after a line finishes.
+ */
+export function setDialogueTypingState(state: DirectorState, active: boolean): void {
+  state.dialogueTypingActive = Boolean(active);
 }
 
 /**
@@ -1206,12 +1270,19 @@ export function onDialogueLineAdvance(
   }
 
   // 2. Turn active scene actors to face whoever is speaking (or Frisk)
+  const speakerChanged = Boolean(speakerActor && speakerActor.id !== state.lastActiveSpeakerId);
+  if (speakerActor) state.lastActiveSpeakerId = speakerActor.id;
   for (const a of state.actors) {
     if (a.roomId !== roomId || a.done || a.renderState === 'released' || a.fadingOut || a.exiting) continue;
+    const prevFacing = a.facing;
     if (speakerActor && a.id !== speakerActor.id) {
       a.facing = computeFacingToward(a.x, a.y, speakerActor.x, speakerActor.y, a.facing, 6);
     } else if (speakerActor && a.id === speakerActor.id) {
       a.facing = computeFacingToward(a.x, a.y, playerX, playerY, a.facing, 6);
+    }
+    // Subtle Undertale-style pause beat when a listener turns head toward a new speaker
+    if (speakerChanged && a.facing !== prevFacing && a.pauseTimer <= 0 && a.waypoints.length === 0) {
+      a.pauseTimer = getActorWalkStyle(a.sprite).turnPause;
     }
   }
   if (
@@ -1326,6 +1397,8 @@ export function endDirectedScene(state: DirectorState, eventId?: string): void {
   state.activeEventId = '';
   state.activeSpeaker = '';
   state.activeLineIdx = -1;
+  state.dialogueTypingActive = false;
+  state.lastActiveSpeakerId = '';
   syncCharacterOwners(state);
 }
 
@@ -1385,6 +1458,8 @@ export function handleRoomTransition(
   if (state.overlayOwnedChars) delete state.overlayOwnedChars[fromRoom];
   state.actionLockTimer = 0;
   state.pendingWorldCues = [];
+  state.dialogueTypingActive = false;
+  state.lastActiveSpeakerId = '';
 
   // Drop expired transfers and spawn arrivals destined for `toRoom`
   const remaining: RoomTransitionPlan[] = [];
@@ -1416,10 +1491,17 @@ export function handleRoomTransition(
  * Updates motion personality curves (`hop`, `wave`, `recoil`, `sink`, `emerge`,
  * `peek`, `pace`, `float`, `handshake`, `point`, `reach`, `slip`, `hang`, `jump`, `land`).
  */
-export function stepMotionStyle(actor: ActorState, safeDt: number, ambientClock: number): void {
-  // Speaking cadence
-  if (actor.speaking && !actor.fadingOut && !actor.exiting) {
-    actor.speakPhase += safeDt * 12;
+export function stepMotionStyle(
+  actor: ActorState,
+  safeDt: number,
+  ambientClock: number,
+  dialogueTypingActive = true,
+): void {
+  const style = getActorWalkStyle(actor.sprite);
+  // Speaking cadence strictly synced to live typewriter speech activity!
+  // During `...` pauses or after the sentence finishes revealing, mouth/bob settles calmly.
+  if (actor.speaking && dialogueTypingActive && !actor.fadingOut && !actor.exiting) {
+    actor.speakPhase += safeDt * style.speakRate;
   } else {
     actor.speakPhase = 0;
   }
@@ -1589,7 +1671,7 @@ export function updateDirector(
       }
     }
 
-    stepMotionStyle(actor, safeDt, state.ambientClock);
+    stepMotionStyle(actor, safeDt, state.ambientClock, state.dialogueTypingActive !== false);
 
     // Ballistic jump owns position until landed
     if (actor.jumpTimer > 0) {
@@ -1648,7 +1730,20 @@ export function updateDirector(
         ty = lead.y + (wp.followOffsetY ?? 0);
       }
     }
-    const { arrived, moved } = stepActorToward(actor, tx, ty, wp.speed ?? 48, safeDt, bounds);
+    const style = getActorWalkStyle(actor.sprite);
+    const wpSpeed = wp.speed ?? 48;
+    const isLastWp = actor.waypointIdx >= actor.waypoints.length - 1;
+    const easeDist = isLastWp && !actor.exiting ? style.arrivalEaseDist : 0;
+    const { arrived, moved } = stepActorToward(
+      actor,
+      tx,
+      ty,
+      wpSpeed * style.speedScale,
+      safeDt,
+      bounds,
+      easeDist,
+      style.walkPhaseScale,
+    );
     if (actor.leaveFootprints && moved > 0.1) {
       actor.footprintAccum += moved;
       if (actor.footprintAccum >= 11) {
